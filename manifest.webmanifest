@@ -1,0 +1,16 @@
+{
+  "name": "Sandglass Coliseum",
+  "short_name": "Sandglass",
+  "description": "Side-view arena platformer: weaken scorpions, snare them for jewels, outscore five rivals.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1738",
+  "theme_color": "#1c1738",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
