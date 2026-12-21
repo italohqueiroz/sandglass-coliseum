@@ -1,5 +1,5 @@
 // Sandglass Coliseum offline cache. Bump VERSION whenever the game files change.
-const VERSION = 'sandglass-v1';
+const VERSION = 'sandglass-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap';

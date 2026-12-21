@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels and knock jewels out of five computer rivals before a three-minute timer ends. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
+<meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels and knock jewels out of three computer rivals before a three-minute timer ends. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
 <style>
   :root {
@@ -373,7 +374,7 @@
           </g></svg>
         <i></i></span>
         <em>Coliseum</em></h1>
-      <p class="tag"><b>Three minutes.</b> Six nomads. Most jewels wins.</p>
+      <p class="tag"><b>Three minutes.</b> Four nomads. Most jewels wins.</p>
     </div>
     <div class="card">
       <span class="menusOrn" aria-hidden="true"><svg viewBox="0 0 24 32" focusable="false"><use href="#menusGlyph"/></svg></span>
@@ -498,8 +499,6 @@ const ROSTER = [
   { name: 'Zahra', hair: '#1d2b53',  color: '#3f7fd9', dark: '#2a579e', trim: '#ffd77a', skin: '#c98d62', aggr: 0.55, sloppy: 0.30, speed: 0.86 },
   { name: 'Odo', hair: '#f2dc9a',    color: '#6bb04a', dark: '#467a2e', trim: '#fff4dc', skin: '#f0d2b0', aggr: 0.20, sloppy: 0.15, speed: 0.80 },
   { name: 'Kessa', hair: '#ff7aa8',  color: '#8a55c9', dark: '#5d3691', trim: '#9af0e2', skin: '#8d5a3c', aggr: 0.85, sloppy: 0.45, speed: 0.90 },
-  { name: 'Tamsin', hair: '#8a3f1c', color: '#e8873a', dark: '#b05d1c', trim: '#fff4dc', skin: '#e2b088', aggr: 0.40, sloppy: 0.25, speed: 0.84 },
-  { name: 'Ruk', hair: '#e6e6f2',    color: '#4f5873', dark: '#333a52', trim: '#f5b93a', skin: '#b97a50', aggr: 0.65, sloppy: 0.50, speed: 0.82 },
 ];
 
 // shoes change how you move; `active` ones fire from the SHOE button
@@ -592,7 +591,7 @@ function newFighter(i) {
   return {
     id: i, name: p.name, color: p.color, dark: p.dark, trim: p.trim, skin: p.skin, hair: p.hair, isBot: i > 0,
     aggr: p.aggr || 0, sloppy: p.sloppy || 0, spd: p.speed || 1,
-    x: 440 + i * 64, y: P[5].y, vy: 0, kx: 0, dir: i < 3 ? -1 : 1, moving: false,
+    x: 504 + i * 64, y: P[5].y, vy: 0, kx: 0, dir: i < 2 ? -1 : 1, moving: false,
     grounded: true, plat: P[5], onRope: null, ropeLock: 0, dropT: 0, dropPlat: null,
     jewels: 0, strikeCd: 0, snareCd: 0, stun: 0, inv: 0, swingT: 0, swingDur: 0.14, stabAlt: 0, step: 0,
     shoe: SHOES[gear.s], weapon: WEAPONS[gear.w], shoeCd: 0, ghostT: 0, burrowT: 0, dashT: 0, chill: 0, airJumps: 0, slam: false, rangOut: false,
@@ -608,7 +607,7 @@ function startRound() {
   G.monsters = []; G.pickups = []; G.snares = []; G.shots = []; G.bolts = []; G.parts = []; G.texts = [];
   G.scarabDone = false; G.spawnT = 0; G.shake = 0; G.lastTick = 0; G.intro = 3; G.introTick = 4;
   G.fighters.forEach(f => { if (f.isBot) f.ai.rest = rand(0, 1.2); });   // rivals do not all leave on the same frame
-  for (let i = 0; i < 24; i++) spawnMonster();
+  for (let i = 0; i < 12; i++) spawnMonster();
   G.monsters.forEach(m => m.grow = 1);
   G.cam.x = G.player.x; G.cam.y = G.player.y - 70;
   G.banner = null;
@@ -624,7 +623,7 @@ function startRound() {
 function setBanner(text, t) { G.banner = { text, t, max: t }; }
 
 /* ---------- spawning ---------- */
-const CAP = [8, 4, 4, 4, 4, 0];   // most scorpions each tier may hold: floor, lower pair, upper pair, starting deck
+const CAP = [4, 2, 2, 2, 2, 0];   // most scorpions each tier may hold: floor, lower pair, upper pair, starting deck
 function spawnMonster(forceType) {
   const count = P.map(() => 0);
   for (const m of G.monsters) count[m.plat.i]++;
@@ -1216,7 +1215,7 @@ function update(dt) {
   if (G.banner && (G.banner.t -= dt) <= 0) G.banner = null;
   G.shake = Math.max(0, G.shake - dt * 30);
   G.spawnT -= dt;
-  if (G.monsters.length < 24 && G.spawnT <= 0) { spawnMonster(); G.spawnT = 0.5; }
+  if (G.monsters.length < 12 && G.spawnT <= 0) { spawnMonster(); G.spawnT = 0.5; }
 
   for (const f of G.fighters) stepFighter(f, f.isBot ? botInput(f, dt) : playerInput(f, dt), dt);
 
@@ -4209,7 +4208,7 @@ function drawHUD() {
 function idleScene() {
   dealGear();
   G.fighters = ROSTER.map((_, i) => newFighter(i)); G.player = G.fighters[0];
-  G.monsters = []; for (let i = 0; i < 24; i++) spawnMonster();
+  G.monsters = []; for (let i = 0; i < 12; i++) spawnMonster();
   G.monsters.forEach(m => m.grow = 1);
   G.cam.x = WW / 2; G.cam.y = 745;
 }
