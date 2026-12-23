@@ -17,6 +17,7 @@
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels and knock jewels out of three computer rivals before a three-minute timer ends. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels and knock jewels out of three computer rivals before a three-minute timer ends. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels, and pick up bombs to throw at three computer rivals: a blast flings them away and spills every jewel they carry, before a three-minute timer ends. A pair of linked mirage gates at the outer corners of the middle tiers lets a nomad step from one side of the arena to the other, to escape or to chase. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
+<meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels, and pick up bombs to throw at three computer rivals: a blast flings them away and spills every jewel they carry, before a three-minute timer ends. A pair of linked mirage gates at the outer corners of the middle tiers lets a nomad step from one side of the arena to the other, to escape or to chase. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
 <style>
   :root {
@@ -645,7 +646,7 @@ const SHOES = [
   { id: 'glide',  name: 'Feather Slippers', label: '',       color: '#9fd8ff', accent: '#fff',    desc: 'Always on: hold JUMP in the air to glide, far enough to cross the middle gap.' },
   { id: 'stomp',  name: 'Stomper Boots',    label: '',       color: '#6b5148', accent: '#f5b93a', desc: 'Push down in mid-air to slam scorpions. Slam with a bomb in hand: it bursts 40% wider.' },
   { id: 'run',    name: 'Runner Cleats',    label: '',       color: '#f5d23a', accent: '#241426', desc: 'Always on: run 35% faster.' },
-  { id: 'anchor', name: 'Anchor Boots',     label: '',       color: '#4f5873', accent: '#cfd8dd', desc: 'Always on: bites and blasts never stun or throw you. Bites take no jewels, blasts only half.' },
+  { id: 'anchor', name: 'Anchor Boots',     label: '',       color: '#4f5873', accent: '#cfd8dd', desc: 'Always on: bites and blasts never stun or throw you. A blast spills only half your jewels.' },
   { id: 'burrow', name: 'Burrow Clogs',     label: 'BURROW', color: '#b06f45', accent: '#f0d8a4', active: true, cd: 5,    desc: 'Tap to dig under the sand for 1.4 seconds: faster, and safe from bites and blasts.' },
   { id: 'swap',   name: 'Swap Slippers',    label: 'SWAP',   color: '#1fb8a6', accent: '#e0457b', active: true, cd: 7,    desc: 'Tap to trade places with the nearest rival. A bomb flying at you bursts on them, even their own.' },
 ];
@@ -1668,7 +1669,7 @@ function stepWorld(dt) {
       if (f.onRope) continue;            // climbers are out of reach
       if (f.gateCd > GATE.cd - GATE.safe) continue;   // just stepped out of a mirage gate: a moment to see where they are
       if (Math.abs(f.x - m.x) < m.r + 11 && f.y > m.y - m.r * 1.2 - 4 && f.y < m.y + 30) {
-        if (hurtFighter(f, f.x === m.x ? m.dir : sign(f.x - m.x), m.def.aggro ? 0.55 : 0.35, m.def.aggro ? 1 : 0, 1.5)) { m.atkCd = 1.2; break; }
+        if (hurtFighter(f, f.x === m.x ? m.dir : sign(f.x - m.x), m.def.aggro ? 0.55 : 0.35, 0 /* bites shove and stun, but only a bomb spills jewels */, 1.5)) { m.atkCd = 1.2; break; }
       }
     }
   }
