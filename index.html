@@ -15,6 +15,7 @@
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels and knock jewels out of five computer rivals before a three-minute timer ends. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels and knock jewels out of three computer rivals before a three-minute timer ends. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels and knock jewels out of three computer rivals before a three-minute timer ends. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
+<meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels and knock jewels out of three computer rivals before a three-minute timer ends. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
 <style>
   :root {
@@ -34,17 +35,17 @@
   #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
   /* ---------- action buttons ---------- */
-  #pad { position: fixed; right: 14px; bottom: 18px; width: 200px; height: 200px; pointer-events: none; display: none; }
+  #pad { position: fixed; right: 14px; bottom: 18px; width: 216px; height: 216px; pointer-events: auto; touch-action: none; display: none; }
   body.playing #pad { display: block; }
   .btn {
     --face: #fff4dc; --hi: #fffaf0; --lo: #f1dcb4;
-    position: absolute; pointer-events: auto; border-radius: 50%; padding: 0; margin: 0;
+    position: absolute; pointer-events: none; border-radius: 50%; padding: 0; margin: 0; opacity: .5;   /* see-through, so scorpions behind the pad stay visible; the pad itself takes the touches */
     border: 3px solid #241426; color: #241426; cursor: pointer;
     font-family: "Lilita One", system-ui, sans-serif; font-size: 14px; letter-spacing: .04em;
     display: grid; place-items: center; text-align: center; line-height: 1;
     background: radial-gradient(130% 100% at 50% -8%, var(--hi) 0 58%, var(--face) 58.6%);
     box-shadow: inset 0 -5px 0 var(--lo), 0 5px 0 #241426, 0 9px 0 rgba(58,24,72,.38);
-    touch-action: none; overflow: hidden; transition: transform .05s, box-shadow .05s;
+    touch-action: none; overflow: hidden; transition: transform .05s, box-shadow .05s, opacity .12s;
   }
   .btn::before {   /* hard glint arc, top left */
     content: ""; position: absolute; inset: 5px; border-radius: 50%; z-index: 1; pointer-events: none;
@@ -52,7 +53,7 @@
     clip-path: polygon(30% 0, 70% 0, 70% 30%, 30% 30%);
   }
   .btn:active, .btn.down {
-    transform: translateY(4px);
+    transform: translateY(4px); opacity: .92;
     box-shadow: inset 0 -5px 0 var(--lo), inset 0 0 0 60px rgba(36,20,38,.07), 0 1px 0 #241426, 0 2px 0 rgba(58,24,72,.38);
   }
   .btn::after {   /* cooldown: violet wipe with a bright leading edge */
@@ -73,7 +74,7 @@
   #bJump   { width: 96px; height: 96px; right: 0; bottom: 0; font-size: 18px; }
   #bStrike { width: 80px; height: 80px; right: 104px; bottom: 4px; font-size: 14px;
              --face: #f5b93a; --hi: #f8c75e; --lo: #c9822a; --cface: #d2b77c; --chi: #dac38f; --clo: #a78a5c; }
-  #bSnare  { width: 70px; height: 70px; right: 112px; bottom: 94px; font-size: 13px;
+  #bSnare  { width: 70px; height: 70px; right: 116px; bottom: 104px; font-size: 13px;
              --face: #2fd0b8; --hi: #55dbc7; --lo: #14937f; --cface: #7dbdb3; --chi: #93c9c0; --clo: #5a968d; }
   #bShoe   { width: 70px; height: 70px; right: 24px; bottom: 108px; font-size: 12px;
              --face: #c9b6ff; --hi: #d7c9ff; --lo: #a48ee6; --cface: #bdb5d6; --chi: #cac3e0; --clo: #9a92b6; }
@@ -88,7 +89,7 @@
     box-shadow: inset 0 0 0 2px #c9822a, 0 3px 0 rgba(58,24,72,.38); transition: box-shadow .2s cubic-bezier(.34,1.56,.64,1); }
   .btn.passive::before, .btn.passive::after { display: none; }
   .btn.passive small { display: none; }
-  .btn.passive.on { box-shadow: inset 0 0 0 2px #ffe9a8, 0 0 0 3px #2fd0b8, 0 3px 0 rgba(58,24,72,.38); }
+  .btn.passive.on { opacity: .95; box-shadow: inset 0 0 0 2px #ffe9a8, 0 0 0 3px #2fd0b8, 0 3px 0 rgba(58,24,72,.38); }
   .btn.spent .hudGlyph { opacity: .4; }
   .btn.spent::after { background: rgba(58,24,72,.6); }
 
@@ -630,12 +631,12 @@ const SHOES = [
 // weapons change the strike; `shot` ones fire something instead of swinging
 const WEAPONS = [
   { id: 'staff',   name: 'Dune Staff',         cd: 0.3,  dmg: 12, desc: 'Spins in a full circle: hits in front of you and behind.' },
-  { id: 'daggers', name: 'Twin Daggers',       cd: 0.12, dmg: 7,  reach: 46, desc: 'Stabs more than twice as fast, with lighter hits that are easy to stop in time.' },
+  { id: 'daggers', name: 'Twin Daggers',       cd: 0.12, dmg: 7,  reach: 56, desc: 'Stabs more than twice as fast, with lighter hits that are easy to stop in time.' },
   { id: 'hammer',  name: 'War Hammer',         cd: 0.55, dmg: 22, desc: 'Slow and heavy. Dazes scorpions and knocks 2 jewels out of rivals.' },
-  { id: 'whip',    name: 'Sand Whip',          cd: 0.34, dmg: 10, reach: 135, desc: 'Cracks more than twice as far as any other swing.' },
+  { id: 'whip',    name: 'Sand Whip',          cd: 0.34, dmg: 10, reach: 160, desc: 'Cracks more than twice as far as any other swing.' },
   { id: 'hook',    name: 'Lasso Hook',         cd: 0.3,  dmg: 11, desc: 'Your snare works at 65% health instead of 40%.' },
-  { id: 'bow',     name: 'Dusk Bow',           cd: 0.42, dmg: 10, shot: true, range: 330, desc: 'Shoots arrows most of the way across a tier.' },
-  { id: 'rang',    name: 'Crescent Boomerang', cd: 0.5,  dmg: 8,  shot: true, range: 210, desc: 'Flies out and comes back, hitting on both passes.' },
+  { id: 'bow',     name: 'Dusk Bow',           cd: 0.42, dmg: 10, shot: true, range: 380, desc: 'Shoots arrows most of the way across a tier.' },
+  { id: 'rang',    name: 'Crescent Boomerang', cd: 0.5,  dmg: 8,  shot: true, range: 245, desc: 'Flies out and comes back, hitting on both passes.' },
   { id: 'mace',    name: 'Mercy Mace',         cd: 0.3,  dmg: 12, desc: 'Can never crumble a scorpion: your hits always leave it alive.' },
   { id: 'sickle',  name: "Thief's Sickle",     cd: 0.32, dmg: 10, desc: 'Knocks 2 jewels out of rivals and flings them your way.' },
   { id: 'pick',    name: 'Jewel Pick',         cd: 0.36, dmg: 11, desc: 'Every capture pays 1 extra jewel.' },
@@ -934,7 +935,7 @@ function hitRival(f, o, dir) {
 
 function strike(f) {
   if (f.strikeCd > 0 || f.stun > 0 || f.onRope || f.burrowT > 0) return;
-  const w = f.weapon, R = w.reach || 56, both = w.id === 'staff';
+  const w = f.weapon, R = w.reach || 68, both = w.id === 'staff';
   if (w.id === 'rang' && f.rangOut) return;
   const inReach = (t, r, far) => Math.abs(t.x - f.x) < (far || R) + r && Math.abs(t.y - f.y) < 46;
   if (!f.isBot) { // face whatever is closest within reach
@@ -946,7 +947,7 @@ function strike(f) {
   f.strikeCd = w.cd * (f.isBot ? 2.6 : 1);
   f.swingDur = clamp(w.cd * 0.6, 0.1, 0.24); f.swingT = f.swingDur; f.stabAlt ^= 1;
   if (w.shot) {
-    const shot = { kind: w.id, x: f.x + f.dir * 16, y: f.y - 24, vx: f.dir * (w.id === 'bow' ? 680 : 520), owner: f, life: 0.5, t: 0, back: false, hit: new Set(), spin: 0 };
+    const shot = { kind: w.id, x: f.x + f.dir * 16, y: f.y - 24, vx: f.dir * (w.id === 'bow' ? 680 : 520), owner: f, life: w.id === 'bow' ? (w.range - 16) / 680 : 0.5, out: (w.range - 16) / 520, t: 0, back: false, hit: new Set(), spin: 0 };   // flight time follows the weapon's range
     if (w.id === 'rang') f.rangOut = true;
     G.shots.push(shot);
     if (near(f)) sfx.swing();
@@ -1060,13 +1061,36 @@ function joyEnd(e) { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y 
 cv.addEventListener('pointerup', joyEnd); cv.addEventListener('pointercancel', joyEnd);
 addEventListener('contextmenu', e => e.preventDefault());
 
+// The pad is one touch surface: a touch goes to the button whose centre is nearest, measured in that button's own radii.
+// Separate round hit areas left gaps and edges where a thumb aiming at STRIKE could land on SNARE.
+const PADBTN = [], padEl = document.getElementById('pad'), padHeld = new Map();
 function bindBtn(id, onDown, onUp) {
   const el = document.getElementById(id);
-  el.addEventListener('pointerdown', e => { e.preventDefault(); el.classList.add('down'); initAudio(); if (G.mode === 'play') onDown(); });
-  const up = () => { el.classList.remove('down'); if (onUp) onUp(); };
-  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+  PADBTN.push({ el, onDown, onUp, bias: id === 'bStrike' || id === 'bJump' ? 0.86 : 1 });   // the two most used buttons win a close call
   return el;
 }
+function padPick(x, y) {
+  let best = null, bd = 1e9;
+  for (const b of PADBTN) {
+    if (b.el.classList.contains('passive')) continue;
+    const r = b.el.getBoundingClientRect(); if (!r.width) continue;
+    const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) / (r.width / 2) * b.bias;
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+padEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); initAudio();
+  const b = padPick(e.clientX, e.clientY); if (!b) return;
+  padHeld.set(e.pointerId, b); b.el.classList.add('down');
+  try { padEl.setPointerCapture(e.pointerId); } catch (err) {}
+  if (G.mode === 'play') b.onDown();
+});
+function padUp(e) {
+  const b = padHeld.get(e.pointerId); if (!b) return;
+  padHeld.delete(e.pointerId); b.el.classList.remove('down'); if (b.onUp) b.onUp();
+}
+padEl.addEventListener('pointerup', padUp); padEl.addEventListener('pointercancel', padUp);
 const elStrike = bindBtn('bStrike', () => { held.strike = true; strike(G.player); }, () => { held.strike = false; });
 const elSnare  = bindBtn('bSnare',  () => throwSnare(G.player));
 bindBtn('bJump', () => { jumpBuf = 0.15; held.jump = true; }, () => { held.jump = false; });
@@ -1103,7 +1127,7 @@ function weakNear(m, pad) {
   return false;
 }
 function strikeIsSafe(b, dir) {
-  const w = b.weapon, R = w.shot ? w.range : (w.reach || 56);
+  const w = b.weapon, R = w.shot ? w.range : (w.reach || 68);
   if (w.id === 'mace') return true;                                   // the Mercy Mace cannot crumble anything
   for (const m of G.monsters) if (isWeak(m) && Math.abs(m.y - b.y) < 46 && Math.abs(m.x - b.x) < R + m.r && (w.id === 'staff' || (m.x - b.x) * dir > -10)) return false;
   return true;
@@ -1238,7 +1262,7 @@ function botInput(b, dt) {
     else if (d < 50 + t.r && b.snareCd > 0.6 && Math.random() < b.sloppy * dt * 0.5) { b.dir = dir; strike(b); } // rare impatient mistake
   } else {
     // fight at arm's length: inside staff reach, outside bite range
-    const R = t.r || 12, rob = ai.mode === 'rob', w = b.weapon, reach = w.shot ? w.range : (w.reach || 56);
+    const R = t.r || 12, rob = ai.mode === 'rob', w = b.weapon, reach = w.shot ? w.range : (w.reach || 68);
     const tooClose = w.shot ? 110 : R + (hunting ? 28 : 12);
     const tooFar = w.shot ? reach * 0.8 : rob ? Math.min(40, reach - 14) : R + reach - 12;
     if (rob && b.shoe.id === 'dash' && b.shoeCd <= 0 && d > 90 && d < 260) return { mx: dir, up: false, down: false, jump: false, shoe: true };
@@ -1402,7 +1426,7 @@ function stepWorld(dt) {
     s.t += dt; s.spin += dt * 22;
     let way = sign(s.vx);
     if (s.kind === 'bow') { s.x += s.vx * dt; s.life -= dt; if (s.x < 4 || s.x > WW - 4) s.life = 0; }
-    else if (!s.back) { s.x += s.vx * dt; if (s.t > 0.4 || s.x < 8 || s.x > WW - 8) { s.back = true; s.hit.clear(); } }
+    else if (!s.back) { s.x += s.vx * dt; if (s.t > (s.out || 0.4) || s.x < 8 || s.x > WW - 8) { s.back = true; s.hit.clear(); } }
     else {
       const dx = o.x - s.x, dy = o.y - 24 - s.y, d = Math.hypot(dx, dy) || 1; way = sign(dx);
       s.x += dx / d * 600 * dt; s.y += dy / d * 600 * dt;
@@ -3491,7 +3515,7 @@ function gearAttacker(f) {     // who just hit this nomad: read from who is swin
   for (const o of G.fighters) {
     if (o === f || Math.abs(o.y - f.y) > 60) continue;
     const d = Math.abs(o.x - f.x), w = o.weapon;
-    const ok = w.shot ? (o.strikeCd > 0 || o.rangOut) && d < (w.range || 300) + 60 : (o.swingT > 0 && d < (w.reach || 56) + 40) || (o.shoe.id === 'stomp' && d < 100);
+    const ok = w.shot ? (o.strikeCd > 0 || o.rangOut) && d < (w.range || 300) + 60 : (o.swingT > 0 && d < (w.reach || 68) + 40) || (o.shoe.id === 'stomp' && d < 100);
     if (ok && d < bd) { bd = d; best = o; }
   }
   return best;
@@ -4713,7 +4737,7 @@ function demoHunt(D, h, m, o) {
   o = o || {};
   const i = demoI(), v = D.v;
   if (m.dead || D.t < (o.t0 || 0.4)) return i;
-  const d = m.x - h.x, ad = Math.abs(d), w = h.weapon, reach = (w.shot ? w.range : w.reach || 56) + m.r;
+  const d = m.x - h.x, ad = Math.abs(d), w = h.weapon, reach = (w.shot ? w.range : w.reach || 68) + m.r;
   if (!(o.until ? o.until(m) : weakFor(h, m))) {
     if (ad > reach - 10) i.mx = sign(d); else if (ad < m.r + 26) i.mx = -sign(d);      // close in, but stay out of biting range
     if (ad < reach - 2 && !G.shots.length) demoStrike(D, h);
