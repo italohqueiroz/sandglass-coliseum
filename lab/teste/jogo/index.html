@@ -588,7 +588,7 @@ function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2.5);
   W = window.innerWidth; H = window.innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  BASE = Math.max(0.55, Math.min(1.1, Math.min(W, H) / 520)); SCALE = BASE * ZOOM;
+  BASE = Math.max(0.55, Math.min(1.1, Math.min(W, H) / (W > H && H < 480 ? 620 : 520))); SCALE = BASE * ZOOM;   // owner, 24 Dec: a phone held sideways looks from further away
 }
 addEventListener('resize', resize); resize();
 if (/[?&]fps\b/.test(location.search || '')) document.body.classList.add('fps');
@@ -2089,7 +2089,7 @@ function stepWorld(dt) {
 }
 
 // The camera leans ahead of a run, ignores hops, follows a fall and eases out a little while you move. A dt of 1 or more frames the view at once (a new round, a gate).
-const CAM = { near: 1.35, far: 1.2, open: 1.1, least: 1, past: () => [30, H < 480 ? 200 : 30], look: 74, lead: 16, hop: 128, pad: 214 };   // near, far: standing still, and at a full run. least: the farthest any scene looks from (the title). past: how far the view goes beyond the arena wall, left and right (further on the right of a phone held sideways, where the buttons are). light.js sizes its pictures on these. open: the round's first count shows the whole starting deck and all four nomads, and closes in on yours as it runs out. pad: css px at the foot of an upright phone that belong to the buttons, which reach 196 px up; the floor line always stays above them
+const CAM = { near: 1.12, far: 1, open: 1, least: 1, past: () => [30, H < 480 ? 200 : 30], look: 74, lead: 16, hop: 128, pad: 214 };   // near, far: standing still, and at a full run. least: the farthest any scene looks from (the title). past: how far the view goes beyond the arena wall, left and right (further on the right of a phone held sideways, where the buttons are). light.js sizes its pictures on these. open: the round's first count shows the whole starting deck and all four nomads, and closes in on yours as it runs out. pad: css px at the foot of an upright phone that belong to the buttons, which reach 196 px up; the floor line always stays above them
 const CALM = { on: false };   // reduced motion: no zooming and no shaking
 try { const mq = matchMedia('(prefers-reduced-motion: reduce)'); CALM.on = mq.matches; if (mq.addEventListener) mq.addEventListener('change', e => { CALM.on = e.matches; }); } catch (e) {}
 function damp(o, k, vk, goal, time, dt) {   // a spring that arrives without overshooting
