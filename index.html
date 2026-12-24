@@ -18,6 +18,7 @@
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels and knock jewels out of three computer rivals before a three-minute timer ends. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels, and pick up bombs to throw at three computer rivals: a blast flings them away and spills every jewel they carry, before a three-minute timer ends. A pair of linked mirage gates at the outer corners of the middle tiers lets a nomad step from one side of the arena to the other, to escape or to chase. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels, and pick up bombs to throw at three computer rivals: a blast flings them away and spills every jewel they carry, before a three-minute timer ends. A pair of linked mirage gates at the outer corners of the middle tiers lets a nomad step from one side of the arena to the other, to escape or to chase. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
+<meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels, and pick up bombs to throw at three computer rivals: a blast flings them away and spills every jewel they carry, before a three-minute timer ends. A pair of linked mirage gates at the outer corners of the middle tiers lets a nomad step from one side of the arena to the other, to escape or to chase. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
 <style>
   :root {
@@ -3293,59 +3294,142 @@ function nomadsStar(x, y, r, fill) {     // four-point star
 }
 
 // haircuts, drawn around a head of radius R centred on the origin and facing +x
-const HAIR_STYLE = [0, 1, 4, 2, 3, 5];   // spikes, ponytail, curls, crest, bob, long
+const HAIR_STYLE = [0, 1, 4, 2, 3, 5];   // tousled crop with a tied sprout, side-swept sleek hair with a plait and a star-pin, cloud of curls, comet blades, bob, long
+// each nomad's own look, read by the drawing only. hair: base, shade, light, lock lines. iris: base, lower glow.
+// legs is the colour of what they wear below the belt, acc their second strong colour
+const nomadsLOOK = [
+  { k: 0, hair: ['#56325a', '#341c39', '#9c6d98', '#1f1023'], iris: ['#d9822b', '#ffc65e'], legs: '#4a2b5c', acc: '#f5b93a' },   // You: the courier
+  { k: 1, hair: ['#2d3d8e', '#1b2460', '#86a6f4', '#11173f'], iris: ['#e3a21c', '#ffe680'], legs: '#f6efe0', acc: '#ffd77a' },   // Zahra: the star-reader
+  { k: 2, hair: ['#f2dc9a', '#d0ac62', '#fff8d6', '#a57d3e'], iris: ['#5f9a3c', '#a9da6c'], legs: '#3d5a2a', acc: '#d0683c' },   // Odo: the tinker
+  { k: 3, hair: ['#ff6f9c', '#c83f7c', '#ffd9a6', '#912562'], iris: ['#27b3a3', '#9af0e2'], legs: '#3a2352', acc: '#9af0e2' },   // Kessa: the duellist
+];
+const nomadsLook = f => nomadsLOOK[(f.id | 0) % nomadsLOOK.length];
 function hairCap(R, line) {               // adds the hair over the top and back of the head, down to a fringe line, to the current path
   ctx.moveTo(Math.cos(-0.12) * (R + 2), Math.sin(-0.12) * (R + 2));
   ctx.arc(0, 0, R + 2, -0.12, Math.PI - 0.2, true);
   ctx.quadraticCurveTo(-R * 0.2, line - R * 0.3, R * 0.99, line); ctx.closePath();
 }
-function nomadsHairTone(R, lx, strands) {  // shadow mass, one hard sheen band, then strand lines; call inside the hair's clip
-  nomadsShadeFrom(lx * R * 0.55, -R * 0.6, R * 1.28);
-  ctx.fillStyle = 'rgba(255,236,190,.5)'; nomadsLune(lx * R * 0.3, -R * 0.42, R * 0.5, Math.atan2(1, -lx), 3.4); ctx.fill();
-  if (strands) { ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(36,20,38,.34)'; ctx.beginPath(); strands(); ctx.stroke(); }
+// everything farther than r from a point falls into one flat tone: call inside a clip
+function nomadsTone(col, cx, cy, r) {
+  ctx.fillStyle = col; ctx.beginPath(); ctx.rect(-90, -90, 180, 180); ctx.arc(cx, cy, r, 0, TAU); ctx.fill('evenodd');
+}
+function nomadsHairTone(R, lx, strands) {  // flat shade mass, one hard light band, then lock lines; call inside the hair's clip
+  const T = nomadsDraw.ht;
+  nomadsTone(T ? T[1] : nomadsShade, lx * R * 0.5, -R * 0.62, R * 1.24);
+  ctx.fillStyle = T ? T[2] : 'rgba(255,236,190,.5)'; nomadsLune(lx * R * 0.28, -R * 0.52, R * 0.58, Math.atan2(1, -lx), 4); ctx.fill();
+  if (strands) { ctx.lineWidth = 1.7; ctx.strokeStyle = T ? T[3] : 'rgba(36,20,38,.34)'; ctx.beginPath(); strands(); ctx.stroke(); }
+}
+function nomadsGloss(R, lx, col) {        // the shine on sleek hair: one hard band across the crown with a saw-tooth lower edge; call inside the hair's clip
+  const a0 = -Math.PI / 2 + lx * 0.42, w = 0.66;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, R * 0.99, a0 - w, a0 + w);
+  for (let i = 6; i >= 0; i--) { const a = a0 - w + i * w / 3, r = R * (i % 2 ? 0.7 : 0.86); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  ctx.closePath(); ctx.fill();
 }
 function drawHair(f, R, style, hw) {
-  const lx = nomadsDraw.lx || f.dir, col = f.hair;
+  const lx = nomadsDraw.lx || f.dir, T = nomadsLook(f).hair, col = style === 3 || style === 5 ? f.hair : T[0], I = nomadsInk;
+  nomadsDraw.ht = style === 3 || style === 5 ? null : T;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  if (style === 0) {            // spikes swept up and back
+  if (style === 0) {            // tousled crop: chunky fringe locks, two tufts at the nape, and a sprout tied up on the crown
     nomadsForm(() => {
-      ctx.beginPath();
-      ctx.moveTo(R * 0.96, -R * 0.1); ctx.lineTo(R * 0.62, -R * 0.48); ctx.lineTo(R * 0.36, -R * 0.02); ctx.lineTo(R * 0.0, -R * 0.48); ctx.lineTo(-R * 0.34, -R * 0.06); ctx.lineTo(-R * 0.66, -R * 0.36);
-      ctx.lineTo(-R * 1.0, R * 0.3);
-      ctx.lineTo(-R * 1.58 - hw, R * 0.52); ctx.lineTo(-R * 1.14, -R * 0.1); ctx.lineTo(-R * 1.84 - hw * 1.3, -R * 0.34); ctx.lineTo(-R * 1.2, -R * 0.68); ctx.lineTo(-R * 1.66 - hw, -R * 1.22); ctx.lineTo(-R * 0.86, -R * 1.06);
-      ctx.lineTo(-R * 0.68 - hw * 0.4, -R * 1.74); ctx.lineTo(-R * 0.18, -R * 1.2); ctx.lineTo(R * 0.28 - hw * 0.3, -R * 1.86); ctx.lineTo(R * 0.56, -R * 1.12); ctx.lineTo(R * 1.2, -R * 1.42); ctx.lineTo(R * 1.04, -R * 0.46);
-      ctx.closePath();
+      ctx.beginPath(); ctx.moveTo(-R * 0.92, -R * 0.98);
+      ctx.quadraticCurveTo(-R * 1.52 - hw, -R * 1.22, -R * 1.5 - hw * 1.3, -R * 1.7);
+      ctx.quadraticCurveTo(-R * 1.12, -R * 1.56, -R * 0.94, -R * 1.4);
+      ctx.quadraticCurveTo(-R * 1.04 - hw * 0.8, -R * 1.84, -R * 0.74 - hw, -R * 2.02);
+      ctx.quadraticCurveTo(-R * 0.56, -R * 1.72, -R * 0.56, -R * 1.42);
+      ctx.quadraticCurveTo(-R * 0.36 - hw * 0.5, -R * 1.74, -R * 0.02 - hw * 0.6, -R * 1.78);
+      ctx.quadraticCurveTo(-R * 0.14, -R * 1.4, -R * 0.4, -R * 1.0); ctx.closePath();
+    }, col, lx, () => {
+      nomadsTone(T[1], -R * 0.7 + lx * R * 0.3, -R * 1.9, R * 0.72);
+      ctx.lineWidth = 1.7; ctx.strokeStyle = T[3]; ctx.beginPath(); ctx.moveTo(-R * 0.8, -R * 1.2); ctx.lineTo(-R * 0.94, -R * 1.4); ctx.moveTo(-R * 0.6, -R * 1.2); ctx.lineTo(-R * 0.56, -R * 1.42); ctx.stroke();
+    });
+    nomadsForm(() => {
+      ctx.beginPath(); ctx.moveTo(R * 1.04, -R * 0.42);
+      ctx.quadraticCurveTo(R * 1.06, -R * 0.2, R * 0.92, -R * 0.1);            // lock by the far temple
+      ctx.quadraticCurveTo(R * 0.84, -R * 0.3, R * 0.7, -R * 0.46);
+      ctx.quadraticCurveTo(R * 0.62, -R * 0.1, R * 0.34, R * 0.06);            // the big forelock, down between the eyes
+      ctx.quadraticCurveTo(R * 0.3, -R * 0.24, R * 0.12, -R * 0.44);
+      ctx.quadraticCurveTo(R * 0.02, -R * 0.2, -R * 0.2, -R * 0.14);           // third lock
+      ctx.quadraticCurveTo(-R * 0.2, -R * 0.3, -R * 0.32, -R * 0.4);
+      ctx.quadraticCurveTo(-R * 0.3, R * 0.3, -R * 0.6, R * 0.62);             // side lock in front of the ear
+      ctx.quadraticCurveTo(-R * 0.66, R * 0.36, -R * 0.8, R * 0.2);
+      ctx.quadraticCurveTo(-R * 1.0, R * 0.56, -R * 1.36 - hw, R * 0.56);      // nape tuft
+      ctx.quadraticCurveTo(-R * 1.14, R * 0.3, -R * 1.1, R * 0.02);
+      ctx.quadraticCurveTo(-R * 1.3, R * 0.1, -R * 1.58 - hw * 1.2, -R * 0.1); // second tuft
+      ctx.quadraticCurveTo(-R * 1.26, -R * 0.3, -R * 1.2, -R * 0.56);
+      ctx.bezierCurveTo(-R * 1.34, -R * 1.22, -R * 0.5, -R * 1.44, R * 0.2, -R * 1.3);   // the crown
+      ctx.quadraticCurveTo(R * 0.9, -R * 1.2, R * 1.32, -R * 0.8);             // quiff tip
+      ctx.quadraticCurveTo(R * 1.04, -R * 0.8, R * 1.04, -R * 0.42); ctx.closePath();
     }, col, lx, () => nomadsHairTone(R, lx, () => {
-      ctx.moveTo(-R * 0.5, -R * 0.95); ctx.lineTo(-R * 0.62, -R * 1.4); ctx.moveTo(R * 0.34, -R * 1.0); ctx.lineTo(R * 0.3, -R * 1.5);
-      ctx.moveTo(-R * 0.95, -R * 0.5); ctx.lineTo(-R * 1.4, -R * 0.36); ctx.moveTo(-R * 0.9, R * 0.1); ctx.lineTo(-R * 1.25, R * 0.3);
+      ctx.moveTo(R * 0.7, -R * 0.46); ctx.quadraticCurveTo(R * 0.74, -R * 0.74, R * 0.56, -R * 0.94);
+      ctx.moveTo(R * 0.12, -R * 0.44); ctx.quadraticCurveTo(R * 0.04, -R * 0.74, -R * 0.14, -R * 0.9);
+      ctx.moveTo(-R * 0.32, -R * 0.4); ctx.quadraticCurveTo(-R * 0.6, -R * 0.56, -R * 0.82, -R * 0.36);
+      ctx.moveTo(-R * 0.8, R * 0.2); ctx.quadraticCurveTo(-R * 0.92, -R * 0.02, -R * 0.86, -R * 0.2);
     }));
-  } else if (style === 1) {     // high ponytail with a side bang
-    nomadsForm(() => {
-      ctx.beginPath(); ctx.moveTo(-R * 0.8, -R * 0.72); ctx.quadraticCurveTo(-R * 2.15 - hw, -R * 1.0, -R * 1.9 - hw, R * 0.35);
-      ctx.quadraticCurveTo(-R * 1.8 - hw, R * 0.95, -R * 1.42 - hw * 1.6, R * 1.28); ctx.quadraticCurveTo(-R * 1.36, R * 0.2, -R * 0.86, -R * 0.05); ctx.closePath();
-    }, col, lx, () => { nomadsShadeFrom(-R * 0.9 + lx * R * 0.5, -R * 0.7, R * 1.0);
-      ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(36,20,38,.34)'; ctx.beginPath(); ctx.moveTo(-R * 1.2, -R * 0.55); ctx.quadraticCurveTo(-R * 1.72 - hw, -R * 0.3, -R * 1.62 - hw, R * 0.7); ctx.stroke(); });
-    nomadsForm(() => {
-      ctx.beginPath(); hairCap(R, -R * 0.28);
-      ctx.moveTo(R * 1.0, -R * 0.32); ctx.lineTo(R * 0.86, R * 0.02); ctx.lineTo(R * 0.4, -R * 0.38); ctx.closePath();
-    }, col, lx, () => nomadsHairTone(R, lx, () => { ctx.moveTo(-R * 0.3, -R * 0.62); ctx.quadraticCurveTo(-R * 0.75, -R * 0.75, -R * 0.98, -R * 0.42); }));
-    // the tie, in the nomad's trim colour
-    ctx.beginPath(); ctx.ellipse(-R * 1.0, -R * 0.42, R * 0.16, R * 0.25, -0.5, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = nomadsInk; ctx.stroke(); ctx.fillStyle = f.trim; ctx.fill();
-  } else if (style === 2) {     // tall crest over shaved sides
-    { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.3; ctx.fillStyle = col; ctx.beginPath(); hairCap(R - 2, -R * 0.42); ctx.fill(); ctx.globalAlpha = ga; }
-    ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(36,20,38,.3)'; ctx.beginPath(); ctx.arc(0, 0, R * 0.62, -2.7, -1.9); ctx.moveTo(Math.cos(-2.6) * R * 0.36, Math.sin(-2.6) * R * 0.36); ctx.arc(0, 0, R * 0.36, -2.6, -2.0); ctx.stroke();
-    nomadsForm(() => {
-      ctx.beginPath(); ctx.moveTo(Math.cos(-0.22) * R, Math.sin(-0.22) * R);
-      const tips = [[-0.7, 1.78], [-1.2, 2.0], [-1.72, 1.9], [-2.26, 1.66], [-2.74, 1.36]];
-      for (let i = 0; i < tips.length; i++) {
-        const a = tips[i][0] - hw * 0.012 * (i + 1), rr = R * tips[i][1] + hw * 0.6, a0 = a + 0.36, av = a - 0.2;
-        ctx.quadraticCurveTo(Math.cos(a0) * rr * 0.92, Math.sin(a0) * rr * 0.92, Math.cos(a) * rr, Math.sin(a) * rr);
-        ctx.lineTo(Math.cos(av) * R * 1.14, Math.sin(av) * R * 1.14);
+    // the brass ring that ties the sprout
+    ctx.beginPath(); ctx.ellipse(-R * 0.68, -R * 1.2, R * 0.3, R * 0.13, -0.42, 0, TAU); ctx.lineWidth = 3.6; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = nomadsBrass[1]; ctx.fill();
+    ctx.fillStyle = nomadsBrass[0]; ctx.beginPath(); ctx.ellipse(-R * 0.6, -R * 1.25, R * 0.12, R * 0.05, -0.42, 0, TAU); ctx.fill();
+  } else if (style === 1) {     // sleek hair swept across the brow from a side parting and gathered at the nape into one thick plait, a gold star-pin through the gather
+    {   // the plait: five fat links, each a little smaller, ending in a gold drop
+      const sw = hw * 0.85, up = Math.abs(sw) * 0.12, la = lx > 0 ? -Math.PI / 4 : -Math.PI * 0.75, cold = nomadsDraw.cold;
+      ctx.beginPath(); for (let i = 4; i >= 0; i--) { const r = R * (0.42 - i * 0.04), x = -R * (1.02 + i * 0.22) - sw * i, y = R * (0.1 + i * 0.44) - up * i; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); }
+      ctx.lineWidth = 5; ctx.strokeStyle = I; ctx.stroke();
+      for (let i = 4; i >= 0; i--) {   // tip first, so each link sits over the one below it
+        const r = R * (0.42 - i * 0.04), x = -R * (1.02 + i * 0.22) - sw * i, y = R * (0.1 + i * 0.44) - up * i;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); if (cold) { ctx.fillStyle = 'rgba(150,214,255,.42)'; ctx.fill(); }
+        ctx.fillStyle = T[1]; nomadsLune(x, y, r, la, r * 0.9); ctx.fill();
       }
-      ctx.arc(0, 0, R * 0.98, -2.96, -0.22, false); ctx.closePath();
-    }, col, lx, () => nomadsHairTone(R * 1.25, lx, () => {
-      for (const a of [-0.95, -1.46, -1.98, -2.5]) { ctx.moveTo(Math.cos(a) * R * 1.08, Math.sin(a) * R * 1.08); ctx.lineTo(Math.cos(a - 0.12) * R * 1.45, Math.sin(a - 0.12) * R * 1.45); }
-    }));
+      ctx.lineWidth = 1.7; ctx.strokeStyle = T[3]; ctx.beginPath();
+      for (let i = 4; i > 0; i--) { const r = R * (0.42 - i * 0.04), x = -R * (1.02 + i * 0.22) - sw * i, y = R * (0.1 + i * 0.44) - up * i; ctx.moveTo(x + Math.cos(-2.5) * r, y + Math.sin(-2.5) * r); ctx.arc(x, y, r, -2.5, -0.5); }
+      ctx.stroke();
+      const dx = -R * 2.08 - sw * 5, dy = R * 2.18 - up * 5;
+      ctx.beginPath(); ctx.moveTo(dx, dy - 3.6); ctx.lineTo(dx + 3, dy + 0.6); ctx.lineTo(dx, dy + 4.4); ctx.lineTo(dx - 3, dy + 0.6); ctx.closePath(); ctx.lineWidth = 3.4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.trim; ctx.fill();
+    }
+    {   // the star-pin: it stands clear of the head, so nothing about her hair can be taken for a cap
+      const px = -R * 1.38, py = -R * 1.16;
+      ctx.beginPath(); ctx.moveTo(-R * 0.8, -R * 0.36); ctx.lineTo(px, py); ctx.lineWidth = 5.6; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = 2.2; ctx.strokeStyle = f.trim; ctx.stroke();
+      nomadsStar(px, py, 8.6, I); nomadsStar(px, py, 6, '#fff6d2');
+    }
+    nomadsForm(() => {
+      ctx.beginPath(); ctx.moveTo(R * 1.05, -R * 0.36);
+      ctx.quadraticCurveTo(R * 1.08, -R * 0.08, R * 0.94, R * 0.12);                 // a short lock by the far temple
+      ctx.quadraticCurveTo(R * 0.9, -R * 0.14, R * 0.78, -R * 0.32);
+      ctx.quadraticCurveTo(R * 0.68, -R * 0.58, R * 0.44, -R * 0.72);                // up the bare brow to the parting
+      ctx.quadraticCurveTo(R * 0.26, -R * 0.4, -R * 0.34, -R * 0.08);                // the long sweep across the forehead
+      ctx.quadraticCurveTo(-R * 0.24, R * 0.3, -R * 0.42 - hw * 0.04, R * 0.7);      // the lock in front of the ear
+      ctx.quadraticCurveTo(-R * 0.68, R * 0.6, -R * 0.76, R * 0.22);
+      ctx.quadraticCurveTo(-R * 0.94, R * 0.46, -R * 1.12, R * 0.3);
+      ctx.bezierCurveTo(-R * 1.44, -R * 0.75, -R * 0.7, -R * 1.38, R * 0.1, -R * 1.22);   // the crown, fuller at the back where it is gathered
+      ctx.quadraticCurveTo(R * 0.8, -R * 1.1, R * 1.05, -R * 0.36); ctx.closePath();
+    }, col, lx, () => {
+      nomadsTone(T[1], lx * R * 0.5, -R * 0.62, R * 1.22);
+      nomadsGloss(R, lx, T[2]);
+      ctx.lineWidth = 1.7; ctx.strokeStyle = T[3]; ctx.beginPath(); ctx.moveTo(-R * 0.46, R * 0.56); ctx.quadraticCurveTo(-R * 0.54, R * 0.3, -R * 0.5, R * 0.06);
+      ctx.moveTo(R * 0.44, -R * 0.72); ctx.quadraticCurveTo(R * 0.24, -R * 1.0, -R * 0.14, -R * 1.2);      // the parting
+      ctx.moveTo(R * 0.16, -R * 0.66); ctx.quadraticCurveTo(-R * 0.06, -R * 0.36, -R * 0.3, -R * 0.22);
+      ctx.moveTo(-R * 0.62, -R * 0.98); ctx.quadraticCurveTo(-R * 1.04, -R * 0.56, -R * 1.02, -R * 0.02); ctx.stroke();
+    });
+  } else if (style === 2) {     // comet: long blades swept up and back over a shaved side, one blade down between the eyes, tips dipped pale
+    ctx.fillStyle = T[1]; { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.5; ctx.beginPath(); ctx.moveTo(-R * 0.3, -R * 0.2); ctx.arc(0, 0, R - 2.2, -2.2, Math.PI - 0.42, true); ctx.closePath(); ctx.fill(); ctx.globalAlpha = ga; }
+    nomadsForm(() => {
+      ctx.beginPath(); ctx.moveTo(R * 1.02, -R * 0.36);
+      ctx.lineTo(R * 0.7, -R * 0.44); ctx.quadraticCurveTo(R * 0.52, -R * 0.2, R * 0.36, R * 0.02);          // the blade between the eyes
+      ctx.quadraticCurveTo(R * 0.26, -R * 0.26, R * 0.1, -R * 0.42);
+      ctx.quadraticCurveTo(-R * 0.06, -R * 0.2, -R * 0.26, -R * 0.1);                                        // a second, shorter blade over the near brow
+      ctx.quadraticCurveTo(-R * 0.3, -R * 0.3, -R * 0.44, -R * 0.4);
+      ctx.quadraticCurveTo(-R * 0.7, -R * 0.36, -R * 0.98, -R * 0.14);                                       // hairline over the undercut
+      ctx.quadraticCurveTo(-R * 1.3, -R * 0.04, -R * 1.72 - hw, R * 0.14); ctx.quadraticCurveTo(-R * 1.4, -R * 0.3, -R * 1.2, -R * 0.6);
+      ctx.quadraticCurveTo(-R * 1.7, -R * 0.66, -R * 2.14 - hw * 1.3, -R * 0.86); ctx.quadraticCurveTo(-R * 1.5, -R * 0.96, -R * 1.12, -R * 1.1);
+      ctx.quadraticCurveTo(-R * 1.5, -R * 1.3, -R * 1.84 - hw * 1.1, -R * 1.66); ctx.quadraticCurveTo(-R * 1.16, -R * 1.5, -R * 0.7, -R * 1.34);
+      ctx.quadraticCurveTo(-R * 0.86, -R * 1.7, -R * 1.02 - hw * 0.7, -R * 2.02); ctx.quadraticCurveTo(-R * 0.5, -R * 1.76, -R * 0.14, -R * 1.4);
+      ctx.quadraticCurveTo(R * 0.76, -R * 1.42, R * 1.16, -R * 0.9); ctx.quadraticCurveTo(R * 1.0, -R * 0.74, R * 1.02, -R * 0.36); ctx.closePath();
+    }, col, lx, () => {
+      nomadsTone(T[2], -R * 0.1, -R * 0.56, R * 1.5);                                                         // pale tips
+      nomadsTone(T[1], lx * R * 0.7, -R * 1.5, R * 1.52);
+      ctx.fillStyle = T[2]; nomadsLune(lx * R * 0.22, -R * 0.72, R * 0.5, Math.atan2(1, -lx), 3.6); ctx.fill();
+      ctx.lineWidth = 1.7; ctx.strokeStyle = T[3]; ctx.beginPath();
+      ctx.moveTo(-R * 1.2, -R * 0.66); ctx.quadraticCurveTo(-R * 0.8, -R * 0.74, -R * 0.44, -R * 0.66); ctx.moveTo(-R * 1.12, -R * 1.1); ctx.quadraticCurveTo(-R * 0.7, -R * 1.04, -R * 0.36, -R * 0.9);
+      ctx.moveTo(-R * 0.7, -R * 1.34); ctx.quadraticCurveTo(-R * 0.34, -R * 1.2, -R * 0.08, -R * 1.0); ctx.moveTo(R * 0.1, -R * 0.42); ctx.quadraticCurveTo(R * 0.34, -R * 0.74, R * 0.3, -R * 1.0); ctx.moveTo(-R * 0.44, -R * 0.4); ctx.quadraticCurveTo(-R * 0.4, -R * 0.62, -R * 0.56, -R * 0.78); ctx.stroke();
+    });
   } else if (style === 3) {     // blunt bob with one sharp lock in front of the ear
     nomadsForm(() => {
       ctx.beginPath(); ctx.arc(0, 0, R + 3.5, -0.22, Math.PI - 0.72, true);
@@ -3356,20 +3440,35 @@ function drawHair(f, R, style, hw) {
       for (const bx of [0.12, 0.42, 0.72]) { ctx.moveTo(R * bx, -R * 0.26); ctx.lineTo(R * bx, -R * 0.52); }
       ctx.moveTo(-R * 0.62, R * 0.86); ctx.quadraticCurveTo(-R * 0.82, R * 0.3, -R * 0.66, -R * 0.2);
     }));
-  } else if (style === 4) {     // big curls: one cloud silhouette
+  } else if (style === 4) {     // a cloud of curls down to the brow, with a tinker's goggles pushed up into it
     nomadsForm(() => {
       ctx.beginPath();
-      for (let a = -0.56, i = 0; a > -(Math.PI - 0.2); a -= 0.43, i++) {
-        const cr = R * 0.47 + Math.sin(a * 5) + hw * 0.22, cx = Math.cos(a) * R, cy = Math.sin(a) * R;
+      for (let i = 0; i < 9; i++) {
+        const a = -0.3 - i * 0.39, cr = R * (0.45 + (i % 2) * 0.07) + hw * 0.2, rr = R * (i > 6 ? 0.96 : 1.02), cx = Math.cos(a) * rr, cy = Math.sin(a) * rr;
         ctx.moveTo(cx + cr, cy); ctx.arc(cx, cy, cr, 0, TAU);
       }
-      hairCap(R - 1.5, -R * 0.22);
-    }, col, lx, () => nomadsHairTone(R * 1.12, lx, () => {
-      for (let a = -0.56, i = 0; a > -(Math.PI - 0.2); a -= 0.43, i++) {
-        const cx = Math.cos(a) * R * 1.02, cy = Math.sin(a) * R * 1.02, q = a + 0.5;
-        ctx.moveTo(cx + Math.cos(q) * R * 0.24, cy + Math.sin(q) * R * 0.24); ctx.arc(cx, cy, R * 0.24, q, q + 2.6);
-      }
-    }));
+      ctx.moveTo(R * 1.06, -R * 0.58); ctx.arc(R * 0.78, -R * 0.58, R * 0.28, 0, TAU);       // the fringe: three curls over the brow
+      ctx.moveTo(R * 0.7, -R * 0.52); ctx.arc(R * 0.38, -R * 0.52, R * 0.32, 0, TAU);
+      ctx.moveTo(R * 0.26, -R * 0.54); ctx.arc(-R * 0.06, -R * 0.54, R * 0.32, 0, TAU);
+      ctx.moveTo(-R * 0.26, -R * 0.2); ctx.arc(-R * 0.56, -R * 0.2, R * 0.3, 0, TAU);        // and one in front of the ear
+      ctx.moveTo(R * 0.97, -R * 0.46); ctx.quadraticCurveTo(-R * 0.2, -R * 0.76, Math.cos(Math.PI - 0.2) * (R + 0.5), Math.sin(Math.PI - 0.2) * (R + 0.5)); ctx.arc(0, 0, R + 0.5, Math.PI - 0.2, TAU - 0.12); ctx.closePath();   // the crown, wound the same way as the curls
+    }, col, lx, () => {
+      nomadsTone(T[1], lx * R * 0.6, -R * 0.9, R * 1.5);
+      ctx.lineWidth = 2.6; ctx.strokeStyle = T[2]; ctx.beginPath();
+      for (let i = 0; i < 7; i++) { const a = -0.3 - i * 0.39, cx = Math.cos(a) * R * 1.02, cy = Math.sin(a) * R * 1.02, q = lx > 0 ? -1.9 : -2.9; ctx.moveTo(cx + Math.cos(q) * R * 0.27, cy + Math.sin(q) * R * 0.27); ctx.arc(cx, cy, R * 0.27, q, q + 1.6); }
+      ctx.stroke();
+      ctx.lineWidth = 1.7; ctx.strokeStyle = T[3]; ctx.beginPath();
+      for (let i = 0; i < nomadsCURL.length; i += 3) { const cx = R * nomadsCURL[i], cy = R * nomadsCURL[i + 1], cr = R * nomadsCURL[i + 2]; ctx.moveTo(cx + cr, cy); ctx.arc(cx, cy, cr, 0, 2.5); }
+      ctx.stroke();
+    });
+    // goggles: strap round the curls, two brass rims, dusk-blue glass
+    ctx.beginPath(); ctx.moveTo(R * 0.1, -R * 1.0); ctx.quadraticCurveTo(-R * 0.86, -R * 1.22, -R * 1.42 - hw * 0.2, -R * 0.6); ctx.lineWidth = 6; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = 2.6; ctx.strokeStyle = nomadsLook(f).acc; ctx.stroke();
+    for (let i = 0; i < 2; i++) {
+      const gx = i ? R * 0.26 : R * 0.8, gy = i ? -R * 0.98 : -R * 0.88, rx = i ? R * 0.3 : R * 0.2, ry = R * 0.29;
+      ctx.beginPath(); ctx.ellipse(gx, gy, rx, ry, 0.12, 0, TAU); ctx.lineWidth = 3.8; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = nomadsBrass[1]; ctx.fill();
+      ctx.fillStyle = '#3b4f8f'; ctx.beginPath(); ctx.ellipse(gx, gy, rx * 0.66, ry * 0.66, 0.12, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#9fd8ff'; ctx.beginPath(); ctx.ellipse(gx + lx * rx * 0.2, gy - ry * 0.2, rx * 0.26, ry * 0.2, -0.6 * lx, 0, TAU); ctx.fill();
+    }
   } else {                      // long hair down the back, swept fringe
     nomadsForm(() => {
       ctx.beginPath(); ctx.moveTo(-R * 0.55, -R * 0.95); ctx.quadraticCurveTo(-R * 1.6, -R * 0.5, -R * 1.46 - hw * 0.5, R * 0.6);
@@ -3382,30 +3481,94 @@ function drawHair(f, R, style, hw) {
     }, col, lx, () => nomadsHairTone(R, lx, () => { ctx.moveTo(R * 0.1, -R * 0.5); ctx.quadraticCurveTo(R * 0.6, -R * 0.45, R * 0.72, R * 0.2); ctx.moveTo(-R * 0.5, -R * 0.4); ctx.quadraticCurveTo(-R * 0.95, -R * 0.2, -R * 1.02, R * 0.3); }));
   }
 }
+const nomadsCURL = [-0.56, -0.24, 0.17, -0.7, -0.9, 0.22, -1.06, -0.34, 0.2, -0.16, -1.2, 0.18];   // curl marks: x, y, r in head radii
 function drawHairBack(f, R, style) {      // the same haircuts seen from behind, for climbing
-  const col = f.hair, tone = strands => () => nomadsHairTone(R, 1, strands);
+  const T = nomadsLook(f).hair, plain = style === 3 || style === 5, col = plain ? f.hair : T[0], I = nomadsInk;
+  nomadsDraw.ht = plain ? null : T;
+  const tone = strands => () => nomadsHairTone(R, 1, strands);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  if (style === 2) {
-    { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.3; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, R - 1.5, 0, TAU); ctx.fill(); ctx.globalAlpha = ga; }
-    nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-R * 0.3, R * 0.55); ctx.quadraticCurveTo(-R * 0.42, -R * 1.1, 0, -R * 1.9); ctx.quadraticCurveTo(R * 0.42, -R * 1.1, R * 0.3, R * 0.55); ctx.quadraticCurveTo(0, R * 0.75, -R * 0.3, R * 0.55); ctx.closePath(); },
-      col, 1, tone(() => { ctx.moveTo(0, -R * 1.5); ctx.lineTo(0, R * 0.3); }));
+  if (style === 0) {            // round and tousled, tufts at the nape, the sprout fanning up from its ring
+    nomadsForm(() => {
+      ctx.beginPath(); ctx.moveTo(-R * 0.26, -R * 1.0);
+      ctx.quadraticCurveTo(-R * 0.9, -R * 1.34, -R * 0.86, -R * 1.84); ctx.quadraticCurveTo(-R * 0.44, -R * 1.66, -R * 0.26, -R * 1.42);
+      ctx.quadraticCurveTo(-R * 0.2, -R * 1.86, R * 0.06, -R * 2.04); ctx.quadraticCurveTo(R * 0.22, -R * 1.76, R * 0.26, -R * 1.42);
+      ctx.quadraticCurveTo(R * 0.52, -R * 1.72, R * 0.9, -R * 1.78); ctx.quadraticCurveTo(R * 0.8, -R * 1.3, R * 0.26, -R * 1.0); ctx.closePath();
+    }, col, 1, () => nomadsTone(T[1], R * 0.3, -R * 1.9, R * 0.74));
+    nomadsForm(() => {
+      ctx.beginPath(); ctx.moveTo(-R * 1.16, R * 0.3);
+      ctx.bezierCurveTo(-R * 1.5, -R * 1.5, R * 1.5, -R * 1.5, R * 1.16, R * 0.3);
+      ctx.quadraticCurveTo(R * 1.2, R * 0.66, R * 0.86, R * 0.96); ctx.quadraticCurveTo(R * 0.8, R * 0.7, R * 0.56, R * 0.62);
+      ctx.quadraticCurveTo(R * 0.44, R * 0.96, R * 0.1, R * 1.1); ctx.quadraticCurveTo(R * 0.1, R * 0.8, -R * 0.14, R * 0.66);
+      ctx.quadraticCurveTo(-R * 0.3, R * 0.98, -R * 0.66, R * 1.04); ctx.quadraticCurveTo(-R * 0.62, R * 0.76, -R * 0.82, R * 0.6);
+      ctx.quadraticCurveTo(-R * 1.0, R * 0.8, -R * 1.24, R * 0.76); ctx.quadraticCurveTo(-R * 1.1, R * 0.5, -R * 1.16, R * 0.3); ctx.closePath();
+    }, col, 1, tone(() => { ctx.moveTo(-R * 0.14, R * 0.66); ctx.quadraticCurveTo(-R * 0.3, R * 0.1, -R * 0.1, -R * 0.4); ctx.moveTo(R * 0.56, R * 0.62); ctx.quadraticCurveTo(R * 0.7, R * 0.2, R * 0.5, -R * 0.2); ctx.moveTo(-R * 0.82, R * 0.6); ctx.quadraticCurveTo(-R * 0.9, R * 0.2, -R * 0.7, -R * 0.1); }));
+    ctx.beginPath(); ctx.ellipse(0, -R * 1.12, R * 0.34, R * 0.14, 0, 0, TAU); ctx.lineWidth = 3.6; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = nomadsBrass[1]; ctx.fill();
     return;
   }
-  if (style === 1) nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-R * 0.34, -R * 0.2); ctx.quadraticCurveTo(-R * 0.46, R * 1.1, R * 0.06, R * 1.8); ctx.quadraticCurveTo(R * 0.44, R * 1.0, R * 0.34, -R * 0.2); ctx.closePath(); }, col, 1, tone());
+  if (style === 2) {            // shaved round the back and sides; above it an uneven crown of sharp blades, the tallest off-centre
+    { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.42; ctx.fillStyle = T[1]; ctx.beginPath(); ctx.arc(0, 0, R - 1.5, 0, TAU); ctx.fill(); ctx.globalAlpha = ga; }
+    nomadsForm(() => {
+      ctx.beginPath(); ctx.moveTo(-R * 0.66, R * 0.04);
+      ctx.quadraticCurveTo(-R * 1.1, -R * 0.2, -R * 1.78, -R * 0.4); ctx.quadraticCurveTo(-R * 1.3, -R * 0.6, -R * 1.02, -R * 0.78);
+      ctx.quadraticCurveTo(-R * 1.16, -R * 1.14, -R * 1.44, -R * 1.46); ctx.quadraticCurveTo(-R * 0.96, -R * 1.3, -R * 0.7, -R * 1.22);
+      ctx.quadraticCurveTo(-R * 0.62, -R * 1.7, -R * 0.46, -R * 2.1); ctx.quadraticCurveTo(-R * 0.14, -R * 1.72, R * 0.06, -R * 1.36);
+      ctx.quadraticCurveTo(R * 0.3, -R * 1.6, R * 0.62, -R * 1.8); ctx.quadraticCurveTo(R * 0.7, -R * 1.4, R * 0.8, -R * 1.12);
+      ctx.quadraticCurveTo(R * 1.1, -R * 1.22, R * 1.52, -R * 1.26); ctx.quadraticCurveTo(R * 1.2, -R * 0.9, R * 1.02, -R * 0.6);
+      ctx.quadraticCurveTo(R * 1.3, -R * 0.46, R * 1.62, -R * 0.24); ctx.quadraticCurveTo(R * 1.1, -R * 0.14, R * 0.68, R * 0.02);
+      ctx.lineTo(R * 0.42, -R * 0.2); ctx.lineTo(R * 0.2, R * 0.16); ctx.lineTo(-R * 0.02, -R * 0.18); ctx.lineTo(-R * 0.26, R * 0.14); ctx.lineTo(-R * 0.46, -R * 0.18); ctx.closePath();
+    }, col, 1, () => {
+      nomadsTone(T[2], -R * 0.04, -R * 0.44, R * 1.3); nomadsTone(T[1], R * 0.7, -R * 1.5, R * 1.56);
+      ctx.lineWidth = 1.7; ctx.strokeStyle = T[3]; ctx.beginPath();
+      ctx.moveTo(-R * 1.02, -R * 0.78); ctx.lineTo(-R * 0.62, -R * 0.62); ctx.moveTo(-R * 0.7, -R * 1.22); ctx.lineTo(-R * 0.4, -R * 0.84);
+      ctx.moveTo(R * 0.06, -R * 1.36); ctx.lineTo(R * 0.02, -R * 0.86); ctx.moveTo(R * 0.8, -R * 1.12); ctx.lineTo(R * 0.5, -R * 0.74); ctx.moveTo(R * 1.02, -R * 0.6); ctx.lineTo(R * 0.64, -R * 0.44); ctx.stroke();
+    });
+    return;
+  }
+  if (style === 1) {            // sleek, drawn in to the nape where the plait begins; the star-pin crosses behind the gather
+    ctx.beginPath(); ctx.moveTo(R * 0.2, R * 0.1); ctx.lineTo(-R * 1.14, -R * 1.3); ctx.lineWidth = 5.6; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = 2.2; ctx.strokeStyle = f.trim; ctx.stroke();
+    nomadsStar(-R * 1.14, -R * 1.3, 8.6, I); nomadsStar(-R * 1.14, -R * 1.3, 6, '#fff6d2');
+    nomadsForm(() => {
+      ctx.beginPath(); ctx.moveTo(-R * 1.14, R * 0.26); ctx.bezierCurveTo(-R * 1.46, -R * 1.69, R * 1.46, -R * 1.69, R * 1.14, R * 0.26);
+      ctx.quadraticCurveTo(R * 1.12, R * 0.66, R * 0.84, R * 0.86); ctx.quadraticCurveTo(R * 0.64, R * 0.56, R * 0.3, R * 0.6);
+      ctx.quadraticCurveTo(0, R * 0.8, -R * 0.3, R * 0.6); ctx.quadraticCurveTo(-R * 0.64, R * 0.56, -R * 0.84, R * 0.86);
+      ctx.quadraticCurveTo(-R * 1.12, R * 0.66, -R * 1.14, R * 0.26); ctx.closePath();
+    }, col, 1, () => {
+      nomadsTone(T[1], R * 0.5, -R * 0.62, R * 1.22);
+      nomadsGloss(R, 1, T[2]);
+      ctx.lineWidth = 1.7; ctx.strokeStyle = T[3]; ctx.beginPath(); ctx.moveTo(-R * 0.84, -R * 0.3); ctx.quadraticCurveTo(-R * 0.7, R * 0.3, -R * 0.26, R * 0.44); ctx.moveTo(R * 0.84, -R * 0.3); ctx.quadraticCurveTo(R * 0.7, R * 0.3, R * 0.26, R * 0.44); ctx.stroke();
+    });
+    ctx.beginPath(); for (let i = 4; i >= 0; i--) { const r = R * (0.42 - i * 0.04), y = R * (0.46 + i * 0.44); ctx.moveTo(r, y); ctx.arc(0, y, r, 0, TAU); }
+    ctx.lineWidth = 5; ctx.strokeStyle = I; ctx.stroke();
+    for (let i = 4; i >= 0; i--) {
+      const r = R * (0.42 - i * 0.04), y = R * (0.46 + i * 0.44);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, y, r, 0, TAU); ctx.fill(); if (nomadsDraw.cold) { ctx.fillStyle = 'rgba(150,214,255,.42)'; ctx.fill(); }
+      ctx.fillStyle = T[1]; nomadsLune(0, y, r, -Math.PI / 4, r * 0.9); ctx.fill();
+    }
+    ctx.lineWidth = 1.7; ctx.strokeStyle = T[3]; ctx.beginPath();
+    for (let i = 4; i > 0; i--) { const r = R * (0.42 - i * 0.04), y = R * (0.46 + i * 0.44); ctx.moveTo(Math.cos(-2.6) * r, y + Math.sin(-2.6) * r); ctx.arc(0, y, r, -2.6, -0.54); }
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, R * 2.48); ctx.lineTo(3, R * 2.48 + 4.2); ctx.lineTo(0, R * 2.48 + 8); ctx.lineTo(-3, R * 2.48 + 4.2); ctx.closePath(); ctx.lineWidth = 3.4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.trim; ctx.fill();
+    return;
+  }
   if (style === 5) nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-R * 0.95, -R * 0.2); ctx.quadraticCurveTo(-R * 1.05, R * 1.3, -R * 0.5, R * 1.7); ctx.lineTo(R * 0.1, R * 2.0); ctx.quadraticCurveTo(R * 1.0, R * 1.4, R * 0.95, -R * 0.2); ctx.closePath(); },
     col, 1, tone(() => { ctx.moveTo(-R * 0.3, R * 0.9); ctx.lineTo(-R * 0.25, R * 1.6); ctx.moveTo(R * 0.35, R * 0.9); ctx.lineTo(R * 0.3, R * 1.55); }));
   nomadsForm(() => {
     ctx.beginPath();
-    if (style === 0) { for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + 0.2, rr = i % 2 ? R * 1.05 : R * (1.5 + (i % 4 ? 0 : 0.14)); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); }
-    else if (style === 3) { ctx.moveTo(-R * 1.2, R * 0.92); ctx.quadraticCurveTo(-R * 1.3, -R * 1.2, 0, -R * 1.2); ctx.quadraticCurveTo(R * 1.3, -R * 1.2, R * 1.2, R * 0.92); ctx.lineTo(-R * 1.2, R * 0.92); ctx.closePath(); }
-    else if (style === 4) { for (let a = 0; a < TAU; a += 0.6) { const cx = Math.cos(a) * R, cy = Math.sin(a) * R; ctx.moveTo(cx + R * 0.46, cy); ctx.arc(cx, cy, R * 0.46, 0, TAU); } ctx.moveTo(R, 0); ctx.arc(0, 0, R, 0, TAU); }
+    if (style === 3) { ctx.moveTo(-R * 1.2, R * 0.92); ctx.quadraticCurveTo(-R * 1.3, -R * 1.2, 0, -R * 1.2); ctx.quadraticCurveTo(R * 1.3, -R * 1.2, R * 1.2, R * 0.92); ctx.lineTo(-R * 1.2, R * 0.92); ctx.closePath(); }
+    else if (style === 4) { for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, cr = R * (0.45 + (i % 2) * 0.07), cx = Math.cos(a) * R * 1.0, cy = Math.sin(a) * R * 1.0; ctx.moveTo(cx + cr, cy); ctx.arc(cx, cy, cr, 0, TAU); } ctx.moveTo(R, 0); ctx.arc(0, 0, R, 0, TAU); }
     else ctx.arc(0, 0, R + 1.5, 0, TAU);
-  }, col, 1, tone(() => {
+  }, col, 1, plain || style !== 4 ? tone(() => {
     if (style === 3) for (const bx of [-0.5, 0, 0.5]) { ctx.moveTo(R * bx, R * 0.9); ctx.lineTo(R * bx, R * 0.45); }
-    else if (style === 4) for (let a = 0.3; a < TAU; a += 0.9) { const cx = Math.cos(a) * R * 0.6, cy = Math.sin(a) * R * 0.6; ctx.moveTo(cx + R * 0.26, cy); ctx.arc(cx, cy, R * 0.26, 0, 2.4); }
     else { ctx.moveTo(-R * 0.3, -R * 0.5); ctx.quadraticCurveTo(0, -R * 0.2, R * 0.05, R * 0.5); }
-  }));
-  if (style === 1) { ctx.beginPath(); ctx.ellipse(0, -R * 0.2, R * 0.3, R * 0.15, 0, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = nomadsInk; ctx.stroke(); ctx.fillStyle = f.trim; ctx.fill(); }
+  }) : () => {
+    nomadsTone(T[1], R * 0.6, -R * 0.9, R * 1.5);
+    ctx.lineWidth = 2.6; ctx.strokeStyle = T[2]; ctx.beginPath(); for (let i = 7; i < 11; i++) { const a = i / 11 * TAU, cx = Math.cos(a) * R * 1.0, cy = Math.sin(a) * R * 1.0; ctx.moveTo(cx + Math.cos(-1.9) * R * 0.27, cy + Math.sin(-1.9) * R * 0.27); ctx.arc(cx, cy, R * 0.27, -1.9, -0.3); } ctx.stroke();
+    ctx.lineWidth = 1.7; ctx.strokeStyle = T[3]; ctx.beginPath(); for (let a = 0.3; a < TAU; a += 0.9) { const cx = Math.cos(a) * R * 0.56, cy = Math.sin(a) * R * 0.56; ctx.moveTo(cx + R * 0.26, cy); ctx.arc(cx, cy, R * 0.26, 0, 2.6); } ctx.stroke();
+  });
+  if (style === 4) {            // the goggle strap and its buckle
+    ctx.beginPath(); ctx.moveTo(-R * 1.4, -R * 0.5); ctx.quadraticCurveTo(0, -R * 0.1, R * 1.4, -R * 0.5); ctx.lineWidth = 6; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = 2.6; ctx.strokeStyle = nomadsLook(f).acc; ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-R * 0.16, -R * 0.44, R * 0.32, R * 0.3, 1.5); ctx.lineWidth = 3.2; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = nomadsBrass[1]; ctx.fill();
+  }
 }
 
 // weapons, drawn from the hand along +x. st is swing progress 0..1, or -1 at rest; flat draws it unrotated for the gear screen
@@ -3673,7 +3836,81 @@ function nomadsShoe(x, y, d, sh, tilt, back) {
   ctx.restore();
 }
 
-// the nomad's whole body, drawn with the feet at the origin. Light is always upper right, whichever way they face
+// the face, in the head's own frame: centre at the origin, looking towards +x. Each nomad has their own eyes: bright, stern, sleepy, fierce.
+// o is +1 for the far eye and -1 for the near one, so lids and brows slant about the nose; lx is the light's x direction in this frame
+function nomadsFace(f, L, R, t, hot, lx) {
+  const I = nomadsInk, k = L.k, stun = f.stun > 0, PI = Math.PI;
+  const blink = ((t * 0.37 + f.id * 0.23) % 1) < 0.035;
+  if (k === 0 || k === 2) {     // soft cheeks
+    ctx.fillStyle = 'rgba(221,106,108,.4)'; ctx.beginPath(); ctx.ellipse(R * 0.74, R * 0.56, R * 0.17, R * 0.1, 0, 0, TAU); ctx.ellipse(-R * 0.2, R * 0.58, R * 0.2, R * 0.11, 0, 0, TAU); ctx.fill();
+  } else if (k === 1) {         // two gold dots under the near eye
+    ctx.fillStyle = f.trim; ctx.beginPath(); ctx.arc(-R * 0.2, R * 0.56, 1.5, 0, TAU); ctx.arc(-R * 0.02, R * 0.62, 1.5, 0, TAU); ctx.fill();
+  } else {                      // war paint: two slashes on the cheek
+    ctx.strokeStyle = L.acc; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-R * 0.34, R * 0.46); ctx.lineTo(-R * 0.06, R * 0.68); ctx.moveTo(-R * 0.4, R * 0.64); ctx.lineTo(-R * 0.2, R * 0.8); ctx.stroke();
+  }
+  for (let e = 0; e < 2; e++) {
+    const o = e ? -1 : 1, ex = e ? R * 0.03 : R * 0.62, ey = R * 0.16, ws = e ? 1 : 0.84;
+    ctx.strokeStyle = I; ctx.fillStyle = I;
+    if (stun) { const q = R * 0.2 * ws; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(ex - q, ey - q); ctx.lineTo(ex + q, ey + q); ctx.moveTo(ex + q, ey - q); ctx.lineTo(ex - q, ey + q); ctx.stroke(); continue; }
+    if (blink) { const q = R * 0.26 * ws; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(ex - q, ey + 1); ctx.quadraticCurveTo(ex, ey + (k === 2 ? 3.4 : 2.6), ex + q, ey + 1); ctx.stroke(); continue; }
+    if (k === 0 || (k === 2 && hot)) {   // bright: a tall round eye, big glint, lash flick. The sleepy one's eyes look like this for the instant they strike
+      const ew = R * 0.215 * ws, eh = R * (k === 0 ? 0.34 : 0.3);
+      ctx.beginPath(); ctx.ellipse(ex, ey, ew, eh, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = L.iris[0]; ctx.beginPath(); ctx.ellipse(ex, ey + eh * 0.32, ew * 0.76, eh * 0.6, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = L.iris[1]; ctx.beginPath(); ctx.ellipse(ex, ey + eh * 0.64, ew * 0.54, eh * 0.24, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = I; ctx.beginPath(); ctx.ellipse(ex, ey + eh * 0.08, ew * 0.62, eh * 0.46, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(ex + lx * ew * 0.36, ey - eh * 0.42, ew * 0.38, 0, TAU); ctx.moveTo(ex - lx * ew * 0.3, ey + eh * 0.5); ctx.arc(ex - lx * ew * 0.38, ey + eh * 0.5, ew * 0.17, 0, TAU); ctx.fill();
+      ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(ex, ey, ew * 1.08, eh * 1.03, 0, PI + 0.45, TAU - 0.45);
+      ctx.moveTo(ex + o * ew * 1.0, ey - eh * 0.48); ctx.lineTo(ex + o * ew * 1.56, ey - eh * 0.74);
+      const by = ey - eh * 1.36, tip = hot ? eh * 0.3 : 0;   // brow: level and a little raised, dipping to the nose on a strike
+      ctx.moveTo(ex + o * ew * 1.1, by - tip - eh * 0.06); ctx.lineTo(ex - o * ew * 0.9, by + tip); ctx.stroke();
+    } else if (k === 1) {       // stern: an almond cut flat by a slanting lid, a winged lash, a low straight brow
+      const ew = R * 0.24 * ws, eh = R * 0.27;
+      ctx.beginPath(); ctx.moveTo(ex + o * ew * 1.12, ey - eh * 0.66); ctx.lineTo(ex - o * ew * 1.02, ey - eh * 0.3);
+      ctx.quadraticCurveTo(ex - o * ew * 1.0, ey + eh, ex, ey + eh); ctx.quadraticCurveTo(ex + o * ew * 1.1, ey + eh, ex + o * ew * 1.12, ey - eh * 0.66); ctx.fill();
+      ctx.fillStyle = L.iris[0]; ctx.beginPath(); ctx.ellipse(ex, ey + eh * 0.36, ew * 0.6, eh * 0.56, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = L.iris[1]; ctx.beginPath(); ctx.ellipse(ex, ey + eh * 0.66, ew * 0.4, eh * 0.2, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = I; ctx.beginPath(); ctx.ellipse(ex, ey + eh * 0.26, ew * 0.34, eh * 0.38, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(ex + lx * ew * 0.34, ey - eh * 0.02, ew * 0.22, 0, TAU); ctx.fill();
+      const tip = hot ? eh * 0.22 : 0;
+      ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(ex + o * ew * 1.74, ey - eh * 1.04); ctx.lineTo(ex + o * ew * 1.16, ey - eh * 0.68); ctx.lineTo(ex - o * ew * 1.08, ey - eh * 0.3 + tip);
+      ctx.moveTo(ex + o * ew * 1.2, ey - eh * 1.66 - tip); ctx.lineTo(ex - o * ew * 0.9, ey - eh * 1.24 + tip); ctx.stroke();
+    } else if (k === 2) {       // sleepy: a heavy lid over half the eye, drooping to the outside
+      const ew = R * 0.225 * ws, eh = R * 0.3;
+      ctx.fillStyle = I; ctx.beginPath(); ctx.ellipse(ex, ey, ew, eh * 0.94, 0, 0, PI); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = L.iris[0]; ctx.beginPath(); ctx.ellipse(ex, ey, ew * 0.7, eh * 0.72, 0, 0, PI); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = I; ctx.beginPath(); ctx.ellipse(ex, ey, ew * 0.36, eh * 0.4, 0, 0, PI); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(ex + lx * ew * 0.4, ey + eh * 0.26, ew * 0.2, 0, TAU); ctx.fill();
+      ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(ex - o * ew * 1.1, ey - eh * 0.08); ctx.lineTo(ex + o * ew * 1.34, ey + eh * 0.2); ctx.stroke();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(120,56,60,.55)'; ctx.beginPath(); ctx.ellipse(ex, ey - eh * 0.1, ew * 0.96, eh * 0.7, 0, PI + 0.35, TAU - 0.35); ctx.stroke();   // the crease of the lid
+    } else {                    // fierce: a slanted blade of an eye under a slashing brow
+      const ew = R * 0.225 * ws, eh = R * 0.3;
+      ctx.beginPath(); ctx.moveTo(ex + o * ew * 1.36, ey - eh * 1.0); ctx.lineTo(ex - o * ew * 1.06, ey - eh * 0.12);
+      ctx.quadraticCurveTo(ex - o * ew * 0.96, ey + eh, ex + o * ew * 0.1, ey + eh); ctx.quadraticCurveTo(ex + o * ew * 1.2, ey + eh * 0.9, ex + o * ew * 1.36, ey - eh); ctx.fill();
+      ctx.fillStyle = L.iris[0]; ctx.beginPath(); ctx.ellipse(ex + o * ew * 0.14, ey + eh * 0.36, ew * 0.58, eh * 0.52, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = L.iris[1]; ctx.beginPath(); ctx.ellipse(ex + o * ew * 0.14, ey + eh * 0.62, ew * 0.4, eh * 0.2, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = I; ctx.beginPath(); ctx.ellipse(ex + o * ew * 0.14, ey + eh * 0.32, ew * 0.2, eh * 0.4, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(ex + o * ew * 0.14 + lx * ew * 0.3, ey + eh * 0.1, ew * 0.19, 0, TAU); ctx.fill();
+      const tip = hot ? eh * 0.25 : 0;
+      ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(ex + o * ew * 1.62, ey - eh * 1.74 - tip); ctx.lineTo(ex - o * ew * 1.0, ey - eh * 0.72 + tip); ctx.stroke();
+    }
+  }
+  // mouth: never a smile. Flat for the courier, a short firm line for the star-reader, a small slack one for the tinker, a fang for the duellist
+  const mx = R * 0.34, my = R * 0.65;
+  ctx.strokeStyle = I; ctx.lineWidth = 2; ctx.beginPath();
+  if (stun) ctx.ellipse(mx, my, 2.3, 2.8, 0, 0, TAU);
+  else if (hot) ctx.ellipse(mx, my, 2.6, k === 3 ? 2.4 : 1.9, 0, 0, TAU);
+  else if (k === 1) { ctx.moveTo(mx - 1.6, my); ctx.lineTo(mx + 1.6, my + 0.3); }
+  else if (k === 2) { ctx.moveTo(mx - 2.4, my + 0.5); ctx.quadraticCurveTo(mx, my - 0.9, mx + 2.2, my + 0.4); }
+  else if (k === 3) { ctx.moveTo(mx - 2.6, my); ctx.lineTo(mx + 2.4, my - 0.4); }
+  else { ctx.moveTo(mx - 2.2, my); ctx.lineTo(mx + 2.2, my); }
+  ctx.stroke();
+  if (k === 3 && !stun) { ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.moveTo(mx + 0.4, my + 0.4); ctx.lineTo(mx + 2.2, my + 0.2); ctx.lineTo(mx + 1.4, my + 2.6); ctx.closePath(); ctx.fill(); }
+}
+
+// the nomad's whole body, drawn with the feet at the origin. Light is always upper right, whichever way they face.
+// The four are told apart by shape before colour: a courier's heaped scarf and poncho, a star-reader's plait, star-pin and half-cape,
+// a tinker's long coat and bedroll, a duellist's horned shoulder plate and flying sash.
 function nomadsBody(f, fx, t, me) {
   const d = fx.fd, I = nomadsInk, rope = !!f.onRope, air = !f.grounded && !rope, sd = fx.sd, cold = f.chill > 0;
   const walk = f.grounded ? Math.sin(f.step) * fx.mv : 0.7;
@@ -3681,141 +3918,275 @@ function nomadsBody(f, fx, t, me) {
   const climb = rope ? Math.sin(f.step) * 4 : 0;
   const st = f.swingT > 0 ? 1 - f.swingT / (f.swingDur || 0.14) : -1;
   const wave = Math.sin(t * 5.2 + f.id * 1.3), flow = fx.flow, rise = fx.rise;
+  const L = nomadsLook(f), k = L.k, skin = f.skin, SH = nomadsShade;
+  let lit = -Math.PI / 4;   // which way the light falls in the frame being drawn in
   nomadsDraw.rim = me ? 'rgba(255,246,214,.95)' : nomadsLight; nomadsDraw.rw = me ? 2.2 : 1.6; nomadsDraw.cold = cold; nomadsDraw.lx = d;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const R = 19.5, style = HAIR_STYLE[f.id % HAIR_STYLE.length];
   const tint = () => { if (cold) { ctx.fillStyle = 'rgba(150,214,255,.42)'; ctx.fill(); } };
+  const piece = (col, w) => { ctx.lineWidth = w || 4.4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = col; ctx.fill(); tint(); };   // ink round the current path, then its flat colour
+  const limb = (x1, y1, x2, y2, col, w, far) => {   // one straight limb: ink, then its flat colour, taken into shadow when it is the far one
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineWidth = w + 4.2; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = w; ctx.strokeStyle = far ? nomadsDim(col) : col; ctx.stroke();
+    if (cold) { ctx.strokeStyle = 'rgba(150,214,255,.42)'; ctx.stroke(); }
+  };
+  const band = (x1, y1, x2, y2, a, b, col, w) => {  // a cuff or wrap across part of a limb, from fraction a to b along it
+    ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(x1 + (x2 - x1) * a, y1 + (y2 - y1) * a); ctx.lineTo(x1 + (x2 - x1) * b, y1 + (y2 - y1) * b); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); ctx.lineCap = 'round';
+  };
+  const sleeve = k === 0 ? f.trim : k === 1 ? L.legs : f.color, armW = k === 2 ? 6.4 : 5.4;
+  const hand = (x, y, r, far) => {
+    const c = k === 2 ? L.acc : skin;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.lineWidth = far ? 3.6 : 4.2; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = far ? nomadsDim(c) : c; ctx.fill(); tint();
+    if (!far) { ctx.fillStyle = SH; nomadsLune(x, y, r, lit, r * 0.58); ctx.fill(); }
+  };
+  // one leg, from the hip down to the top of a shoe. The tinker's are hidden under his coat
+  const leg = (hx0, hy0, ax, ay, far) => {
+    if (k === 2) return;
+    limb(hx0, hy0, ax, ay, L.legs, k === 0 ? 6.2 : k === 1 ? 5.2 : 4.6, far);
+  };
 
   if (rope) {   // climbing, seen from behind
-    const swayX = Math.sin(f.step) * 1.2;
-    nomadsShoe(-5.5, -1 - Math.max(0, climb) * 1.2, 1, f.shoe, 0, true); nomadsShoe(5.5, -1 + Math.min(0, climb) * 1.2, 1, f.shoe, 0, true);
+    const swayX = Math.sin(f.step) * 1.2, y1 = -1 - Math.max(0, climb) * 1.2, y2 = -1 + Math.min(0, climb) * 1.2;
+    leg(-3.6 + swayX, -15, -5.5, y1 - 8.4, false); leg(3.6 + swayX, -15, 5.5, y2 - 8.4, false);
+    nomadsShoe(-5.5, y1, 1, f.shoe, 0, true); nomadsShoe(5.5, y2, 1, f.shoe, 0, true);
     ctx.translate(swayX, 0);
     // arms reach up behind the head; the hands show above it, one over the other on the rope
     for (const s of [-1, 1]) {
       const hy = -89 + s * climb * 1.3;
       ctx.beginPath(); ctx.moveTo(s * 10, -25); ctx.quadraticCurveTo(s * 25, -44, s * 4, hy + 6);
-      ctx.lineWidth = 9.6; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = 5.2; ctx.strokeStyle = f.dark; ctx.stroke();
+      ctx.lineWidth = armW + 4.2; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = armW; ctx.strokeStyle = s < 0 ? nomadsDim(sleeve) : sleeve; ctx.stroke();
+      if (cold) { ctx.strokeStyle = 'rgba(150,214,255,.42)'; ctx.stroke(); }
     }
-    nomadsForm(() => {
-      ctx.beginPath(); ctx.moveTo(-7, -29.5); ctx.lineTo(7, -29.5); ctx.quadraticCurveTo(13, -27, 13.5, -7);
-      ctx.quadraticCurveTo(9, -9.5, 6.5, -5.5); ctx.quadraticCurveTo(3, -9, 0, -5); ctx.quadraticCurveTo(-3, -9, -6.5, -5.5); ctx.quadraticCurveTo(-9, -9.5, -13.5, -7);
-      ctx.quadraticCurveTo(-13, -27, -7, -29.5); ctx.closePath();
-    }, f.color, 1, () => {
-      ctx.fillStyle = f.dark; ctx.fillRect(-20, -12, 40, 14);
-      ctx.fillStyle = f.trim; ctx.fillRect(-20, -13.8, 40, 1.8);
-      nomadsShadeFrom(11, -32, 23);
-      ctx.strokeStyle = 'rgba(36,20,38,.32)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -24); ctx.quadraticCurveTo(-1.5, -16, 0, -8); ctx.moveTo(-6, -22); ctx.quadraticCurveTo(-8, -15, -7, -9); ctx.stroke();
-    });
-    // scarf: knotted at the nape, its two tails splayed down the back
-    for (const s of [-1, 1]) {
-      const tx = s * 8.5 + climb * 0.5, ty = -15 + s * climb * 0.4;
-      ctx.beginPath(); ctx.moveTo(s * 0.4, -28); ctx.quadraticCurveTo(s * 6.5, -25, tx, ty); ctx.quadraticCurveTo(s * 2.5, -21, -s * 0.6, -25.5); ctx.closePath();
-      ctx.lineWidth = 4.4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.trim; ctx.fill(); if (s < 0) { ctx.fillStyle = nomadsShade; ctx.fill(); } tint();
+    if (k === 0) {            // the poncho comes to one point down the back; two scarf tails hang over it
+      ctx.beginPath(); ctx.roundRect(-8, -21.5, 16, 13, 4.5); piece(L.legs);
+      nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-7, -29.5); ctx.lineTo(7, -29.5); ctx.quadraticCurveTo(14, -26.5, 15.5, -18.5); ctx.lineTo(0, -8.5); ctx.lineTo(-15.5, -18.5); ctx.quadraticCurveTo(-14, -26.5, -7, -29.5); ctx.closePath(); }, f.color, 1, () => {
+        ctx.beginPath(); ctx.moveTo(15.5, -18.5); ctx.lineTo(0, -8.5); ctx.lineTo(-15.5, -18.5); ctx.lineWidth = 9; ctx.strokeStyle = f.dark; ctx.stroke(); ctx.lineWidth = 4.6; ctx.strokeStyle = f.trim; ctx.stroke();
+        nomadsShadeFrom(11, -32, 23);
+      });
+      for (const s of [-1, 1]) {
+        const tx = s * 8.5 + climb * 0.5, ty = -12 + s * climb * 0.4;
+        ctx.beginPath(); ctx.moveTo(s * 0.4, -28); ctx.quadraticCurveTo(s * 7.5, -24, tx, ty); ctx.quadraticCurveTo(s * 2.5, -19, -s * 0.6, -25.5); ctx.closePath();
+        piece(f.trim); if (s < 0) { ctx.fillStyle = SH; ctx.fill(); }
+      }
+      ctx.beginPath(); ctx.roundRect(-10.5, -33, 21, 8, 4); piece(f.trim, 4.6); ctx.fillStyle = SH; ctx.fillRect(-9.5, -27.6, 10, 2.6);
+    } else if (k === 1) {     // the long tunic and its sash; the half-cape hangs from one shoulder
+      nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-6.5, -29.5); ctx.lineTo(6.5, -29.5); ctx.quadraticCurveTo(11, -28, 11, -18); ctx.lineTo(13, -11.5); ctx.lineTo(4.5, -12.5); ctx.lineTo(0, -8); ctx.lineTo(-4.5, -12.5); ctx.lineTo(-13, -11.5); ctx.lineTo(-11, -18); ctx.quadraticCurveTo(-11, -28, -6.5, -29.5); ctx.closePath(); }, f.color, 1, () => {
+        ctx.beginPath(); ctx.moveTo(13, -11.5); ctx.lineTo(4.5, -12.5); ctx.lineTo(0, -8); ctx.lineTo(-4.5, -12.5); ctx.lineTo(-13, -11.5); ctx.lineWidth = 4.4; ctx.strokeStyle = f.trim; ctx.stroke();
+        nomadsShadeFrom(11, -32, 23);
+      });
+      ctx.beginPath(); ctx.roundRect(-10.4, -21, 20.8, 4.6, 2.3); piece(f.trim, 4); ctx.fillStyle = SH; ctx.fillRect(-10, -18.4, 12, 1.8);
+      nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-2, -30.5); ctx.quadraticCurveTo(-14, -30, -17, -7 + climb * 0.4); ctx.lineTo(-11.5, -11.5); ctx.lineTo(-7.5, -4.5 - climb * 0.3); ctx.quadraticCurveTo(-1, -16, 2.5, -27.5); ctx.closePath(); }, f.dark, 1, () => {
+        ctx.beginPath(); ctx.moveTo(-17, -7 + climb * 0.4); ctx.lineTo(-11.5, -11.5); ctx.lineTo(-7.5, -4.5 - climb * 0.3); ctx.lineWidth = 6; ctx.strokeStyle = f.trim; ctx.stroke();
+        nomadsShadeFrom(6, -34, 17);
+      });
+      ctx.beginPath(); ctx.arc(-5.5, -28.5, 2.8, 0, TAU); piece(f.trim, 3.4);
+    } else if (k === 2) {     // the long coat, its hood hanging down, the bedroll strapped across the back
+      nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-8, -30); ctx.lineTo(8, -30); ctx.quadraticCurveTo(15, -27, 15.5, -11.5); ctx.quadraticCurveTo(15.5, -8.5, 12.5, -8.5); ctx.lineTo(-12.5, -8.5); ctx.quadraticCurveTo(-15.5, -8.5, -15.5, -11.5); ctx.quadraticCurveTo(-15, -27, -8, -30); ctx.closePath(); }, f.color, 1, () => {
+        ctx.fillStyle = f.dark; ctx.fillRect(-20, -13, 40, 8); ctx.fillStyle = f.trim; ctx.fillRect(-20, -14.6, 40, 1.6);
+        nomadsShadeFrom(11, -32, 25);
+        ctx.strokeStyle = 'rgba(36,20,38,.32)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(0, -9); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.roundRect(-14, -23, 28, 10.4, 5.2); piece(L.acc, 4.6);
+      ctx.fillStyle = SH; ctx.beginPath(); ctx.roundRect(-14, -17.4, 20, 4.8, 2.4); ctx.fill();
+      ctx.fillStyle = f.trim; ctx.fillRect(-8.2, -23, 2.6, 10.4); ctx.fillRect(5.6, -23, 2.6, 10.4);
+      ctx.beginPath(); ctx.moveTo(-10.5, -31); ctx.quadraticCurveTo(-10, -21.5, 0, -21); ctx.quadraticCurveTo(10, -21.5, 10.5, -31); ctx.closePath(); piece(f.color, 4.6);
+      ctx.fillStyle = SH; ctx.beginPath(); ctx.moveTo(-10.5, -31); ctx.quadraticCurveTo(-10, -21.5, 0, -21); ctx.quadraticCurveTo(-4, -25, -3, -31); ctx.closePath(); ctx.fill();
+    } else {                  // cropped jacket, the sash knotted behind, the horned plate on one shoulder
+      ctx.beginPath(); ctx.roundRect(-7.5, -21.5, 15, 13, 4.5); piece(L.legs);
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(s * 0.5, -18.5); ctx.quadraticCurveTo(s * 5, -14, s * 6.5 + climb * 0.6, -3.5 + s * climb * 0.5); ctx.lineTo(s * 2.4 + climb * 0.4, -7); ctx.closePath(); piece(f.trim, 4);
+        if (s < 0) { ctx.fillStyle = SH; ctx.fill(); }
+      }
+      nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-6.5, -29.5); ctx.lineTo(6.5, -29.5); ctx.quadraticCurveTo(11.5, -28, 10.6, -19); ctx.lineTo(0, -16.5); ctx.lineTo(-10.6, -19); ctx.quadraticCurveTo(-11.5, -28, -6.5, -29.5); ctx.closePath(); }, f.color, 1, () => {
+        ctx.fillStyle = f.dark; ctx.beginPath(); ctx.moveTo(-2.4, -30); ctx.lineTo(2.4, -30); ctx.lineTo(0, -16); ctx.closePath(); ctx.fill();
+        nomadsShadeFrom(11, -32, 22);
+      });
+      ctx.beginPath(); ctx.roundRect(-9.6, -20.6, 19.2, 4.4, 2.2); piece(f.trim, 4);
+      ctx.beginPath(); ctx.arc(0, -18.4, 2.8, 0, TAU); piece(f.trim, 3.6);
+      nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-2, -26.5); ctx.quadraticCurveTo(-4, -34, -11, -33.4); ctx.quadraticCurveTo(-15.5, -33, -19.5, -38); ctx.quadraticCurveTo(-19, -30, -14.5, -24.5); ctx.quadraticCurveTo(-8, -22, -2, -26.5); ctx.closePath(); }, f.dark, 1, () => {
+        nomadsShadeFrom(-4, -38, 12.5);
+        ctx.beginPath(); ctx.moveTo(-19.5, -38); ctx.quadraticCurveTo(-19, -30, -14.5, -24.5); ctx.quadraticCurveTo(-8, -22, -2, -26.5); ctx.lineWidth = 5.4; ctx.strokeStyle = nomadsBrass[1]; ctx.stroke();
+      }, 4.6);
+      ctx.beginPath(); ctx.roundRect(-7.5, -32.4, 15, 5, 2.4); piece(f.dark, 4); ctx.fillStyle = f.trim; ctx.fillRect(-6.4, -32.2, 12.8, 1.5);
     }
-    ctx.beginPath(); ctx.roundRect(-8.5, -32, 17, 6.4, 3.2); ctx.lineWidth = 4.4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.trim; ctx.fill(); tint();
     const hy = -28 - R;
-    ctx.beginPath(); ctx.arc(0, hy, R, 0, TAU); ctx.lineWidth = 5.2; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.skin; ctx.fill();
-    ctx.fillStyle = nomadsShade; nomadsLune(0, hy, R, -Math.PI / 4, R * 0.5); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, hy, R, 0, TAU); ctx.lineWidth = 5.2; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = skin; ctx.fill();
+    ctx.fillStyle = SH; nomadsLune(0, hy, R, -Math.PI / 4, R * 0.5); ctx.fill();
     ctx.beginPath(); ctx.arc(0, hy, R, 0, TAU); tint();
+    if (k === 1) for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * (R + 0.5), hy + R * 0.62, 3.2, 0, TAU); ctx.lineWidth = 4.6; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = f.trim; ctx.stroke(); }
     ctx.save(); ctx.translate(0, hy); drawHairBack(f, R, style); ctx.restore();
     for (const s of [-1, 1]) {   // gripping hands
       const hy2 = -89 + s * climb * 1.3;
-      ctx.beginPath(); ctx.ellipse(s * 2.6, hy2, 4.4, 3.8, 0, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.skin; ctx.fill();
-      ctx.fillStyle = nomadsShade; ctx.beginPath(); ctx.ellipse(s * 2.6 - 1, hy2 + 1.6, 3.2, 1.8, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s * 2.6, hy2, 4.4, 3.8, 0, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = k === 2 ? L.acc : skin; ctx.fill();
+      ctx.fillStyle = SH; ctx.beginPath(); ctx.ellipse(s * 2.6 - 1, hy2 + 1.6, 3.2, 1.8, 0, 0, TAU); ctx.fill();
+      if (k === 0 || k === 1 || k === 3) { ctx.strokeStyle = k === 0 ? f.color : f.trim; ctx.lineWidth = 2.2; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(s * 0.4, hy2 + 5.4); ctx.lineTo(s * 6.6, hy2 + 6.6); ctx.stroke(); ctx.lineCap = 'round'; }
     }
     return;
   }
 
   const aim = nomadsAim(f.weapon.id, st), lift = air ? -5 : 0, sx = d * 1.5;
-  // shoes, in the colour of whichever pair they picked
-  nomadsShoe(-5 + walk * 6 + sx - d * 2, lift - Math.max(0, walk) * 2.4, d, f.shoe, air ? 0.35 : -Math.max(0, walk) * 0.3);
-  nomadsShoe(5 - walk * 6 + sx - d * 2, lift + Math.min(0, walk) * 2.4, d, f.shoe, air ? -0.2 : Math.min(0, walk) * 0.3);
+  const s1x = -5 + walk * 6 + sx - d * 2, s1y = lift - Math.max(0, walk) * 2.4, s2x = 5 - walk * 6 + sx - d * 2, s2y = lift + Math.min(0, walk) * 2.4;
+  // legs, then the shoes over them, in the colour of whichever pair they picked
+  leg(-3.4 + d * 0.6, -15 + bob, s1x - d * 2.3, s1y - 8.4, true); leg(3.4 + d * 0.6, -15 + bob, s2x - d * 2.3, s2y - 8.4, false);
+  nomadsShoe(s1x, s1y, d, f.shoe, air ? 0.35 : -Math.max(0, walk) * 0.3);
+  nomadsShoe(s2x, s2y, d, f.shoe, air ? -0.2 : Math.min(0, walk) * 0.3);
   ctx.translate(0, bob);
   if (f.stun <= 0) ctx.rotate(d * aim.lean);
-  // scarf tail: lags behind every turn, run and fall, and ends in one sharp point
-  {
-    const fl = 2 + flow * 11 + wave * 1.4, tx = -sd * (18 + fl), ty = -27 - rise * 9 + wave * 2 * (0.4 + flow) + (1 - flow) * 9;
-    ctx.beginPath(); ctx.moveTo(-sd * 4, -31.5); ctx.quadraticCurveTo(-sd * (12 + fl * 0.5), -35 - rise * 5, tx, ty);
-    ctx.quadraticCurveTo(-sd * (12 + fl * 0.4), -22 - rise * 3 + (1 - flow) * 3, -sd * 4, -25); ctx.closePath();
-    ctx.lineWidth = 5; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.trim; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-sd * 4, -25); ctx.quadraticCurveTo(-sd * (12 + fl * 0.4), -22 - rise * 3 + (1 - flow) * 3, tx, ty); ctx.quadraticCurveTo(-sd * (11 + fl * 0.5), -27.5 - rise * 4 + (1 - flow) * 2, -sd * 4, -28); ctx.closePath();
-    ctx.fillStyle = nomadsShade; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-sd * 4, -31.5); ctx.quadraticCurveTo(-sd * (12 + fl * 0.5), -35 - rise * 5, tx, ty); ctx.quadraticCurveTo(-sd * (12 + fl * 0.4), -22 - rise * 3 + (1 - flow) * 3, -sd * 4, -25); ctx.closePath(); tint();
+  // from here on +x is the way they face; bk is which side trails (it lags a turn, so cloth swings round behind them)
+  ctx.save(); ctx.scale(d, 1);
+  const bk = clamp(sd * d, -1, 1), lx = d; lit = d > 0 ? -Math.PI / 4 : -Math.PI * 0.75;
+  // what flies behind: a scarf tail, a half-cape, a hood and bedroll, two sash ends
+  if (k === 0 || k === 3) {
+    const n = k === 0 ? 1 : 2;
+    for (let i = n - 1; i >= 0; i--) {
+      const x0 = k === 0 ? 4 : 6.5, yA = k === 0 ? -32.5 : -20.5 + i * 1.5, yB = k === 0 ? -24.5 : -16.5 + i * 1.5, len = k === 0 ? 22 : 17 - i * 6, drop = k === 0 ? 10 : 8 + i * 4;
+      const fl = 3 + flow * (k === 0 ? 12 : 10) + wave * 1.5, tx = -bk * (len + fl), ty = (yA + yB) / 2 + 2 - rise * 9 + wave * 2.2 * (0.4 + flow) * (i ? -1 : 1) + (1 - flow) * drop;
+      const c1x = -bk * (x0 + 9 + fl * 0.5), c1y = yA - 4 - rise * 5, c2x = -bk * (x0 + 9 + fl * 0.4), c2y = yB + 3.5 - rise * 3 + (1 - flow) * 3;
+      ctx.beginPath(); ctx.moveTo(-bk * x0, yA); ctx.quadraticCurveTo(c1x, c1y, tx, ty); ctx.quadraticCurveTo(c2x, c2y, -bk * x0, yB); ctx.closePath();
+      piece(f.trim, 5);
+      ctx.beginPath(); ctx.moveTo(-bk * x0, yB); ctx.quadraticCurveTo(c2x, c2y, tx, ty); ctx.quadraticCurveTo((c1x + c2x) / 2, (c1y + c2y) / 2 + 1, -bk * x0, (yA + yB) / 2 + 1); ctx.closePath();
+      ctx.fillStyle = SH; ctx.fill(); if (i) ctx.fill();
+      if (k === 0) {   // one bold stripe near the scarf's tip
+        const q = nomadsQuadAt, a = nomadsPt[0], b = nomadsPt[1], c = nomadsPt[2], e = nomadsPt[3];
+        q(0.62, -bk * x0, yA, c1x, c1y, tx, ty, a); q(0.8, -bk * x0, yA, c1x, c1y, tx, ty, b); q(0.8, -bk * x0, yB, c2x, c2y, tx, ty, c); q(0.62, -bk * x0, yB, c2x, c2y, tx, ty, e);
+        ctx.fillStyle = f.color; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(e.x, e.y); ctx.closePath(); ctx.fill();
+      }
+    }
+  } else if (k === 1) {     // the half-cape: night blue, forked, edged in gold
+    const fl = flow * 6 + wave * 1.1, tl = -rise * 5, ax = -bk * (21 + fl), ay = -6.5 + tl, bx = -bk * (14.5 + fl * 0.7), by = -11.5 + tl * 0.6, cx = -bk * (11 + fl * 0.5), cy = -3.5 + tl * 0.4;
+    ctx.beginPath(); ctx.moveTo(-1, -30.5); ctx.quadraticCurveTo(-bk * (14 + fl * 0.3), -30.5, ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx, cy); ctx.quadraticCurveTo(-bk * 3, -14, 3, -23); ctx.closePath(); piece(f.dark, 5);
+    ctx.fillStyle = SH; ctx.beginPath(); ctx.moveTo(-1, -30.5); ctx.quadraticCurveTo(-bk * (14 + fl * 0.3), -30.5, ax, ay); ctx.lineTo(bx, by); ctx.quadraticCurveTo(-bk * 8, -20, -1, -30.5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = f.trim; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(ax + bk * 1.6, ay - 3.2); ctx.lineTo(bx + bk * 0.4, by - 3.4); ctx.lineTo(cx + bk * 1.4, cy - 4); ctx.stroke();
+  } else {
+    const cx = -bk * 15, cy = -20.5 + wave * 0.4;
+    ctx.beginPath(); ctx.ellipse(-bk * 9.5, -30, 7.6, 5.4, -0.35 * bk, 0, TAU); piece(f.color, 4.6);
+    ctx.fillStyle = f.dark; ctx.beginPath(); ctx.ellipse(-bk * 10.5, -31, 4.6, 2.6, -0.35 * bk, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, TAU); piece(L.acc, 4.6);
+    ctx.fillStyle = SH; nomadsLune(cx, cy, 7, lit, 4.4); ctx.fill();
+    ctx.strokeStyle = 'rgba(36,20,38,.5)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, 4.2, 0.4, 5.2); ctx.moveTo(cx + 1.6, cy + 0.4); ctx.arc(cx, cy, 1.6, 0.2, 4.2); ctx.stroke();
+    ctx.lineCap = 'butt'; ctx.strokeStyle = f.trim; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx + bk * 4.6, cy - 5.4); ctx.lineTo(cx + bk * 4.6, cy + 5.4); ctx.stroke(); ctx.lineCap = 'round';
   }
   // far arm, swinging against the stride
   {
-    const bx = -d * (9.5 + walk * 2.5), by = -17 + Math.abs(walk) * -1.5 + (air ? -5 : 0);
-    ctx.beginPath(); ctx.moveTo(-d * 5, -25); ctx.lineTo(bx, by); ctx.lineWidth = 9; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = 4.8; ctx.strokeStyle = f.dark; ctx.stroke();
-    ctx.beginPath(); ctx.arc(bx - d * 0.6, by + 1.6, 3.5, 0, TAU); ctx.lineWidth = 3.6; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.skin; ctx.fill(); ctx.fillStyle = nomadsShade; ctx.fill(); tint();
+    const ax = -(9.5 + walk * 2.5), ay = -17 + Math.abs(walk) * -1.5 + (air ? -5 : 0);
+    limb(-5, -25, ax, ay, k === 3 ? f.dark : sleeve, armW - 0.6, true);
+    hand(ax - 0.6, ay + 1.6, 3.5, true);
   }
-  // cloak: bell-shaped, with a tail that trails behind and a patterned hem
-  {
-    const fl = flow * 4.5 + wave * 0.8, tl = -rise * 4;
+  // what they wear, from the waist up
+  if (k === 0) {            // dark trousers and a brass sash under a short poncho cut in points
+    ctx.beginPath(); ctx.roundRect(-8, -21.5, 16, 13.5, 4.5); piece(L.legs);
+    ctx.fillStyle = L.acc; ctx.fillRect(-8, -18.4, 16, 3.4); ctx.fillStyle = nomadsBrass[2]; ctx.fillRect(-8, -16.2, 16, 1.2);
+    const fl = flow * 4 + wave * 0.8, tl = -rise * 4, bx = -bk * (15 + fl), by = -15 + tl;
     nomadsForm(() => {
-      ctx.beginPath(); ctx.moveTo(-d * 6.5, -29.5); ctx.lineTo(d * 6.5, -29.5); ctx.quadraticCurveTo(d * 12.5, -27, d * 12.5, -8);
-      ctx.quadraticCurveTo(d * 8, -9.5, d * 4.6, -5.2); ctx.quadraticCurveTo(d * 0.5, -9, -d * 3.6, -5.2); ctx.quadraticCurveTo(-d * 8, -9.4, -sd * (12 + fl * 0.4), -6.6);
-      ctx.lineTo(-sd * (17.5 + fl), -4.6 + tl); ctx.quadraticCurveTo(-d * 13.5, -18, -d * 6.5, -29.5); ctx.closePath();
-    }, f.color, 1, () => {
-      ctx.fillStyle = f.dark; ctx.beginPath(); ctx.moveTo(-30, -11.5); ctx.quadraticCurveTo(0, -14.5, 30, -11.5); ctx.lineTo(30, 4); ctx.lineTo(-30, 4); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = f.trim; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-30, -12.4); ctx.quadraticCurveTo(0, -15.4, 30, -12.4); ctx.stroke();
-      ctx.fillStyle = f.trim; ctx.beginPath(); for (const qx of [-8.6, -2.9, 2.9, 8.6]) { ctx.moveTo(qx, -11.4); ctx.lineTo(qx + 1.7, -9.6); ctx.lineTo(qx, -7.8); ctx.lineTo(qx - 1.7, -9.6); } ctx.fill();
-      nomadsShadeFrom(11, -32, 23);
-      ctx.strokeStyle = 'rgba(36,20,38,.32)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-d * 3, -25); ctx.quadraticCurveTo(-d * 7.5, -17, -d * 5.5, -8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-6.5, -29.5); ctx.lineTo(6.5, -29.5); ctx.quadraticCurveTo(12.5, -27.5, 14.5, -17.5);
+      ctx.lineTo(9.6, -19.2); ctx.lineTo(5, -11.6); ctx.lineTo(0.2, -18.6); ctx.lineTo(-4.6, -12); ctx.lineTo(-9, -18.2); ctx.lineTo(bx, by);
+      ctx.quadraticCurveTo(-12.5, -25, -6.5, -29.5); ctx.closePath();
+    }, f.color, lx, () => {
+      ctx.beginPath(); ctx.moveTo(14.5, -17.5); ctx.lineTo(9.6, -19.2); ctx.lineTo(5, -11.6); ctx.lineTo(0.2, -18.6); ctx.lineTo(-4.6, -12); ctx.lineTo(-9, -18.2); ctx.lineTo(bx, by);
+      ctx.lineWidth = 8.6; ctx.strokeStyle = f.dark; ctx.stroke(); ctx.lineWidth = 4.4; ctx.strokeStyle = f.trim; ctx.stroke();
+      nomadsShadeFrom(lx * 11, -32, 22);
     });
+  } else if (k === 1) {     // a long wrap tunic cut to a point in front, with a tail behind, under a gold sash
+    const fl = flow * 4 + wave * 0.8, tl = -rise * 4, sw = walk * 1.2;
+    nomadsForm(() => {
+      ctx.beginPath(); ctx.moveTo(-6.5, -29.5); ctx.lineTo(6.5, -29.5); ctx.quadraticCurveTo(11.2, -28, 11, -18); ctx.lineTo(12.6 + sw, -12.6);
+      ctx.lineTo(7.4 + sw, -13.6); ctx.lineTo(4.4 + sw, -8); ctx.lineTo(1 + sw * 0.5, -13.6); ctx.lineTo(-8, -12.6); ctx.lineTo(-bk * (13.5 + fl), -8.4 + tl);
+      ctx.quadraticCurveTo(-11.6, -22, -6.5, -29.5); ctx.closePath();
+    }, f.color, lx, () => {
+      ctx.beginPath(); ctx.moveTo(12.6 + sw, -12.6); ctx.lineTo(7.4 + sw, -13.6); ctx.lineTo(4.4 + sw, -8); ctx.lineTo(1 + sw * 0.5, -13.6); ctx.lineTo(-8, -12.6); ctx.lineTo(-bk * (13.5 + fl), -8.4 + tl); ctx.lineWidth = 4.4; ctx.strokeStyle = f.trim; ctx.stroke();
+      ctx.fillStyle = f.dark; ctx.beginPath(); ctx.moveTo(-14, -31); ctx.lineTo(6.4, -31); ctx.lineTo(-1.6, -19); ctx.lineTo(-14, -19); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = f.trim; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(6.4, -31); ctx.lineTo(-1.6, -19); ctx.stroke();
+      nomadsShadeFrom(lx * 11, -32, 22);
+    });
+    ctx.beginPath(); ctx.roundRect(-10, -21.2, 20.6, 4.8, 2.4); piece(f.trim, 4.2); ctx.fillStyle = SH; ctx.fillRect(lx > 0 ? -9.6 : -2, -18.4, 11.8, 1.8);
+    ctx.beginPath(); ctx.arc(-4.5, -28.4, 2.8, 0, TAU); piece(f.trim, 3.4);   // the clasp that holds the half-cape
+  } else if (k === 2) {     // a long bell of a coat: toggles, a patch pocket, the bedroll's strap across the chest
+    const fl = flow * 3.4 + wave * 0.7;
+    nomadsForm(() => {
+      ctx.beginPath(); ctx.moveTo(-8, -30); ctx.lineTo(8, -30); ctx.quadraticCurveTo(14.5, -27, 15, -11.5); ctx.quadraticCurveTo(15, -8.5, 12, -8.5);
+      ctx.lineTo(-bk * (12 + fl), -8.5); ctx.quadraticCurveTo(-bk * (16 + fl), -8.5, -bk * (15.4 + fl * 0.6), -12); ctx.quadraticCurveTo(-15, -27, -8, -30); ctx.closePath();
+    }, f.color, lx, () => {
+      ctx.fillStyle = f.dark; ctx.fillRect(-30, -13, 60, 8); ctx.fillStyle = f.trim; ctx.fillRect(-30, -14.6, 60, 1.6);
+      ctx.lineCap = 'butt'; ctx.strokeStyle = L.acc; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(-14, -15); ctx.lineTo(4, -31); ctx.stroke(); ctx.lineCap = 'round';
+      nomadsShadeFrom(lx * 11, -32, 24);
+      ctx.strokeStyle = 'rgba(36,20,38,.4)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(6.4, -29); ctx.lineTo(6.8, -8); ctx.stroke();
+      ctx.strokeStyle = I; ctx.lineWidth = 4.4; ctx.beginPath(); ctx.moveTo(5, -23.6); ctx.lineTo(8.6, -23.6); ctx.moveTo(5.2, -18.6); ctx.lineTo(8.8, -18.6); ctx.stroke();
+      ctx.strokeStyle = f.trim; ctx.lineWidth = 2; ctx.stroke();
+    });
+  } else {                  // dark under-suit, a tabard hanging from a mint sash, a cropped jacket
+    ctx.beginPath(); ctx.roundRect(-7.5, -21.5, 15, 13.5, 4.5); piece(L.legs);
+    const sw = walk * 1.8 - flow * 1.2;
+    ctx.beginPath(); ctx.moveTo(0.6, -18); ctx.lineTo(8.4, -18); ctx.lineTo(8 + sw, -8.4); ctx.lineTo(4.6 + sw, -4.8); ctx.lineTo(1.2 + sw, -8.4); ctx.closePath(); piece(f.color, 4);
+    ctx.fillStyle = f.trim; ctx.beginPath(); ctx.moveTo(4.6 + sw * 0.7, -13.4); ctx.lineTo(6.6 + sw * 0.7, -11); ctx.lineTo(4.6 + sw * 0.7, -8.6); ctx.lineTo(2.6 + sw * 0.7, -11); ctx.closePath(); ctx.fill();
+    nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-6.5, -29.5); ctx.lineTo(6.5, -29.5); ctx.quadraticCurveTo(11.4, -28, 10.6, -19.4); ctx.lineTo(3, -17.4); ctx.lineTo(-10, -19); ctx.quadraticCurveTo(-11, -28, -6.5, -29.5); ctx.closePath(); }, f.color, lx, () => {
+      ctx.fillStyle = f.dark; ctx.beginPath(); ctx.moveTo(-14, -31); ctx.lineTo(5.5, -31); ctx.lineTo(1.6, -16); ctx.lineTo(-14, -16); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = f.trim; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5.5, -31); ctx.lineTo(1.6, -16); ctx.stroke();
+      nomadsShadeFrom(lx * 11, -32, 22);
+    });
+    ctx.beginPath(); ctx.roundRect(-9.4, -21, 19.2, 4.6, 2.3); piece(f.trim, 4); ctx.fillStyle = SH; ctx.fillRect(lx > 0 ? -9 : -2, -18.4, 11, 1.8);
+    // the horned plate on the back shoulder
+    nomadsForm(() => { ctx.beginPath(); ctx.moveTo(-1.5, -25); ctx.quadraticCurveTo(-3, -33.4, -10, -33.4); ctx.quadraticCurveTo(-15, -33.2, -19.5, -38.6); ctx.quadraticCurveTo(-19, -30, -14.6, -24.4); ctx.quadraticCurveTo(-8, -21.4, -1.5, -25); ctx.closePath(); }, f.dark, lx, () => {
+      nomadsShadeFrom(-9 + lx * 5, -38, 12.5);
+      ctx.beginPath(); ctx.moveTo(-19.5, -38.6); ctx.quadraticCurveTo(-19, -30, -14.6, -24.4); ctx.quadraticCurveTo(-8, -21.4, -1.5, -25); ctx.lineWidth = 5.4; ctx.strokeStyle = nomadsBrass[1]; ctx.stroke();
+    }, 4.6);
   }
-  // scarf wrap at the neck, pinned with a brass clasp
-  ctx.beginPath(); ctx.roundRect(-8.5 + sx * 0.4, -32, 17, 6.6, 3.3); ctx.lineWidth = 4.6; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.trim; ctx.fill();
-  ctx.fillStyle = nomadsShade; ctx.fillRect(-8.5 + sx * 0.4, -28, 9, 2.6); ctx.beginPath(); ctx.roundRect(-8.5 + sx * 0.4, -32, 17, 6.6, 3.3); tint();
-  ctx.beginPath(); ctx.moveTo(d * 5.4, -30.6); ctx.lineTo(d * 8.2, -27.6); ctx.lineTo(d * 5.4, -24.4); ctx.lineTo(d * 2.6, -27.6); ctx.closePath(); ctx.lineWidth = 3; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = nomadsBrass[1]; ctx.fill();
-  ctx.fillStyle = nomadsBrass[0]; ctx.beginPath(); ctx.moveTo(d * 5.4, -30.6); ctx.lineTo(d * 8.2, -27.6); ctx.lineTo(d * 5.4, -27.6); ctx.closePath(); ctx.fill();
 
-  // head: big and bare, each nomad with their own haircut
-  const hx = sx, hy = -28 - R - (air ? rise * 1.2 : 0);
-  ctx.beginPath(); ctx.arc(hx, hy, R, 0, TAU); ctx.lineWidth = 5.2; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.skin; ctx.fill();
-  ctx.fillStyle = nomadsShade; nomadsLune(hx, hy, R, -Math.PI / 4, R * 0.36); ctx.fill();
-  ctx.fillStyle = nomadsDraw.rim; nomadsLune(hx, hy, R, Math.PI * 0.75, nomadsDraw.rw + 0.4); ctx.fill();
-  // ear, tucked behind the cheek
-  { const ex = hx - d * R * 0.5, ey = hy + R * 0.26;
-    ctx.fillStyle = nomadsShade; ctx.beginPath(); ctx.ellipse(ex, ey, R * 0.1, R * 0.16, d * 0.2, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(36,20,38,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(ex, ey, R * 0.1, R * 0.16, d * 0.2, d > 0 ? 1.2 : -1.9, d > 0 ? 5.0 : 1.9); ctx.stroke(); }
-  // face: big eyes with an iris and a lid, a small straight mouth
-  const blink = ((t * 0.37 + f.id * 0.23) % 1) < 0.035, hot = st >= 0;
-  ctx.fillStyle = 'rgba(221,106,108,.36)'; ctx.beginPath(); ctx.ellipse(hx + d * R * 0.7, hy + R * 0.5, R * 0.19, R * 0.11, 0, 0, TAU); ctx.ellipse(hx - d * R * 0.12, hy + R * 0.5, R * 0.19, R * 0.11, 0, 0, TAU); ctx.fill();
-  for (const exo of [d * R * 0.6, d * R * 0.04]) {
-    const ex = hx + exo, ey = hy + R * 0.17, ew = R * 0.17, eh = R * 0.27;
-    ctx.strokeStyle = I; ctx.lineWidth = 2.2;
-    if (f.stun > 0) { ctx.beginPath(); ctx.moveTo(ex - ew, ey - ew); ctx.lineTo(ex + ew, ey + ew); ctx.moveTo(ex + ew, ey - ew); ctx.lineTo(ex - ew, ey + ew); ctx.stroke(); continue; }
-    if (blink) { ctx.beginPath(); ctx.moveTo(ex - ew * 1.2, ey + eh * 0.2); ctx.quadraticCurveTo(ex, ey + eh * 0.55, ex + ew * 1.2, ey + eh * 0.2); ctx.stroke(); continue; }
-    // a calm, flat-lidded eye: ink dome, coloured iris, one hard glint towards the moon
-    ctx.fillStyle = I; ctx.beginPath(); ctx.ellipse(ex, ey, ew, eh, 0, -0.82, Math.PI + 0.82); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = nomadsIris[f.id % nomadsIris.length]; ctx.beginPath(); ctx.ellipse(ex + d * ew * 0.1, ey + eh * 0.26, ew * 0.72, eh * 0.6, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = I; ctx.beginPath(); ctx.ellipse(ex + d * ew * 0.18, ey + eh * 0.24, ew * 0.38, eh * 0.38, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#fff4dc'; ctx.beginPath(); ctx.ellipse(ex + ew * 0.36, ey - eh * 0.3, ew * 0.36, eh * 0.22, -0.5, 0, TAU); ctx.fill();
-    // lid line: level at rest, tipped down towards the nose when striking
-    const ly0 = ey - eh * 0.73, tip = hot ? eh * 0.34 : 0;
-    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex - d * ew * 1.22, ly0 - tip); ctx.lineTo(ex + d * ew * 1.12, ly0 + tip); ctx.stroke();
+  // head: big and bare
+  const hx = 1.5, hy = -28 - R - (air ? rise * 1.2 : 0);
+  ctx.save(); ctx.translate(hx, hy);
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.lineWidth = 5.2; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = skin; ctx.fill();
+  ctx.fillStyle = SH; nomadsLune(0, 0, R, lit, R * 0.36); ctx.fill();
+  ctx.fillStyle = nomadsDraw.rim; nomadsLune(0, 0, R, lit + Math.PI, nomadsDraw.rw + 0.4); ctx.fill();
+  // ear, tucked behind the cheek, and what hangs from it
+  ctx.fillStyle = SH; ctx.beginPath(); ctx.ellipse(-R * 0.52, R * 0.28, R * 0.1, R * 0.16, 0.2, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(36,20,38,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(-R * 0.52, R * 0.28, R * 0.1, R * 0.16, 0.2, 1.2, 5.0); ctx.stroke();
+  nomadsFace(f, L, R, t, st >= 0, lx);
+  if (cold) { ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); tint(); }
+  ctx.restore();
+  // round the neck: a heaped scarf, a hood's roll, a high collar. The star-reader's is bare
+  if (k === 0) {
+    ctx.beginPath(); ctx.moveTo(-10.6, -28.6); ctx.quadraticCurveTo(-11.6, -34.6, -4, -32.6); ctx.quadraticCurveTo(6, -28.8, 12, -32.8);
+    ctx.quadraticCurveTo(14.6, -27.6, 9.6, -24); ctx.quadraticCurveTo(0, -22.2, -9.4, -24.2); ctx.quadraticCurveTo(-11.8, -25.6, -10.6, -28.6); ctx.closePath(); piece(f.trim, 4.6);
+    ctx.fillStyle = SH; ctx.beginPath(); ctx.moveTo(-10.6, -27); ctx.quadraticCurveTo(0, -24.4, 12.6, -27.4); ctx.quadraticCurveTo(13, -25.6, 9.6, -24); ctx.quadraticCurveTo(0, -22.2, -9.4, -24.2); ctx.quadraticCurveTo(-11.4, -25.2, -10.6, -27.4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(36,20,38,.45)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-7.6, -29.4); ctx.quadraticCurveTo(2, -26.4, 9.4, -29); ctx.stroke();
+  } else if (k === 2) {
+    ctx.beginPath(); ctx.moveTo(-10.4, -27.6); ctx.quadraticCurveTo(-11, -33.6, -3, -32.6); ctx.quadraticCurveTo(5, -31.4, 12, -33.4); ctx.quadraticCurveTo(14.4, -27, 9.4, -24.6); ctx.quadraticCurveTo(0, -23, -8.6, -24.6); ctx.quadraticCurveTo(-10.4, -25.6, -10.4, -27.6); ctx.closePath(); piece(f.color, 4.6);
+    ctx.fillStyle = SH; ctx.beginPath(); ctx.moveTo(-10.4, -27.4); ctx.quadraticCurveTo(0, -25.6, 12.6, -28.4); ctx.quadraticCurveTo(12.6, -25.8, 9.4, -24.6); ctx.quadraticCurveTo(0, -23, -8.6, -24.6); ctx.quadraticCurveTo(-10.4, -25.6, -10.4, -27.4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = I; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(8.4, -25); ctx.lineTo(8.8, -20.4); ctx.moveTo(11.2, -25.4); ctx.lineTo(12, -21.6); ctx.stroke(); ctx.strokeStyle = f.trim; ctx.lineWidth = 1.7; ctx.stroke();
+  } else if (k === 3) {
+    ctx.beginPath(); ctx.moveTo(-7.6, -26.4); ctx.lineTo(-8, -30.6); ctx.lineTo(1, -28.8); ctx.lineTo(9.6, -30.8); ctx.lineTo(9, -26.4); ctx.closePath(); piece(f.dark, 4.2);
   }
-  { const mxp = hx + d * R * 0.34, myp = hy + R * 0.66;
-    ctx.strokeStyle = I; ctx.lineWidth = 2; ctx.beginPath();
-    if (f.stun > 0) ctx.ellipse(mxp, myp, 2.3, 2.8, 0, 0, TAU);
-    else if (hot) ctx.ellipse(mxp, myp, 2.6, 1.9, 0, 0, TAU);
-    else { ctx.moveTo(mxp - 2.2, myp); ctx.lineTo(mxp + 2.2, myp); }
-    ctx.stroke(); }
-  if (cold) { ctx.beginPath(); ctx.arc(hx, hy, R, 0, TAU); tint(); }
-  ctx.save(); ctx.translate(hx, hy); ctx.scale(d, 1);
-  drawHair(f, R, style, Math.sin(t * 4 + f.id) * 0.9 + flow * 2.2 - rise * 1.4 + (d - sd) * d * 2.5); ctx.restore();
+  // earrings sit over the collar: a great gold hoop, a mint drop
+  if (k === 1) { ctx.beginPath(); ctx.arc(hx - R * 0.5, hy + R * 0.66, 3.6, 0, TAU); ctx.lineWidth = 4.8; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = 2.2; ctx.strokeStyle = f.trim; ctx.stroke(); }
+  ctx.save(); ctx.translate(hx, hy);
+  drawHair(f, R, style, Math.sin(t * 4 + f.id) * 0.9 + flow * 2.2 - rise * 1.4 + (1 - bk) * 2.5);
+  ctx.restore();
 
   // weapon arm: the hand travels with the swing, and each weapon has its own
-  const hpx = d * (13.5 + aim.x), hpy = -17.5 + aim.y;
-  ctx.save(); ctx.translate(hpx, hpy); ctx.scale(d, 1);
+  const hpx = 13.5 + aim.x, hpy = -17.5 + aim.y;
+  ctx.save(); ctx.translate(hpx, hpy);
   if (!(f.weapon.id === 'rang' && f.rangOut)) drawWeapon(f.weapon.id, st, f.stabAlt, t + f.id);
   ctx.restore();
-  ctx.beginPath(); ctx.moveTo(d * 4.5, -25); ctx.lineTo(hpx - d * 2.5, hpy - 0.6); ctx.lineWidth = 9.6; ctx.strokeStyle = I; ctx.stroke(); ctx.lineWidth = 5.4; ctx.strokeStyle = f.color; ctx.stroke();
-  ctx.lineWidth = 1.8; ctx.strokeStyle = nomadsShade; ctx.beginPath(); ctx.moveTo(d * 4.5 - 0.8, -23.2); ctx.lineTo(hpx - d * 2.5 - 0.8, hpy + 1.2); ctx.stroke();
-  if (cold) { ctx.lineWidth = 5.4; ctx.strokeStyle = 'rgba(150,214,255,.42)'; ctx.beginPath(); ctx.moveTo(d * 4.5, -25); ctx.lineTo(hpx - d * 2.5, hpy - 0.6); ctx.stroke(); }
-  ctx.beginPath(); ctx.arc(hpx + d * 1.2, hpy, 4.2, 0, TAU); ctx.lineWidth = 4.2; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.skin; ctx.fill();
-  ctx.fillStyle = nomadsShade; nomadsLune(hpx + d * 1.2, hpy, 4.2, -Math.PI / 4, 2.4); ctx.fill();
-  ctx.strokeStyle = f.trim; ctx.lineWidth = 2; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(hpx - d * 3.6, hpy - 3.2); ctx.lineTo(hpx - d * 3.2, hpy + 2.6); ctx.stroke(); ctx.lineCap = 'round';
+  limb(4.5, -25, hpx - 2.5, hpy - 0.6, sleeve, armW, false);
+  ctx.lineWidth = 1.8; ctx.strokeStyle = SH; ctx.beginPath(); ctx.moveTo(4.5 - lx * 0.8, -23.2); ctx.lineTo(hpx - 2.5 - lx * 0.8, hpy + 1.2); ctx.stroke();
+  if (k === 1) band(4.5, -25, hpx - 2.5, hpy - 0.6, 0.72, 0.98, f.trim, armW);
+  else if (k === 3) { band(4.5, -25, hpx - 2.5, hpy - 0.6, 0.5, 1, f.trim, armW); band(4.5, -25, hpx - 2.5, hpy - 0.6, 0.66, 0.74, f.dark, armW); }
+  else if (k === 0) band(4.5, -25, hpx - 2.5, hpy - 0.6, 0.7, 0.98, f.color, armW);
+  hand(hpx + 1.2, hpy, k === 2 ? 4.6 : 4.2, false);
+  ctx.restore();
+}
+const nomadsPt = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];   // scratch points for the drawing
+function nomadsQuadAt(u, ax, ay, cx, cy, ex, ey, o) {   // the point a fraction u along a quadratic curve, written into o
+  const v = 1 - u; o.x = v * v * ax + 2 * u * v * cx + u * u * ex; o.y = v * v * ay + 2 * u * v * cy + u * u * ey; return o;
+}
+const nomadsDimMemo = new Map();
+function nomadsDim(c) {   // a flat colour as it looks in the violet shadow: worked out once per colour, then remembered
+  let v = nomadsDimMemo.get(c);
+  if (v === undefined) {
+    const n = parseInt(c.length === 4 ? c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c.slice(1), 16);
+    v = c[0] !== '#' || n !== n ? c : 'rgb(' + Math.round((n >> 16 & 255) * 0.62 + 22) + ',' + Math.round((n >> 8 & 255) * 0.62 + 9) + ',' + Math.round((n & 255) * 0.62 + 27) + ')';
+    nomadsDimMemo.set(c, v);
+  }
+  return v;
 }
 
 function drawFighter(f) {
@@ -3852,7 +4223,9 @@ function drawFighter(f) {
     for (let i = 0; i < 3; i++) {   // the furrow left behind
       ctx.fillStyle = i ? '#d9a964' : '#a9744a'; ctx.beginPath(); ctx.ellipse(-d * (27 + i * 9), -1, 6 - i * 1.5, 2.6 - i * 0.6, 0, 0, TAU); ctx.fill();
     }
-    ctx.beginPath(); ctx.moveTo(-d * 3 - 2.5, -13); ctx.lineTo(-d * 6, -23 - w * 1.5); ctx.lineTo(-d * 3 + 3, -13); ctx.closePath(); ctx.lineWidth = 4.4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = f.hair; ctx.fill();
+    { const hk = nomadsLook(f); ctx.beginPath();
+      if (hk.k === 1 || hk.k === 2) ctx.arc(-d * 4, -13 - w * 0.8, hk.k === 2 ? 7.4 : 6, Math.PI, TAU); else { ctx.moveTo(-d * 3 - 2.5, -13); ctx.lineTo(-d * 6, -23 - w * 1.5); ctx.lineTo(-d * 3 + 3, -13); if (hk.k === 3) { ctx.lineTo(-d * 11, -20 - w); ctx.lineTo(-d * 3 - 5, -12); } }
+      ctx.closePath(); ctx.lineWidth = 4.4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = hk.hair[0]; ctx.fill(); }
     const mound = () => { ctx.beginPath(); ctx.moveTo(-25, 0); ctx.quadraticCurveTo(-21, -9 - w2, -9 - d * 2, -12.5 - w); ctx.quadraticCurveTo(d * 3, -18 - w * 1.4, 10 + d * 3, -12 + w2); ctx.quadraticCurveTo(21, -8, 25, 0); ctx.closePath(); };
     nomadsDraw.rim = 'rgba(255,240,196,.9)'; nomadsDraw.rw = 2; nomadsDraw.cold = false;
     nomadsForm(mound, '#f0cf8f', 1, () => {
@@ -5044,7 +5417,7 @@ function openGear() {
 function menusPortrait(f) {
   const pose = Object.assign({}, f, { x: 0, y: 0, dir: 1, vy: 0, kx: 0, moving: false, grounded: true, onRope: null, stun: 0, inv: 0, swingT: 0, ghostT: 0, burrowT: 0, dashT: 0, chill: 0, step: 0, slam: false, bomb: false, aimT: 0, rangOut: true, weapon: WEAPONS.find(w => w.id === 'rang') || f.weapon });
   const clock = G.clock; G.clock = (0.5 - f.id * 0.23 + 4) / 0.37;   // a moment when this nomad's eyes are open; put back below
-  try { return iconCanvas(() => { ctx.translate(30, 73); ctx.scale(0.9, 0.9); drawFighter(pose); }, 60, 3); }
+  try { return iconCanvas(() => { ctx.translate(34, 69); ctx.scale(0.78, 0.78); drawFighter(pose); }, 60, 3); }
   catch (e) {
     return iconCanvas(k => {
       k.fillStyle = f.color; k.strokeStyle = menusINK; k.lineWidth = 2.6; k.beginPath(); k.roundRect(12, 44, 36, 30, 12); k.fill(); k.stroke();
