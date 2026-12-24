@@ -23,7 +23,7 @@ const LOOK = {
   ambUp: '#6a4a98', ambDn: '#2c1740', ambK: 0.20,
   shaft: '#c890cc', shaftK: 0.20,
   torch: '#ff9a4a', blast: '#ff8076', lamp: '#ffb066', jewel: '#ff4f93', gate: '#8c9cff', fuse: '#ff7a3c', teal: '#3fe6cf',
-  player: '#ffd3e2', playerK: 0.62, halo: '#ff86b8', haloK: 1.34,
+  player: '#ffd3e2', playerK: 0.62, halo: '#ff86b8', haloK: 0.20,   // owner: the glow around your own nomad looked odd and made the rest seem darker
   exposure: 1.08, bloom: 0.42, key: 0.34, vignette: 0.44, grain: 0.014,
 };
 const PHONE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 500;
@@ -547,7 +547,7 @@ function stillLights() {
 const STILL = new Float32Array(LF * 40);   // the same list, kept for the cast, which is lit on the 2D layer
 function collectLights(t) {
   ln = 0; const pl = G.player; heapJewels();
-  if (pl) light(pl.x, pl.y - 34, 54, 220, D2.player, 0.46 * (pl.burrowT > 0 ? 0.5 : 1));   // the glow that belongs to you comes first: the list is capped
+  if (pl) light(pl.x, pl.y - 34, 54, 220, D2.player, 0.30 * (pl.burrowT > 0 ? 0.5 : 1));   // the glow that belongs to you comes first: the list is capped
   for (const x of [11, WW - 11]) for (const y of [380, 680]) light(x, y - 18, 46, 310, D2.torch, 0.10 + flick(t, y) * 0.10);   // the steady part of a fire is in the pictures already (stillLights): only its flicker is new every frame
   for (const p of PROPS) if (p.kind === 'lamp') light(p.x, p.y - 34 * p.s, 40, 200, D2.lamp, 0.07 + flick(t, p.ph) * 0.07);
   for (const f of [0.27, 0.73]) light(P[5].x + P[5].w * f, P[5].y + 62, 34, 200, D2.lamp, 0.08 + flick(t, f * 9) * 0.08);
