@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a0d2b">
+<title>Glassback, o Tatu de Vidro</title>
+<style>
+  :root { --ink:#1a0d2b; --txt:#f6ecdf; --dim:#c8b6d6; --brass:#d9a865; --sab:env(safe-area-inset-bottom,0px); --sat:env(safe-area-inset-top,0px); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--ink); color:var(--txt); font:500 14px/1.35 "Avenir Next","Nunito Sans",system-ui,sans-serif; -webkit-user-select:none; user-select:none; touch-action:none; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; } #o { pointer-events:none; }
+  #top { position:fixed; left:12px; right:12px; top:calc(10px + var(--sat)); padding:9px 12px; border-radius:12px; background:rgba(26,13,43,.82); font-variant-numeric:tabular-nums; pointer-events:none; }
+  #top b { color:var(--brass); } #top span { color:var(--dim); }
+  #bar { position:fixed; left:0; right:0; bottom:0; padding:10px 10px calc(12px + var(--sab)); display:flex; flex-wrap:wrap; gap:8px; justify-content:center; background:rgba(26,13,43,.88); }
+  button { min-height:44px; padding:0 14px; border:1px solid rgba(217,168,101,.45); border-radius:11px; background:#2b1840; color:var(--txt); font:700 14px/1 "Avenir Next",system-ui,sans-serif; }
+  button[aria-pressed=true] { background:var(--brass); color:var(--ink); } button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><canvas id="o"></canvas>
+<div id="top"></div>
+<div id="bar"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

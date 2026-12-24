@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#1b1430">
+<title>Raposa do Meio-Dia (Noonday Fox)</title>
+<style>
+  :root { --ink:#1b1430; --line:#4d3f70; --txt:#f4eee0; --gold:#f5c04a; --sab:env(safe-area-inset-bottom,0px); --sat:env(safe-area-inset-top,0px); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; } html,body { margin:0; height:100%; overflow:hidden; background:var(--ink); color:var(--txt); font:600 14px/1.3 "Avenir Next","Nunito Sans",system-ui,sans-serif; -webkit-user-select:none; user-select:none; touch-action:none; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; } #o { pointer-events:none; }
+  #bar { position:fixed; left:0; right:0; top:0; padding:calc(8px + var(--sat)) 10px 8px; display:flex; flex-wrap:wrap; gap:8px; }
+  button { min-height:44px; padding:0 14px; border-radius:11px; border:1.5px solid var(--line); background:rgba(27,20,48,.88); color:var(--txt); font:inherit; touch-action:none; } button[aria-pressed=true] { border-color:var(--gold); background:#4a3a1a; } button:focus-visible { outline:3px solid #8fd0ff; outline-offset:2px; }
+  #say { position:fixed; left:12px; right:12px; bottom:calc(12px + var(--sab)); text-align:center; color:#d9cdf0; } body.play #say { bottom:calc(196px + var(--sab)); }
+  #pad { display:none; position:fixed; left:0; right:0; bottom:0; padding:0 14px calc(18px + var(--sab)); justify-content:space-between; align-items:flex-end; } body.play #pad { display:flex; } #pad div { display:flex; gap:10px; } #pad button { width:72px; height:72px; border-radius:50%; padding:0; font-size:13px; } #pad .b { flex-wrap:wrap; width:164px; justify-content:flex-end; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Arena violeta de teste: a raposa dourada e a Zahra"></canvas><canvas id="o" aria-hidden="true"></canvas>
+<div id="bar"><button id="mode" type="button">Jogar com a Zahra</button><button id="slow" type="button">Velocidade 1x</button><button id="box" type="button" aria-pressed="false">Mostrar contato</button><button id="end" type="button">Final: rede</button></div>
+<div id="say" role="status"></div>
+<div id="pad"><div><button data-k="ArrowLeft" type="button" aria-label="Esquerda">&#9664;</button><button data-k="ArrowRight" type="button" aria-label="Direita">&#9654;</button></div><div class="b"><button data-k="KeyK" type="button">SNARE</button><button data-k="KeyJ" type="button">STRIKE</button><button data-k="Space" type="button">JUMP</button></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

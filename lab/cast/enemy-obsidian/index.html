@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1030">
+<title>Nightglass Colossus</title>
+<style>
+  :root { --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px); --brass:#f0c05a; --ink:#1d1230; --txt:#f4eefc; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#1b1030; color:var(--txt); font:600 14px/1.3 "Avenir Next","Nunito Sans",system-ui,sans-serif; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:none; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #over { pointer-events:none; }
+  #zone { position:fixed; left:0; top:0; width:56%; height:100%; }
+  #stick { position:fixed; width:108px; height:108px; margin:-54px 0 0 -54px; border-radius:50%; border:2px solid rgba(255,255,255,.45); background:rgba(20,10,40,.25); display:none; pointer-events:none; }
+  #stick i { position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px; border-radius:50%; background:rgba(255,255,255,.75); }
+  .act { position:fixed; border-radius:50%; border:0; padding:0; color:var(--ink); font:800 14px/1 "Avenir Next",system-ui,sans-serif; letter-spacing:.04em; touch-action:none; box-shadow:0 4px 0 rgba(10,4,24,.6), inset 0 2px 0 rgba(255,255,255,.5); }
+  .act.down { transform:translateY(3px); filter:brightness(.92); }
+  #bJump { right:16px; bottom:calc(24px + var(--sab)); width:92px; height:92px; background:#f4efe2; }
+  #bStrike { right:104px; bottom:calc(88px + var(--sab)); width:80px; height:80px; background:var(--brass); }
+  #bSnare { right:22px; bottom:calc(132px + var(--sab)); width:72px; height:72px; background:#2fbfa9; }
+  #bar { position:fixed; left:0; right:0; top:0; padding:calc(8px + var(--sat)) 10px 8px; display:flex; flex-wrap:wrap; gap:6px; background:linear-gradient(rgba(20,10,40,.82),rgba(20,10,40,0)); }
+  #bar button { min-height:44px; padding:0 12px; border-radius:10px; border:1.5px solid rgba(255,255,255,.22); background:rgba(29,18,48,.88); color:var(--txt); font:inherit; }
+  #bar button[aria-pressed=true] { border-color:var(--brass); color:var(--brass); }
+  button:focus-visible { outline:3px solid #9af0e2; outline-offset:2px; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Colosso lutando na arena à noite"></canvas><canvas id="over"></canvas>
+<div id="zone"></div><div id="stick"><i></i></div>
+<div id="bar"></div>
+<button class="act" id="bStrike" type="button">STRIKE</button><button class="act" id="bSnare" type="button">SNARE</button><button class="act" id="bJump" type="button">JUMP</button>
+<script type="module" src="test/main.js"></script>
+</body>
+</html>
