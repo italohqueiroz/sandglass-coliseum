@@ -1,5 +1,5 @@
 // Sandglass Coliseum offline cache. Bump VERSION whenever the game files change.
-const VERSION = 'sandglass-v7';
+const VERSION = 'sandglass-v8';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap';
@@ -27,6 +27,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !fonts) return;
+  if (url.pathname.includes('/lab/')) return;  // test pages always load fresh
 
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
