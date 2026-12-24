@@ -10,7 +10,7 @@ const DT = 1 / 60, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1)
 // Lets a figure's own C2Renderer paint on whatever canvas the game is painting on, under the transform it finds there. own: nobody else is on that canvas (a cell of light.js), so the figure needs no layer of its own
 class Brush {
   constructor(R) { this.R = R; this.o = null; const begin = R.beginFigure.bind(R), end = R.endFigure.bind(R);
-    R.beginFigure = (...a) => { if (this.o && this.o.own) { this.at = a; return; } begin(...a); };
+    R.beginFigure = (x, y, w, h) => { const g = this.o && this.o.grow || 0, v = g ? 14 : 0, a = [x - g, y - v, w + 2 * g, h + 2 * v]; if (this.o && this.o.own) { this.at = a; return; } begin(...a); };      // grow: a weapon in full swing reaches farther than the box a figure asks for. Without it a whip was cut off in the 2D arena and in the demos
     R.endFigure = o => { const q = this.o || {}, c = q.own ? R.c : R.lc;
       if (q.wash || q.flat) { c.save(); if (q.own) { const [x, y, w, h] = this.at, v = R.view; c.setTransform(v.s, 0, 0, v.s, v.x, v.y); c.beginPath(); c.rect(x, y, w, h); } else { c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(0, 0, R.pw, R.ph); }
         c.globalAlpha = 1; c.globalCompositeOperation = q.flat ? 'source-in' : 'source-atop'; c.fillStyle = q.flat || q.wash; c.fill(); c.restore(); }      // flat: the whole figure in one colour (an afterimage). wash: a tint over it (frost)
@@ -30,11 +30,13 @@ class Actor {
     m.dir = this.fd; m.grounded = f.grounded || rope; m.turning = f.turning && !rope; m.moving = f.moving && !rope; m.inv = 0;       // inv: the game itself blinks whoever cannot be hurt
     if (rope) m.vx = m.vy = 0; m.weapon = f.weapon.id; m.shoe = f.shoe.id;
   }
+  // back in view after a while: she stands where she is now, hair and cloth hang, and a few steps along her way here set them going
+  wake(f, calm) { this.away = false; this.fd = f.dir; this.wait = 0; this.S.calm = calm; this.look(f); this.fig.weapon = f.weapon.id; this.fig.reset(this.S); const m = this.me; for (let i = 5; i > 0; i--) { m.x = f.x - m.vx * DT * i; if (!f.grounded && !f.onRope) m.y = f.y - m.vy * DT * i; this.fig.step(this.S); } this.note(f); }
   note(f) { const w = this.was; w.g = f.grounded; w.rope = !!f.onRope; w.vy = f.vy; w.alt = f.stabAlt; w.threw = f.threw; w.cuts = f.cuts; w.stun = f.stun; w.net = f.snareCd; }
   step(f, calm) {
     const w = this.was, e = this.S.ev, was = this.fd; e.length = 0; this.S.calm = calm;
-    // rivals dither left and right while they line up on a target: the body only turns once they mean it
-    if (f.dir === this.fd) this.wait = 0; else if (!f.isBot || f.stabAlt !== w.alt || f.threw !== w.threw || f.cuts !== w.cuts || f.stun > 0 || f.dashT > 0 || (this.wait += DT) > 0.1) { this.fd = f.dir; this.wait = 0; }
+    // rivals dither left and right while they line up on a target: the body only turns once they mean it. Whoever turns out of a run, or is already on his way over there, means it: waiting then had her run backwards for a tenth of a second, and threw her over from one lean into the other when the turn did come
+    if (f.dir === this.fd) this.wait = 0; else if (!f.isBot || f.turning || f.vx * f.dir > 60 || f.stabAlt !== w.alt || f.threw !== w.threw || f.cuts !== w.cuts || f.stun > 0 || f.dashT > 0 || (this.wait += DT) > 0.1) { this.fd = f.dir; this.wait = 0; }
     this.look(f);
     if (f.cuts !== w.cuts) e.push({ k: 'teleport', dx: f.cutX, dy: f.cutY });
     if (f.stun > 0 && w.stun <= 0) e.push({ k: 'hurt', dir: -f.dir });
@@ -50,14 +52,15 @@ export async function loadCast(env) {
   const kits = new Map(), actors = new WeakMap(); let acc = 0;
   await Promise.all(Object.entries(WHO).map(async ([seat, file]) => { try { const m = await import(file), kit = await m.load(env); kit.brush = new Brush(kit.R); kits.set(+seat, kit); } catch (e) { console.warn('painted nomad ' + seat + ' did not load, the old drawing stays: ' + e.message); } }));
   const of = f => { let a = actors.get(f); if (a !== undefined) return a; const kit = kits.get(f.id); a = kit ? new Actor(kit, f) : null; actors.set(f, a); return a; };
-  const seen = f => f.burrowT <= 0 && f.ghostT <= 0 && !(f.inv > 0 && f.stun <= 0 && Math.floor(env.clock() * 18) % 2);
-  const air = (ctx, G, over, half) => { for (const f of G.fighters) { const a = of(f); if (!a || !a.fig.air || !seen(f) || Math.abs(f.x - G.cam.x) > half) continue; a.kit.brush.on(ctx, 0, 0, null, R => a.fig.air(R, over, env.alpha())); } };
+  const seen = f => f.burrowT <= 0 && f.ghostT <= 0;
+  const air = (ctx, G, over, half) => { for (const f of G.fighters) { const a = of(f); if (!a || !a.fig.air || a.away || !seen(f) || Math.abs(f.x - G.cam.x) > half) continue; a.kit.brush.on(ctx, 0, 0, null, R => a.fig.air(R, over, env.alpha())); } };
   return {
     kits, of,
-    step(G, calm) { for (const f of G.fighters) { const a = of(f); if (a) a.step(f, calm); } },                                  // at the end of every step of a round, of its count and of a demo
+    // at the end of every step of a round, of its count and of a demo. Whoever is well off the screen rests: nobody sees that hair move, and on a phone held upright that is about half of the time
+    step(G, calm) { for (const f of G.fighters) { const a = of(f); if (!a) continue; if (!env.near(f)) { a.away = true; continue; } if (a.away) a.wake(f, calm); a.step(f, calm); } },
     idle(G, dt, calm) { acc = Math.min(acc + dt, 0.1); while (acc >= DT) { acc -= DT; this.step(G, calm); } },                    // the title's scene has no steps of its own
     // the body, with the feet at the origin of the present transform. o: { own, wash }
-    paint(ctx, f, o) { const a = of(f), k = env.alpha(); a.kit.brush.on(ctx, f.x, f.y, o, R => { a.fig.split = !(o && o.whole) && !(f.ghostT > 0); a.fig.draw(R, a.S, f.x, f.y, k, k); }); },
+    paint(ctx, f, o) { const a = of(f), k = env.alpha(); o.grow = f.swingT > 0 ? Math.max(24, (f.weapon.reach || 0) - 76) : 0; if (a.away) { if (!env.near(f)) return; a.wake(f, a.S.calm); } a.kit.brush.on(ctx, f.x, f.y, o, R => { a.fig.split = !(o && o.whole) && !(f.ghostT > 0); a.fig.draw(R, a.S, f.x, f.y, k, k); }); },
     // the same body as one flat colour, its feet at (x, y): what a gate or a fast shoe leaves behind
     shade(ctx, f, x, y, col) { const a = of(f), k = env.alpha(); if (!a) return false; a.kit.brush.on(ctx, 0, 0, { flat: col }, R => { a.fig.split = true; a.fig.draw(R, a.S, x, y, k, k); }); return true; },
     under: (ctx, G, half) => air(ctx, G, 0, half), over: (ctx, G, half) => air(ctx, G, 1, half),                                   // what flies round a figure: on the arena, never in a cell

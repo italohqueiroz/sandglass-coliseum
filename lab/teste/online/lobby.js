@@ -147,10 +147,11 @@ function endText() { const R = room; if (R.st === 'moving') { endLine.textConten
 function stripShow(title, text) { strip.textContent = ''; if (!title) { strip.classList.remove('show'); return; } strip.append(el('b', '', title), text || ''); strip.classList.add('show'); }
 const banner = t => { if (G.mode === 'play') setBanner(t, 2.4); };
 const ON = {
-  change() { stayAwake(); document.body.classList.toggle('online', room.st !== 'off'); if (room.st === 'lobby' && G.mode === 'play') { document.body.classList.remove('playing'); G.mode = 'menu'; stripShow(); idleScene(); }   // back in the room, and the round we were in is over
+  change() { stayAwake(); document.body.classList.toggle('online', room.st !== 'off'); if (room.st === 'off' && screen === 'lobby') { screen = 'hub'; seen = []; }   // we have just left: there is no room to draw
+    if (room.st === 'lobby' && G.mode === 'play') { document.body.classList.remove('playing'); G.mode = 'menu'; stripShow(); idleScene(); }   // back in the room, and the round we were in is over
     if (room.st === 'lobby' || room.st === 'end') { address(room.code); if (screen !== 'lobby') { screen = 'lobby'; seen = []; } } else if (room.st === 'dial' && screen !== 'dial') { screen = 'dial'; knocks = 0; } if (room.code) room.failCode = room.code; if (room.st !== 'moving' && strip.classList.contains('show') && room.round) stripShow(); render(); },
   knock() { knocks++; render(); },
-  go() { address(room.code); stripShow(); $('net').classList.remove('show'); $('pause').setAttribute('aria-label', 'Menu'); hudAt = 0; },
+  go(late) { address(room.code); stripShow(); $('net').classList.remove('show'); $('pause').setAttribute('aria-label', 'Menu'); hudAt = 0; const g = G.gear[room.seat]; if (late && g && (g.s !== G.pick.s || g.w !== G.pick.w)) setBanner('The bot\u2019s gear now, yours next round', 4); },
   end() { stripShow(); panel(false); endText(); },
   came(i) { banner(room.seats[i].name + ' joined the round!'); }, back(i) { banner(room.seats[i].name + ' is back!'); }, left(i, n) { banner(n + ' left. A bot plays on.'); },
   moving(who) { if (G.mode === 'play') { panel(false); stripShow(who ? who + ' left' : 'One moment', who ? 'Another phone takes over the round.' : 'Handing the round over.'); } },
@@ -166,7 +167,7 @@ let awake = null; async function stayAwake() {
 }
 document.addEventListener('visibilitychange', stayAwake); let paused = false;
 function panel(on) {   // online nothing stops: the same panel, with other words
-  const b = $('pauseBox'), h = $('pauseTitle'), p = b.querySelector('.tag'); if (!panel.words) panel.words = [h.textContent, p.textContent]; b.classList.toggle('show', on); paused = on; if (on) { dropInput(); h.textContent = 'Round in play'; p.textContent = 'Online, the sand does not wait: the round goes on behind this.'; $('resume').textContent = 'BACK TO THE ROUND'; } else { h.textContent = panel.words[0]; p.textContent = panel.words[1]; $('resume').textContent = 'RESUME'; }
+  const b = $('pauseBox'), h = $('pauseTitle'), p = b.querySelector('.tag'); if (!panel.words) panel.words = [h.textContent, p.textContent]; b.classList.toggle('show', on); hudEl.style.visibility = on ? 'hidden' : ''; paused = on; if (on) { dropInput(); h.textContent = 'Round in play'; p.textContent = 'Online, the sand does not wait: the round goes on behind this.'; $('resume').textContent = 'BACK TO THE ROUND'; } else { h.textContent = panel.words[0]; p.textContent = panel.words[1]; $('resume').textContent = 'RESUME'; }
 }
 const ui = {
   profile: () => ({ name, s: G.pick.s, w: G.pick.w }), on: (what, ...a) => { try { if (ON[what]) ON[what](...a); } catch (e) { console.error(e); } }, hud, panel,

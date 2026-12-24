@@ -3051,6 +3051,16 @@ function envDrawPropArt(kind) {   // origin at the foot; fits x -30..30, y -62..
 
 /* ---------- build every layer once per screen size ---------- */
 const envKey = () => W + 'x' + H + 'x' + DPR + 'x' + BASE;   // not SCALE: that moves with the camera
+// The golden hour over a finished picture: everything leans to one hue (tint: how far), then darkens from top to foot. lip: a lit edge along the top of a deck, [how far down it starts, how thick], in world units
+function envDusk(c, k, tint, hue, top, foot, lip) {
+  const x = c.getContext('2d'), w = c.width, h = c.height, keep = document.createElement('canvas'); keep.width = w; keep.height = h; keep.getContext('2d').drawImage(c, 0, 0);
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'color'; x.globalAlpha = tint; x.fillStyle = hue; x.fillRect(0, 0, w, h);
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(1, foot); x.globalCompositeOperation = 'multiply'; x.globalAlpha = 1; x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(keep, 0, 0); keep.width = 0;
+  if (lip) { const y = lip[0] * k, d = lip[1] * k, l = x.createLinearGradient(0, y, 0, y + d); l.addColorStop(0, 'rgba(255,214,146,.9)'); l.addColorStop(0.3, 'rgba(255,190,108,.42)'); l.addColorStop(1, 'rgba(255,170,90,0)'); x.globalCompositeOperation = 'source-atop'; x.fillStyle = l; x.fillRect(0, y, w, d); }
+  x.restore();
+}
+const envPix = (c, x, y) => { const d = c.getContext('2d').getImageData(Math.floor(x * c.width), Math.min(c.height - 1, Math.floor(y * c.height)), 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; };
 function envBuild() {
   const key = envKey();
   if (ENV.key === key) return;
@@ -3075,7 +3085,7 @@ function envBuild() {
   E.wall = envCanvas(362, 400, k * ws, () => { envDrawWall(); ctx.translate(360, 0); envDrawWall(); });
   E.pool = envCanvas(128, 128, 1, envDrawPool);
   E.vig = envCanvas(96, 96, 1, () => {
-    const g = ctx.createRadialGradient(48, 48, 26, 48, 48, 68); g.addColorStop(0, 'rgba(58,24,72,0)'); g.addColorStop(0.6, 'rgba(58,24,72,.09)'); g.addColorStop(1, 'rgba(58,24,72,.27)');
+    const g = ctx.createRadialGradient(48, 48, 26, 48, 48, 68); g.addColorStop(0, 'rgba(26,10,8,0)'); g.addColorStop(0.6, 'rgba(26,10,8,.14)'); g.addColorStop(1, 'rgba(26,10,8,.46)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 96, 96);
   });
   // arena
@@ -3091,6 +3101,12 @@ function envBuild() {
   E.props = {};
   for (const kind of ['cactus', 'pot', 'lamp', 'rubble']) E.props[kind] = envCanvas(60, 70, kw * 1.3, () => { ctx.translate(30, 63); envDrawPropArt(kind); });
   E.gate = envCanvas(72, 100, kw * 1.3, () => { ctx.translate(36, 90); envDrawGate(); });
+  envDusk(E.sky, k, 0.95, '#c8842a', '#6a4c38', '#ffe0a4'); { const x = E.sky.getContext('2d'), g = x.createRadialGradient(W * 0.77, E.hz * 0.8, 0, W * 0.77, E.hz * 0.8, Math.max(W * 0.7, 260)); g.addColorStop(0, 'rgba(255,206,112,.5)'); g.addColorStop(0.35, 'rgba(246,168,74,.24)'); g.addColorStop(1, 'rgba(220,130,50,0)'); x.globalCompositeOperation = 'screen'; x.fillStyle = g; x.fillRect(0, 0, W, H + 20); }      // the sun low behind the dunes
+  envDusk(E.moon, k, 0.85, '#ffd070', '#fff4d8', '#ffe8b8'); for (const c of E.clouds) envDusk(c, k, 0.95, '#cc8a34', '#d0a070', '#e8b884');
+  envDusk(E.mon, k, 0.9, '#cc9444', '#c09468', '#e0b27c'); E.dunes.forEach((c, i) => envDusk(c, k, 0.95, '#cc8a34', ['#ffe0b0', '#f4cc98', '#e2b47e'][i], ['#e8b886', '#d29e6c', '#b88456'][i]));
+  envDusk(E.wall, k, 0.94, '#c07c30', '#d8a878', '#5e4028'); E.foot = envPix(E.wall, 0.5, 1); envDusk(E.floor, kf, 0.8, '#b06e34', '#9a6e4c', '#2c1a14', [4, 10]); E.under = envPix(E.floor, 0.5, 1); E.side = envPix(E.floor, 0.002, 0.4);
+  for (const c of E.pil) envDusk(c, kw, 0.85, '#8a5830', '#4e382c', '#33221a'); envDusk(E.rope, kw, 0.5, '#b0743c', '#8c6a4e', '#74543c'); envDusk(E.chain, kw, 0.5, '#b0743c', '#7a5a44', '#90684a');
+  for (const c of E.tiers) if (c) envDusk(c, kw, 0.8, '#a06a38', '#543c2e', '#20130e', [14, 8]); for (const q in E.props) envDusk(E.props[q], kw * 1.3, 0.45, '#b0703a', '#8c6c54', '#5c4030'); envDusk(E.gate, kw * 1.3, 0, '#000', '#c8b0a8', '#a08478');
 }
 
 /* ---------- backdrop: dusk sky, moons, the horizon sandglass, dunes, arcade wall ---------- */
@@ -3102,7 +3118,7 @@ function drawBackdrop() {
   ctx.fillStyle = '#fff1d6';
   for (let i = 0; i < 9; i++) {
     const sx = ((i * 0.6180339 + 0.07) % 1) * W, sy = ((i * 0.3819 + 0.05) % 1) * E.hz * 0.42 - dy * 0.02, a = 0.5 + 0.5 * Math.sin(t * 1.6 + i * 2.4), r = 2 + a * 2.6;
-    ctx.globalAlpha = 0.25 + a * 0.6; ctx.beginPath(); ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r * 0.2, sy - r * 0.2); ctx.lineTo(sx + r, sy); ctx.lineTo(sx + r * 0.2, sy + r * 0.2); ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r * 0.2, sy + r * 0.2); ctx.lineTo(sx - r, sy); ctx.lineTo(sx - r * 0.2, sy - r * 0.2); ctx.fill();
+    ctx.globalAlpha = 0.12 + a * 0.3; ctx.beginPath(); ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r * 0.2, sy - r * 0.2); ctx.lineTo(sx + r, sy); ctx.lineTo(sx + r * 0.2, sy + r * 0.2); ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r * 0.2, sy + r * 0.2); ctx.lineTo(sx - r, sy); ctx.lineTo(sx - r * 0.2, sy - r * 0.2); ctx.fill();
   }
   ctx.globalAlpha = 1;
   // twin moons
@@ -3125,14 +3141,14 @@ function drawBackdrop() {
   envTile(E.dunes[2], px * 0.19 * BASE + 90, H * 0.43 - 18 * ws - dy * 0.19, E.dl, E.dh, 2);
   // arcade wall
   const wy = H * 0.455 - dy * 0.34, tw = 360 * ws, th = 400 * ws, shift = px * 0.34 * BASE;
-  ctx.fillStyle = '#8f596c'; ctx.fillRect(0, wy + th - 2, W, Math.max(0, H - wy - th + 2));
+  ctx.fillStyle = E.foot; ctx.fillRect(0, wy + th - 2, W, Math.max(0, H - wy - th + 2));
   envTile(E.wall, shift, wy, tw, th, 2 * ws);
   const o = ((shift % tw) + tw) % tw;
   for (let x = -o - tw, n = 0; x < W + tw; x += tw / 2, n++) {
     if (x < -70 * ws || x > W + 70 * ws) continue;
     // banner on the pier
     const brass = n % 2 === 0, sw = Math.sin(t * 1.4 + n * 1.9) * 3.2 * ws, y1 = wy + 96 * ws, hw = 10 * ws;
-    const c0 = brass ? '#c9822a' : '#5c3050', c1 = brass ? '#a8631f' : '#472544', c2 = brass ? '#ffe9a8' : '#f5b93a';
+    const c0 = brass ? '#8a5220' : '#43231f', c1 = brass ? '#6f3e16' : '#331917', c2 = brass ? '#cf9650' : '#a56c2a';
     ctx.fillStyle = c0; ctx.beginPath(); ctx.moveTo(x - hw, y1); ctx.lineTo(x + hw, y1); ctx.lineTo(x + hw + sw * 0.6, y1 + 50 * ws); ctx.lineTo(x + sw, y1 + 70 * ws); ctx.lineTo(x - hw + sw * 0.6, y1 + 50 * ws); ctx.fill();
     ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(x - hw, y1); ctx.lineTo(x - hw * 0.3, y1); ctx.lineTo(x - hw * 0.3 + sw * 0.7, y1 + 56 * ws); ctx.lineTo(x - hw + sw * 0.6, y1 + 50 * ws); ctx.fill();
     ctx.fillStyle = c2; const ex = x + sw * 0.3, ey = y1 + 26 * ws, gw = 4 * ws, gh = 5.5 * ws;
@@ -3279,8 +3295,8 @@ function drawTiers() {
   envBuild();
   const E = ENV, t = G.clock, vx = W / SCALE / 2 + 60;
   // sand floor
-  ctx.fillStyle = '#5f3a3a'; ctx.fillRect(-1600, GROUND + E.fh - 2, WW + 3200, 900);
-  ctx.fillStyle = '#b98455'; ctx.fillRect(-1600, GROUND, 1600 + E.fx0 + 2, E.fh); ctx.fillRect(E.fx0 + E.fw - 2, GROUND, 1600, E.fh);
+  ctx.fillStyle = E.under; ctx.fillRect(-1600, GROUND + E.fh - 2, WW + 3200, 900);
+  ctx.fillStyle = E.side; ctx.fillRect(-1600, GROUND, 1600 + E.fx0 + 2, E.fh); ctx.fillRect(E.fx0 + E.fw - 2, GROUND, 1600, E.fh);
   ctx.drawImage(E.floor, E.fx0, GROUND - 4, E.fw, E.fh + 4);
   // side pillars with torches
   for (let i = 0; i < 2; i++) {
@@ -3308,10 +3324,10 @@ function drawTiers() {
     if (!p.start) for (let x = p.x + 62, i = 0; x < p.x + p.w - 40; x += 118, i++) {   // pennants, brass and muted plum
       const lx = x - p.x; if ((att < 0 && lx < 100) || (att > 0 && lx > p.w - 100) || ROPES.some(r => r.top === p && Math.abs(r.x - x) < 18)) continue;
       const sw = Math.sin(t * 2 + x * 0.02) * 2.6, y0 = p.y + 33, brass = (i + p.i) % 2 === 0;
-      ctx.fillStyle = brass ? '#f5b93a' : '#7a4060'; ctx.beginPath(); ctx.moveTo(x - 9, y0); ctx.lineTo(x + 9, y0); ctx.lineTo(x + sw, y0 + 25); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = brass ? '#c9822a' : '#5c3050'; ctx.beginPath(); ctx.moveTo(x - 9, y0); ctx.lineTo(x - 1, y0); ctx.lineTo(x + sw, y0 + 25); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = brass ? '#ffe9a8' : '#c9822a'; ctx.fillRect(x - 7.4, y0 + 1.6, 14.8, 2.2);
-      ctx.strokeStyle = brass ? '#7d4a22' : '#43223f'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - 9, y0); ctx.lineTo(x + 9, y0); ctx.lineTo(x + sw, y0 + 25); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = brass ? '#7a4c1e' : '#3a211c'; ctx.beginPath(); ctx.moveTo(x - 9, y0); ctx.lineTo(x + 9, y0); ctx.lineTo(x + sw, y0 + 25); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = brass ? '#583314' : '#2a1614'; ctx.beginPath(); ctx.moveTo(x - 9, y0); ctx.lineTo(x - 1, y0); ctx.lineTo(x + sw, y0 + 25); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = brass ? '#a87238' : '#583314'; ctx.fillRect(x - 7.4, y0 + 1.6, 14.8, 2.2);
+      ctx.strokeStyle = brass ? '#24120a' : '#1a0c0a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - 9, y0); ctx.lineTo(x + 9, y0); ctx.lineTo(x + sw, y0 + 25); ctx.closePath(); ctx.stroke();
     }
     ctx.drawImage(E.tiers[p.i], p.x - 26, p.y - 14, p.w + 52, 118);
     if (p.start) for (const f of [0.27, 0.73]) {   // the deck's lanterns
@@ -4569,7 +4585,7 @@ function drawFighter(f) {
   { // drawing-only memory: things that lag about 80 ms behind the body, and the moments that trigger squash and stretch
     const gone = clamp(t - fx.t, 0, 0.05), k = 1 - Math.exp(-gone / 0.08); fx.t = t; fx.k = 1 - Math.exp(-gone * 17);
     // rivals dither left and right while they line up on a target: the drawn body only turns once they mean it
-    if (f.dir === fx.fd || t < fx.pend) fx.pend = t; else if (!f.isBot || f.swingT > 0 || f.stun > 0 || t - fx.pend > 0.1) { fx.fd = f.dir; fx.pend = t; }
+    if (f.dir === fx.fd || t < fx.pend) fx.pend = t; else if (!f.isBot || f.swingT > 0 || f.stun > 0 || f.turning || f.vx * f.dir > 60 || t - fx.pend > 0.1) { fx.fd = f.dir; fx.pend = t; }   // whoever turns out of a run, or is already on his way over there, means it
     const d = fx.fd; fx.mv += ((f.moving ? 1 : 0) - fx.mv) * k;
     fx.sd += (d - fx.sd) * k; fx.flow += ((f.moving || air ? 1 : 0) - fx.flow) * k; fx.rise += ((air ? clamp(f.vy / 700, -1, 1) : 0) - fx.rise) * k;
     if (f.grounded && fx.air) fx.landT = t;
@@ -4615,10 +4631,10 @@ function drawFighter(f) {
     ctx.restore();
     return;
   }
-  const shown = !(f.inv > 0 && f.stun <= 0 && Math.floor(t * 18) % 2);
+  const safe = f.inv > 0 && f.stun <= 0, faint = safe && (CALM.on || Math.floor(t * 18) % 2 > 0);   // cannot be hurt just now: see-through and solid in turn, never gone. With reduced motion see-through all the while, without the flicker
   if (f.grounded) shadow(f.x, f.y, 16);
   if (me) ring();
-  if (shown) {
+  {
     // squash and stretch, always about the feet
     let sx = 1, sy = 1;
     const la = (t - fx.landT) / 0.12, ja = (t - fx.jumpT) / 0.12, ha = (t - fx.hitT) / 0.12;
@@ -4627,7 +4643,7 @@ function drawFighter(f) {
     if (ha >= 0 && ha < 1) { const q = 1 - nomadsOutCubic(ha); sx *= 1 - 0.12 * q; sy *= 1 + 0.07 * q; }
     if (f.grounded && f.stun <= 0) { const b = Math.sin(t * TAU * 0.9 + f.id * 1.7) * 0.03 * (1 - fx.mv); sy *= 1 + b; sx *= 1 - b * 0.5; }
     const pose = castOf(f) ? () => {   // a painted nomad does its own squash and stretch
-      CAST.lib.paint(ctx, f, { own: ctx.canvas !== cv && (drawPart === 1 || f.ghostT > 0), whole: drawPart === 1 && castSheet(), wash: f.chill > 0 ? 'rgba(150,214,255,.42)' : '' });
+      CAST.lib.paint(ctx, f, { own: ctx.canvas !== cv && (drawPart === 1 || f.ghostT > 0 || faint), whole: drawPart === 1 && castSheet(), wash: f.chill > 0 ? 'rgba(150,214,255,.42)' : '' });
       const at = f.bomb ? CAST.lib.spot(f, 'bomb') : false; if (at !== false) { const [bx, by, ba] = at || [d * 1.5, -77, 0], wind = f.aimT > 0 ? 1 - f.aimT / (f.aimLen || BOMB.wind) : 0; bombArt(bx, by, 11, wind > 0 ? 2 : 1, ba + d * (0.1 - wind * 0.5)); }
     } : () => {
       ctx.scale(sx, sy);
@@ -4639,7 +4655,7 @@ function drawFighter(f) {
         bombArt((f.onRope ? 0 : d * 1.5) - d * wind * 5, -28 - 39 - 10 + hop - wind * 9, 11, wind > 0 ? 2 : 1, d * (0.1 - wind * 0.5));
       }
     };
-    if (f.ghostT > 0) {
+    if (f.ghostT > 0 || faint) {
       // drawn whole on a spare canvas first, so the ghost is one even pale shape instead of a stack of see-through parts
       const tr = ctx.getTransform(), k = clamp(Math.ceil(dist(tr.a, tr.b) * 4) / 4, 0.5, 2.5), gw = 320, gh = 200, ox = 160, oy = 158;
       const cvs = nomadsGhostCv || (nomadsGhostCv = document.createElement('canvas')), pw = Math.ceil(gw * k), ph = Math.ceil(gh * k);
@@ -4648,13 +4664,14 @@ function drawFighter(f) {
       g2.setTransform(1, 0, 0, 1, 0, 0); g2.globalCompositeOperation = 'source-over'; g2.globalAlpha = 1; g2.clearRect(0, 0, pw, ph);
       g2.setTransform(k, 0, 0, k, ox * k, oy * k);
       ctx = g2; try { g2.save(); pose(); g2.restore(); } finally { ctx = main; }
+      if (!(f.ghostT > 0)) { ctx.globalAlpha = CALM.on ? 0.62 : 0.34; ctx.drawImage(cvs, f.x - ox, f.y - oy, gw, gh); ctx.globalAlpha = 1; } else {
       g2.setTransform(1, 0, 0, 1, 0, 0); g2.globalCompositeOperation = 'source-atop'; g2.fillStyle = 'rgba(214,228,255,.5)'; g2.fillRect(0, 0, pw, ph);
       const hover = Math.sin(t * 3.2 + f.id) * 2 - 2;
       ctx.globalAlpha = 0.56 + Math.sin(t * 7) * 0.08; ctx.drawImage(cvs, f.x - ox, f.y - oy + hover, gw, gh); ctx.globalAlpha = 1;
       for (let i = 0; i < 3; i++) {   // wisps lifting off
         const q = (t * 0.9 + i * 0.37 + f.id * 0.2) % 1; ctx.globalAlpha = 0.6 * (1 - q);
         nomadsStar(f.x + Math.sin(i * 2.4 + f.id) * 20, f.y - 14 - q * 62, 3.4 * (1 - q * 0.5), '#eaf1ff');
-      }
+      } }
       ctx.globalAlpha = 1;
     } else { ctx.save(); ctx.translate(f.x, f.y); pose(); ctx.restore(); }
   }
@@ -4717,7 +4734,11 @@ function nomadsTagRows() {   // drawing only: crowded name tags step up a row in
     let row = 0;
     const tx = clamp(f.x, 78, WW - 78);   // roughly where the tag sits once it is kept inside the arena wall
     while (row < 3 && placed.some(q => q.row === row && Math.abs(clamp(q.f.x, 78, WW - 78) - tx) < 122 && Math.abs(q.f.y - f.y) < 30)) row++;
-    placed.push({ f, row }); nomadsTagRow.set(f, row);
+    let lift = row; const pl = placed[0] || { f: null };
+    if (row === 1 && pl.f && pl.f === G.player && pl.row === 0 && Math.abs(tx - clamp(pl.f.x, 78, WW - 78)) < 72 && Math.abs(pl.f.y - f.y) < 30 && H / 2 + (f.y - 156 - G.cam.y) * SCALE > 98) lift = 1.65;   // right over your own tag: clear of the pointer that bobs there, unless that is where the standings are (98 pixels down)
+    else if (!row && f.bomb && castOf(f)) lift = 0.7;   // a painted nomad carries the bomb higher than the old drawings did
+    for (const q of placed) if (q.row < row && Math.abs(clamp(q.f.x, 78, WW - 78) - tx) < 122 && Math.abs(q.f.y - f.y) < 30) lift = Math.max(lift, q.lift + 1);   // whoever is stacked on a tag that made room moves up with it
+    placed.push({ f, row, lift }); nomadsTagRow.set(f, lift);
   }
 }
 /* ---------- gear kit: makes the chosen powers visible in play (helpers are prefixed gear) ----------
@@ -5955,7 +5976,7 @@ function demoBackdrop() {   // dusk sky, a moon and the arcade wall, from the pi
   const E = ENV, ws = SCALE / 0.72, dy = (G.cam.y - 700) * SCALE, wy = H * 0.3 - dy * 0.34, tw = 360 * ws, th = 400 * ws;
   ctx.drawImage(E.sky, 0, -H * 0.5, W, H * 1.6);
   ctx.drawImage(E.moon, W * 0.84 - 210 * ws, H * 0.2 - 120 * ws, 320 * ws, 240 * ws);
-  ctx.fillStyle = '#8f596c'; ctx.fillRect(0, wy + th - 2, W, Math.max(0, H - wy - th + 2));
+  ctx.fillStyle = E.foot; ctx.fillRect(0, wy + th - 2, W, Math.max(0, H - wy - th + 2));
   envTile(E.wall, G.cam.x * 0.34 * SCALE, wy, tw, th, 2 * ws);
 }
 function demoFit(st) {
@@ -6384,7 +6405,7 @@ document.addEventListener('visibilitychange', () => { LOOP.last = performance.no
 import('./cast/cast.js').then(m => m.loadCast({
   weapon(c, id, st, alt, t) { const main = ctx; ctx = c; try { drawWeapon(id, st, alt, t); } finally { ctx = main; } }, weaponTilt, weaponAngle: weaponTilt, weaponThrust: nomadsThrust,
   bomb(c, x, y, r, lit, rot) { const main = ctx; ctx = c; try { bombArt(x, y, r, lit, rot); } finally { ctx = main; } },
-  alpha: () => CAST.a, clock: () => G.clock, thrift: () => !!LIT.lib && LIT.lib.now() === 'mini', scale: () => BASE * CAM.near * Math.min(window.devicePixelRatio || 1, 2.5),   // scale: the most device pixels a step of the arena is ever shown at
+  near: f => DEMO.busy || Math.abs(f.x - G.cam.x) < W / SCALE / 2 + 170 && Math.abs(f.y - 40 - G.cam.y) < H / SCALE / 2 + 150, alpha: () => CAST.a, clock: () => G.clock, thrift: () => !!LIT.lib && LIT.lib.now() === 'mini', scale: () => BASE * CAM.near * Math.min(window.devicePixelRatio || 1, 2.5),   // scale: the most device pixels a step of the arena is ever shown at
 })).then(lib => { CAST.lib = lib; CAST.ready = true; }, e => { CAST.ready = true; console.warn('no painted cast: ' + e.message); });
 
 showBest();

@@ -1,6 +1,6 @@
 // Zahra in play: painted parts on a bending skeleton. Reads the simulation, never writes to it.
 import { Chain } from './chain.js';
-const K = 0.74, TAU = Math.PI * 2;                       // figure units (100 tall) to world units
+export const K = 0.88, TAU = Math.PI * 2;   /* the game: her size beside the others (sync-zahra.mjs) */                       // figure units (100 tall) to world units
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
 /* ---------- poses. x forward, y down, feet on y = 0; angles in radians, + turns clockwise when she faces right ---------- */
@@ -23,7 +23,7 @@ const OWN = { antic: [-7, 13.5, -9, 13, 4.38, 0], rise: [-9.5, 12.5, 17.4, 1.5, 
 const own = (o, a) => { o[C.nhx] = a[0]; o[C.nhy] = a[1]; o[C.fhx] = a[2]; o[C.fhy] = a[3]; o[C.st] = a[4]; o[C.tw] = a[5]; };
 for (const k in POSE) while (POSE[k].length < N) POSE[k].push(0);
 // eight keys a cycle: near foot contact, down, passing, up, then the same for the far foot. On the ground a foot goes back 74 units a cycle, exactly as far as she travels, on both sides; only the part in the air differs
-const RUN = { len: 74,
+export const RUN = { len: 74,
   near: [[16.5, -0.8, -0.36], [7.3, 0, 0], [-2, 0, 0.04], [-11.2, -1.6, 0.5], [-18, -9, 1.2], [-13.5, -16, 1.5], [0.5, -15.5, 0.85], [12.5, -9.5, 0.0]],
   far:  [[16.5, -0.8, -0.36], [7.3, 0, 0], [-2, 0, 0.04], [-11.2, -1.6, 0.5], [-18.5, -11.5, 1.35], [-16, -20.5, 1.85], [-2.5, -18, 1.25], [12, -8, 0.1]],
   //      contact, down, passing, up | far contact, down, passing, up

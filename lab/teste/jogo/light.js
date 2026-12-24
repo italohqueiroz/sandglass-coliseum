@@ -1234,7 +1234,7 @@ function govern(ms, js) {
 
 /* ---------- the meter ----------
    Top centre, under the clock. Tap: next tier. Hold: measure them all and show a table to photograph. */
-const RING = { ms: new Float32Array(720), js: new Float32Array(720), at: 0, n: 0 }, PT = { auto: 'AUTO', high: 'ALTO', medium: 'M\u00c9DIO', low: 'BAIXO', mini: 'M\u00cdNIMO', '2d': '2D' };
+const RING = { ms: new Float32Array(720), js: new Float32Array(720), at: 0, n: 0 }, PT = { auto: 'AUTO', high: 'HIGH', medium: 'MEDIUM', low: 'LOW', mini: 'LOWEST', '2d': '2D' };
 function lately(span) {   // the last `span` ms of frames: mean, the mean of the worst hundredth, our own work
   const a = []; let sum = 0, js = 0; for (let i = 0; i < RING.n && sum < span; i++) { const k = (RING.at - 1 - i + 7200) % 720; sum += RING.ms[k]; js += RING.js[k]; a.push(RING.ms[k]); } if (!a.length) return null;
   a.sort((x, y) => y - x); const w = Math.max(1, Math.round(a.length / 100)); let worst = 0; for (let i = 0; i < w; i++) worst += a[i]; return { n: a.length, ms: sum / a.length, fps: 1000 * a.length / sum, low: 1000 * w / worst, js: js / a.length, sum };
@@ -1246,7 +1246,7 @@ function meter() {
   st.textContent = `#lm{position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:60;min-width:96px;max-height:19px;overflow:hidden;padding:3px 5px 4px;border-radius:9px;background:rgba(10,5,20,.74);color:#f4ecff;font:700 10px/1.3 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;text-align:center;white-space:pre;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
 body.playing #lm{top:60px;max-height:none}@media (max-width:480px){body.playing #lm{margin-left:-14px}}@media (max-height:479px){body.playing #lm{top:5px;margin-left:-118px}}#lm b{font-size:13px}#lm.warn b{color:#ffb35c}#lm.poor b{color:#ff7a6a}#lm i{font-style:normal;font-size:8.5px;color:#c9b6ff}
 #lb{position:fixed;inset:0;z-index:70;display:grid;place-content:center;background:rgba(8,4,16,.93);color:#f4ecff;font:600 12px/1.6 ui-monospace,Menlo,monospace;padding:12px;touch-action:none}#lb table{border-collapse:collapse}#lb td,#lb th{padding:3px 7px;text-align:right;border-bottom:1px solid #3a2658}#lb td:first-child,#lb th:first-child{text-align:left}#lb p{margin:10px 0 0;max-width:350px;color:#c9b6ff;overflow-wrap:anywhere}`;
-  document.head.append(st); el = document.createElement('div'); el.id = 'lm'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Medidor de desempenho: toque troca a qualidade'); el.textContent = '...'; document.body.append(el);
+  document.head.append(st); el = document.createElement('div'); el.id = 'lm'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Frame meter: tap to change the quality'); el.textContent = '...'; document.body.append(el);
   let down = 0, held = 0; const stop = e => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); };
   el.addEventListener('pointerdown', e => { stop(e); down = 1; held = setTimeout(() => { down = 0; L.bench(); }, 700); }); for (const k of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(k, e => { stop(e); clearTimeout(held); if (k === 'pointerup' && down) cycle(); down = 0; }); for (const k of ['touchstart', 'touchend', 'mousedown', 'click', 'contextmenu']) el.addEventListener(k, stop, { passive: false });
 }
@@ -1254,9 +1254,9 @@ function cycle() {   // auto, high, medium, low, 2D, auto ...
   if (bench) return; const order = ['auto', 'high', 'medium', 'low', '2d'], i = order.indexOf(L.auto ? 'auto' : L.now()), to = order[(i + 1) % 5]; L.auto = to === 'auto'; L.q = 0; RING.n = 0; GOV.trial = GOV.probe = GOV.test = null; GOV.full = false; GOV.beat = GOV.held ? 33.3 : 16.7; GOV.falls = {}; GOV.closed = {}; L.set(L.auto ? (PHONE ? 'low' : 'medium') : to); show();
 }
 function show() {
-  if (!el) return; const cal = performance.now(), rate = Math.round((pics - picsAt) * 1000 / Math.max(1, cal - calAt)); picsAt = pics; calAt = cal; if ((G.mode !== 'play' || G.paused) && !bench) { el.className = ''; el.textContent = `${G.paused ? 'pausa' : 'menu'}: ${rate}/s`; return; }   // off stage pictures are made at half the pace, on purpose
+  if (!el) return; const cal = performance.now(), rate = Math.round((pics - picsAt) * 1000 / Math.max(1, cal - calAt)); picsAt = pics; calAt = cal; if ((G.mode !== 'play' || G.paused) && !bench) { el.className = ''; el.textContent = `${G.paused ? 'paused' : 'menu'}: ${rate}/s`; return; }   // off stage pictures are made at half the pace, on purpose
   const m = lately(2000); if (!m) return; const t = L.now(), p = pxNow(), held = GOV.held;
-  el.className = m.fps < 45 && !held ? 'poor' : m.fps < 56 && !held ? 'warn' : ''; el.innerHTML = `<b>${m.fps.toFixed(0)}</b> fps  1% <b>${m.low.toFixed(0)}</b>\n${m.ms.toFixed(1)} ms  js ${m.js.toFixed(1)}\n<i>${bench ? 'mede ' : L.auto ? 'auto ' : ''}${PT[t]} ${p[0]}\u00d7${p[1]}</i>${held ? '\ntela a 30 Hz' : ''}`;
+  el.className = m.fps < 45 && !held ? 'poor' : m.fps < 56 && !held ? 'warn' : ''; el.innerHTML = `<b>${m.fps.toFixed(0)}</b> fps  1% <b>${m.low.toFixed(0)}</b>\n${m.ms.toFixed(1)} ms  js ${m.js.toFixed(1)}\n<i>${bench ? 'test ' : L.auto ? 'auto ' : ''}${PT[t]} ${p[0]}\u00d7${p[1]}</i>${held ? '\nscreen at 30 Hz' : ''}`;
 }
 L.bench = () => {   // six to eight seconds of each tier in the same kind of play, a bot at the controls, then one table
   if (bench) return; GOV.probe = GOV.test = null; GOV.full = false; if (G.mode !== 'play') { startRound(); } G.intro = 0; G.time = Math.max(G.time, 90); G.player.isBot = true; bench = { was: L.auto ? 'auto' : L.now(), auto: L.auto, tier: L.now(), left: ['mini', 'low', 'medium', 'high', '2d', 'low'], rows: [], t: 0, x: 0, f: 0, late: 0, room: '-' }; L.auto = false; L.set(bench.left[0]); RING.n = 0;
@@ -1269,7 +1269,7 @@ function benching(ms) {
   const m = bench.m, p = pxNow(); if (m) bench.rows.push([PT[L.now()], m.fps.toFixed(1), m.low.toFixed(1), m.ms.toFixed(1), m.js.toFixed(1), bench.room, p.join('\u00d7')]); bench.m = null; bench.left.shift(); bench.t = 0;
   if (bench.left.length && G.mode === 'play') { L.set(bench.left[0]); return; }
   const b = bench; bench = null; L.table = b.rows; G.player.isBot = false; L.auto = b.auto; L.set(b.tier); RING.n = 0; const d = document.createElement('div'); d.id = 'lb';
-  d.innerHTML = `<table><tr><th>modo</th><th>fps</th><th>1%</th><th>ms</th><th>js</th><th>folga</th><th>pixels</th></tr>${b.rows.map(r => '<tr>' + r.map(v => `<td>${v}</td>`).join('') + '</tr>').join('')}</table><p></p><p>Folga: quantas vezes a mais o mesmo desenho cabe em cada quadro sem perder fps (+8 \u00e9 o m\u00e1ximo medido).</p><p>Tire um print. Toque para fechar.</p>`; d.querySelector('p').textContent = `tela ${innerWidth}\u00d7${innerHeight} @${window.devicePixelRatio}  ${L.gpu || 'sem WebGL2'}  texturas ${Math.round(L.stats.texMB + L.stats.rtMB)} MB  preparo ${L.stats.buildMs || 0} ms`;
+  d.innerHTML = `<table><tr><th>mode</th><th>fps</th><th>1%</th><th>ms</th><th>js</th><th>room</th><th>pixels</th></tr>${b.rows.map(r => '<tr>' + r.map(v => `<td>${v}</td>`).join('') + '</tr>').join('')}</table><p></p><p>Room: how many more times the same picture fits into every frame without losing fps (+8 is the most measured).</p><p>Take a screenshot. Tap to close.</p>`; d.querySelector('p').textContent = `screen ${innerWidth}\u00d7${innerHeight} @${window.devicePixelRatio}  ${L.gpu || 'no WebGL2'}  textures ${Math.round(L.stats.texMB + L.stats.rtMB)} MB  set-up ${L.stats.buildMs || 0} ms`;
   d.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); d.remove(); }); document.body.append(d);
 }
 let hush = 0, hushKey = ''; const WATCH = [];

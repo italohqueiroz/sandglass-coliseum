@@ -7,7 +7,7 @@ export const quill = Base => class extends Base {
     const s = this.off.s, ox = this.off.x + (cast ? cast[0] * s : 0), oy = this.off.y + (cast ? cast[1] * s : 0), c = this.c, col = nx > ny, rows = col ? nx : ny, m = rows > 4 && s < 3 ? (rows + 1) >> 1 : rows, wide = (col ? 1 : nx + 1) * 4, at = ROWS[m === rows ? 0 : rows] || SAME, b = (col ? ny * (nx + 1) : nx) * 4;
     const f = rows * wide, d0 = (Math.abs(V[b] - V[0]) + Math.abs(V[b + 1] - V[1]) + Math.abs(V[f] - V[0]) + Math.abs(V[f + 1] - V[1])) * s, t0 = Math.abs(V[b + 2] - V[2]) * T.w + Math.abs(V[b + 3] - V[3]) * T.h + Math.abs(V[f + 2] - V[2]) * T.w + Math.abs(V[f + 3] - V[3]) * T.h;
     let lv = Math.min(T.lv.length - 1, Math.max(0, Math.round(Math.log2(Math.max(1, t0 / Math.max(0.5, d0))) - 0.1))), im = T.lv[lv]; if (cast) im = T.dk || im; else if (o && o.tint && T.sh) im = T.sh[lv = Math.max(1, lv)];
-    const iw = im.width, ih = im.height, tol = cast ? 4.5 : 1.15, skew = cast ? 12 : 4;
+    const iw = im.width, ih = im.height, tol = cast ? 5.4 : 1.37, skew = cast ? 14 : 4.8;
     c.globalAlpha = !o || o.alpha === undefined ? 1 : o.alpha; c.globalCompositeOperation = cast ? 'source-atop' : o && o.add ? 'lighter' : 'source-over';
     let j0 = 0; while (j0 < m) {
       const A = at[j0] * wide, B = A + b, ax = V[A] * s + ox, ay = V[A + 1] * s + oy, bx = V[B] * s + ox, by = V[B + 1] * s + oy; let j1 = m > 1 ? j0 + 1 : m;

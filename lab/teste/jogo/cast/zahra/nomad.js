@@ -1,10 +1,10 @@
-// Zahra in the game. js/ and art/ are byte-for-byte copies of lab/zahra; this file adds what the lab's sandbox has no need for and the arena does:
+// Zahra in the game. js/ and art/ are copies of lab/zahra (three lines of js/zahra.js differ, see lab/game/a2/tools/sync-zahra.mjs); this file adds what the lab's sandbox has no need for and the arena does:
 // the rope, a bomb on her head, the throw, the snare, a dash, frost, being dug in, and a strike of its own for each of the eleven weapons that are not her staff.
 // It never edits the lab's pose: it bends the finished channels in pickHead(), the one place the figure passes them on before hair and cloth are hung from them.
-import { Zahra, HOLD, createFigure } from './js/zahra.js';
+import { Zahra, HOLD, K, RUN, createFigure } from './js/zahra.js';      // K: figure units (100 tall) to the arena's
 import { C2Renderer } from './js/render.js';
 import { quill, still } from '../quill.js';
-const K = 0.74, TAU = Math.PI * 2, DT = 1 / 60;
+const TAU = Math.PI * 2, DT = 1 / 60;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const px = 0, py = 1, lean = 2, curl = 3, hx = 4, hy = 5, hr = 6, hp = 7, nfx = 8, nfy = 9, nfr = 10, ffx = 11, ffy = 12, ffr = 13, nhx = 14, nhy = 15, fhx = 16, fhy = 17, st = 18, sq = 19, tw = 20, hold = 21, slide = 22, hip = 23;     // the channels of js/zahra.js
 const spring = (o, k, goal, om) => { const v = k + 'V', w = om * DT, e = 1 / (1 + w + 0.48 * w * w + 0.235 * w * w * w), x = o[k] - goal, t = (o[v] + om * x) * DT; o[v] = (o[v] - om * t) * e; o[k] = goal + (x + t) * e; };      // arrives without overshooting, whatever its speed
@@ -26,9 +26,10 @@ const END = 1.55;
 
 class Nomad extends Zahra {
   constructor(M, img, env) {
-    super(M, img); this.env = env; this.split = true; this.rope = this.ropeV = this.off = this.offV = this.pOff = 0; this.ph = 0; this.up = 0; this.jar = this.jarV = 0; this.aim = 0; this.tossT = 9; this.netT = 9; this.dash = this.dashV = 0; this.sk = 9; this.alt = 0; this.stab = 0; this.real = 'staff'; this.T2 = new Float64Array(24); this.hung = false;
+    super(M, img); this.env = env; this.split = true; this.rope = this.ropeV = this.off = this.offV = this.pOff = 0; this.ph = 0; this.up = 0; this.jar = this.jarV = 0; this.aim = 0; this.tossT = 9; this.netT = 9; this.dash = this.dashV = 0; this.sk = 9; this.alt = 0; this.stab = 0; this.real = 'staff'; this.T2 = new Float64Array(24); this.hung = false; this.back = this.backV = 0; this.wasBack = false;
   }
-  reset(S) { this.real = this.weapon; const f = S.f; this.rope = f.onRope ? 1 : 0; this.off = this.pOff = f.onRope ? ASIDE : 0; this.jar = f.bomb ? 1 : 0; if (this.rope > 0.5) this.weapon = 'staff'; super.reset(S); }
+  reset(S) { this.real = this.weapon; const f = S.f; this.rope = f.onRope ? 1 : 0; this.off = this.pOff = f.onRope ? ASIDE : 0; this.jar = f.bomb ? 1 : 0; if (this.rope > 0.5) this.weapon = 'staff'; super.reset(S);
+    for (const t of this.trail) { t.p = []; t.h = null; t.old = 0; } this.fx.length = 0; this.arcOf = null; this.strikeK = this.sk = this.tossT = this.netT = this.landT = this.jumpT = 9; this.spin = this.pSpin = this.bank = this.pBank = 0; for (const k in this.w) { this.w[k] = k === 'idle' ? 1 : 0; this.wv[k] = 0; } }      // nothing of what went on before, wherever that was
   event(e, S) {
     if (e.k === 'throw') { this.tossT = 0; return; } if (e.k === 'snare') { this.netT = 0; return; }
     if (e.k === 'strike' && HOLD[this.weapon].kind !== 'plant') { this.sk = 0; this.alt = S.f.stabAlt; return; }
@@ -37,15 +38,17 @@ class Nomad extends Zahra {
   step(S) {
     const f = S.f, rope = !!f.onRope, x = f.x; this.real = this.weapon; this.f = f;
     spring(this, 'rope', rope ? 1 : 0, rope ? 34 : 30); this.pOff = this.off; spring(this, 'off', rope ? ASIDE : 0, 26); spring(this, 'jar', f.bomb && f.stun <= 0 ? 1 : 0, 22); spring(this, 'dash', f.dashT > 0 ? 1 : 0, 70);
-    if (rope) { const dy = f.y - this.y, m = Math.abs(dy) < 30 ? dy : 0; this.ph += Math.abs(m) / 44; this.up += (clamp(-m / 2.4, -1, 1) - this.up) * 0.2; } else this.up *= 0.8;
+    if (rope) { const dy = f.y - this.y, m = Math.abs(dy) < 30 ? dy : 0; this.ph += Math.abs(m) / (59.5 * K); this.up += (clamp(-m / 2.4, -1, 1) - this.up) * 0.2; } else this.up *= 0.8;
     this.aim = f.bomb && f.aimT > 0 ? 1 - f.aimT / (f.aimLen || 0.26) : 0; this.tossT += DT; this.netT += DT; this.sk += DT / Math.max(0.1, f.swingDur || 0.18);
     this.climbing = this.rope > 0.35; if (this.climbing) this.weapon = 'staff';                                                     // both hands are busy: whatever she carries goes on her back, and the arms are free of any hold
     this.force = f.stun > 0 ? null : this.sk < 1.2 || this.aim > 0 || this.tossT < 0.2 ? 'focus' : null;
-    f.x = x - this.off * K * this.face; super.step(S); f.x = x; this.weapon = this.real;
+    // rivals often give ground with their eyes on whoever they back away from. The lab knows no such thing and would hold the wide stance of a turn while the floor slides by: here her stride runs backwards instead, and she leans away
+    const vx = f.vx, back = f.grounded && !rope && f.stun <= 0 && !f.turning && vx * f.dir < -40; spring(this, 'back', back ? 1 : 0, 30); if (back !== this.wasBack) { this.pvx = -this.pvx; this.wasBack = back; } if (back) { f.vx = -vx; this.phase -= 2 * Math.abs(vx) * DT / (RUN.len * K); if (this.phase < 1) this.phase += 8; }
+    f.x = x - this.off * K * this.face; super.step(S); f.x = x; f.vx = vx; this.weapon = this.real;
   }
   pickHead(P) { this.bend(P); super.pickHead(P); }
   bend(P) {
-    const f = this.f, H = HOLD[this.real], plant = H.kind === 'plant';
+    const f = this.f, H = HOLD[this.real], plant = H.kind === 'plant'; if (this.back > 0.01) { const k = clamp(this.back); P[lean] -= 0.36 * k; P[hr] += 0.16 * k; P[px] -= 1.6 * k; }
     if (this.dash > 0.02 && !this.climbing) { const k = clamp(this.dash), q = [[lean, 0.72], [curl, -0.24], [hp, 0.24], [px, 5], [py, 3], [nfx, -15], [nfy, -8], [nfr, 1.05], [ffx, -7], [ffy, -3], [ffr, 0.7]]; for (const [i, v] of q) P[i] = mix(P[i], v, k * 0.85); if (plant) { P[nhx] = mix(P[nhx], -15, k); P[nhy] = mix(P[nhy], 1, k); } }
     if (this.sk < END && !plant && !this.climbing) this.swingArm(P, this.sk, H);
     // a bomb rides on her head like a water jar: she stands straighter under it, sinks a little, and the arm that holds nothing goes out for balance
@@ -58,9 +61,9 @@ class Nomad extends Zahra {
   }
   // the end of a throw: the bomb, or the net, has left on the tick the game says; the arm that is free follows it through
   fling(P, k, size, plant, H) {
-    if (k >= 1 || this.climbing) return; const a = sst(0, 0.3, k), out = (1 - sst(0.5, 1, k)) * (0.35 + 0.65 * sst(0, 0.12, k)), an = mix(-2.5, 1.35, a), r = 16.5, x = Math.sin(an) * r, y = -Math.cos(an) * r;
+    if (k >= 1 || this.climbing) return; const a = sst(0, 0.3, k), out = (1 - sst(0.55, 1, k)) * (0.35 + 0.65 * sst(0, 0.12, k)), an = mix(-2.5, 1.92, a), r = 18, x = Math.sin(an) * r, y = -Math.cos(an) * r;
     if (plant) { P[nhx] = mix(P[nhx], x, out); P[nhy] = mix(P[nhy], y, out); } else if (H.kind === 'one' || H.kind === 'dual') { P[fhx] = mix(P[fhx], x, out); P[fhy] = mix(P[fhy], y, out); }
-    P[lean] += 0.36 * out * a * size; P[px] += 4 * out * a * size; P[py] += 2.4 * out * a * size; P[tw] -= 0.3 * out * a * size; if (plant) P[slide] -= 4.5 * out * a * size;
+    P[lean] += 0.36 * out * a * size; P[px] += 4 * out * a * size; P[py] += 2.4 * out * a * size; P[tw] += 0.6 * out * (1.5 * a - 0.5) * size; if (plant) P[slide] -= 4.5 * out * a * size;
   }
   // a strike with any weapon but the staff. The game says where the weapon points (weaponAngle: pulled back, a fast arc, past the end and home); her arm goes out along it and her weight follows
   swingArm(P, k, H) {
@@ -111,8 +114,8 @@ class Nomad extends Zahra {
   }
   // where things are in the picture painted last, from the feet
   spot(what) {
-    const s = this.s; if (!s) return null; const c = Math.cos(s.ha), q = Math.sin(s.ha), aim = this.aim, a = what === 'bomb' ? -1 - 5 * aim : 0, b = what === 'bomb' ? -50 - 11 * aim + Math.sin(this.t * 9) * 0.8 : what === 'crown' ? -51 : -22;
-    return [this.X - this.ox + (s.hx + a * c - b * q) * this.F * s.kx, (s.hy + a * q + b * c) * s.ky, s.ha * (this.F < 0 ? -1 : 1)];
+    const s = this.s; if (!s) return null; const c = Math.cos(s.ha), q = Math.sin(s.ha), aim = this.aim, a = what === 'bomb' ? -1 - 5 * aim : 0, b = what === 'bomb' ? -42.5 - 7 * aim + Math.sin(this.t * 9) * 0.8 : what === 'crown' ? -51 : -22, y = (s.hy + a * q + b * c) * s.ky;
+    return [this.X - this.ox + (s.hx + a * c - b * q) * this.F * s.kx, what === 'bomb' ? Math.max(-94, y) : y, s.ha * (this.F < 0 ? -1 : 1)];      // it sits in her hair, not on top of it, and never rises past -94: light.js gives a rival 128 units above his feet, spark and all
   }
   // dug in: the end of her braid, with its gold band, is all that sticks out of the sand
   tip(R, t) { const p = this.M.parts.braid, A = this.M.A, w = p.W / this.S * K, y0 = p.H * 0.70, h = (p.H - y0) / this.S * K, a = Math.sin(t * 9) * 0.22 - 0.35, c = Math.cos(a), q = Math.sin(a), V = new Float32Array(16), I = new Uint16Array([0, 1, 3, 0, 3, 2]); [[-w / 2, 0, 0, y0], [w / 2, 0, p.W, y0], [-w / 2, -h, 0, p.H], [w / 2, -h, p.W, p.H]].forEach(([x, y, u, v], i) => V.set([x * c - y * q, x * q + y * c, (p.x + u) / A, (p.y + v) / A], i * 4)); R.mesh('zahra', V, I, 6, undefined, 1, 1); }
