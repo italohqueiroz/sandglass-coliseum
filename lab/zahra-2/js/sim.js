@@ -69,7 +69,7 @@ export function createSim(tune) {
     dummies: [{ x: 250, plat: P[0] }, { x: 930, plat: P[0] }, { x: 170, plat: P[1] }, { x: 1010, plat: P[2] }, { x: 760, plat: P[5] }].map(d => ({ ...d, y: d.plat.y, a: 0, va: 0, hit: 0 })),
     ev: [], calm: false,
   };
-  snapCamera(S, 390, 844);
+  snapCamera(S);                         // frames it in whatever view is live; only setView may change that, so measure() can build throwaway sims behind the panel
   return S;
 }
 

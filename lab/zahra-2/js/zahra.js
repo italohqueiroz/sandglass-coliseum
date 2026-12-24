@@ -54,11 +54,16 @@ function runPose(o, ph, plant) {
   for (let i = 0; i < N; i++) o[i] = v[i];
 }
 // the strike: a wind-up that is already moving on the first frame, one whole turn of the staff, a held follow-through. k runs 0..END, 1 is when the game's swing ends. END stays under 1.67, where the next strike may begin
-const END = 1.66;
-function strikePose(o, k, legs) {
+// The staff winds up in the hand that carries it: she leans away and throws it up tall in front of her, clear of head and body, and the near hand comes to meet it. They trade it as it comes down level, when both are on the shaft
+const END = 1.66, liftAt = k => 1 - sst(0.17, 0.27, k), LIFT = { st: 0.24, fx: 15.5, fy: -5.5 };
+function strikePose(o, k, legs, plant) {
   const w = sst(0, 0.16, k) * (1 - sst(0.16, 0.42, k)), g = sst(0.14, 0.62, k), e = sst(1.0, END, k);
   const v = [-2.5 * w + 6 * g, 2 + 4.5 * g, -0.2 * w + 0.42 * g, 0.05, 2.5 * g, 0, 0.06 * g, -0.03, -7 - 5 * g, 0, 0.3 * g, 5.6 + 8.5 * g, 0, 0,
     mix(-10, 15.5, g), mix(-3, 5, g) + 5 * Math.sin(g * Math.PI), 4 - 12 * g, 10, 0.78 + 0.42 * g, 1 + 0.05 * w - 0.03 * g, 0.3 * g - 0.25 * w, 0, 0, 0];
+  if (plant) {
+    const u = liftAt(k), a = Math.sin(g * Math.PI); v[C.nhx] = 12 + 3.5 * g - 5.5 * a; v[C.nhy] = 1 + 4 * g + 3.5 * a; v[C.fhx] = mix(15 - 23 * Math.pow(g, 0.8), LIFT.fx, u); v[C.fhy] = mix(10 - 3.5 * (1 - sst(0.28, 0.42, k)), LIFT.fy, u);
+    v[C.st] = mix(v[C.st], LIFT.st, u); v[C.hold] = 1 - sst(0.17, 0.37, k); v[C.lean] -= 0.13 * w; v[C.px] -= 0.4 * w; v[C.tw] -= 0.12 * w;
+  }
   for (let i = 0; i < N; i++) if (i !== C.st) v[i] = mix(v[i], POSE.idle[i], e);     // the recovery ends in whatever the idle stance is
   for (let i = 0; i < N; i++) if (legs || (i !== C.py && i !== C.px && !(i >= C.nfx && i <= C.ffr))) o[i] = v[i];
 }
@@ -110,6 +115,10 @@ function ik(ax, ay, bx, by, l1, l2, s, o) {               // joint of two bones 
   let dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1e-6; const m = l1 + l2 - 0.15, lo = Math.abs(l1 - l2) + 0.5; if (d > m) { bx = ax + dx / d * m; by = ay + dy / d * m; dx = bx - ax; dy = by - ay; d = m; } else if (d < lo) { dx *= lo / d; dy *= lo / d; bx = ax + dx; by = ay + dy; d = lo; }
   const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)) * s; o.jx = ax + dx / d * a - dy / d * h; o.jy = ay + dy / d * a + dx / d * h; o.x = bx; o.y = by; return o;
 }
+
+// a hand going from one place to another swings round its shoulder like a pendulum. Straight across, the wrist passed through the shoulder and the arm folded flat
+// the angle counts from straight down, so it always goes by way of the hip; the elbow gives a little on the way, half as much as straight across would ask
+const round = (a, r, x, y, o) => { r = (r + Math.hypot(x, y)) / 2; o.x = Math.sin(a) * r; o.y = Math.cos(a) * r; }, swing = (x0, y0, x1, y1, k, o) => round(mix(Math.atan2(x0, y0), Math.atan2(x1, y1), k), mix(Math.hypot(x0, y0), Math.hypot(x1, y1), k), mix(x0, x1, k), mix(y0, y1, k), o);
 
 export async function createFigure(Q) {
   const pic = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL(f, import.meta.url); }), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
@@ -167,7 +176,8 @@ export class Zahra {
     for (const k in w) { const g = k === s ? 1 : 0, x = w[k] - g, q = ((this.wv[k] || 0) + om * x) * dt, e = 1 / (1 + om * dt + 0.48 * (om * dt) ** 2 + 0.235 * (om * dt) ** 3); this.wv[k] = ((this.wv[k] || 0) - om * q) * e; w[k] = clamp(g + (x + q) * e); if (w[k] === 0 || w[k] === 1) this.wv[k] = 0; sum += w[k]; }
     if (sum < 1e-3) { w[s] = sum = 1; }
     const P = this.P, T = this.tmp, plant = HOLD[this.weapon].kind === 'plant'; P.fill(0);
-    for (const k in w) { if (w[k] < 0.002) continue; if (k === 'run') { runPose(T, this.phase, plant); const g = mix(0.45, 1, clamp(v)); for (const i of [C.nfx, C.ffx]) T[i] *= g; } else { const Z = POSE[k]; for (let i = 0; i < N; i++) T[i] = Z[i]; if (!plant && OWN[k]) own(T, OWN[k]); } for (let i = 0; i < N; i++) P[i] += T[i] * w[k] / sum; }
+    let na = 0, nr = 0; for (const k in w) { if (w[k] < 0.002) continue; if (k === 'run') { runPose(T, this.phase, plant); const g = mix(0.45, 1, clamp(v)); for (const i of [C.nfx, C.ffx]) T[i] *= g; } else { const Z = POSE[k]; for (let i = 0; i < N; i++) T[i] = Z[i]; if (!plant && OWN[k]) own(T, OWN[k]); } for (let i = 0; i < N; i++) P[i] += T[i] * w[k] / sum; na += Math.atan2(T[C.nhx], T[C.nhy]) * w[k]; nr += Math.hypot(T[C.nhx], T[C.nhy]) * w[k]; }
+    if (plant) { round(na / sum, nr / sum, P[C.nhx], P[C.nhy], PT); P[C.nhx] = PT.x; P[C.nhy] = PT.y; }      // the free arm goes round too
     // into the planted stance the hand goes out first and the staff stands up after it, out of it the other way round: its head never sweeps across her face
     { const k = w.idle / sum; if (plant && k > 0.002 && k < 0.998) { const Z = POSE.idle, out = 1 - Math.pow(1 - k, 2.6), up = Math.pow(k, 3.2); for (const [c, q] of [[C.hold, out], [C.slide, up], [C.fhx, out], [C.fhy, out], [C.st, up]]) { const from = (P[c] - Z[c] * k) / (1 - k); P[c] = mix(from, Z[c], q); } } }
     applyHold(P, HOLD[this.weapon], w, sum);
@@ -177,8 +187,8 @@ export class Zahra {
     { const dv = clamp((f.vx - this.pvx) * dir, -120, 120); this.pvx = f.vx; if (f.grounded && !f.turning) this.giveV -= dv * (dv < 0 ? 0.017 : 0.006); this.giveV += (-this.give * 210 - this.giveV * 11.5) * dt; this.give = clamp(this.give + this.giveV * dt, -0.2, 0.26); const g = this.give * (1 - w.hurt / sum); P[C.lean] += g; P[C.px] += g * 9; P[C.py] += Math.abs(g) * 7; P[C.hr] += g * 0.45 + this.giveV * 0.02; }
     { this.dipV += (-this.dip * 420 - this.dipV * 30) * dt; this.dip = clamp(this.dip + this.dipV * dt, -2, 8); if (f.grounded) { P[C.py] += this.dip; P[C.hy] += this.dip * 0.22; P[C.lean] += this.dip * 0.012; } }
     // strike over whatever the legs are doing
-    if (this.strikeK < END) { this.strikeK += dt / Math.max(0.1, f.swingDur || 0.18); const k = this.strikeK, g0 = sst(-0.04, 0.3, k), g = g0 * (1 - sst(1.1, END, k)), hand = g0 * (1 - sst(0.96, 1.34, k)), rise = g0 * (1 - sst(1.24, END, k)); T.set(P); strikePose(T, k, f.grounded && v < 0.3); for (let i = 0; i < N; i++) P[i] += (T[i] - P[i]) * (i === C.st || i === C.slide ? rise : i === C.hold || i === C.fhx || i === C.fhy ? hand : g);     // coming back, the far hand reaches out and takes the staff first; only then does it stand up, so its head never sweeps her mouth
-       this.spin = spinAt(Math.min(k, 1.15)); if (k >= END) this.spin = this.pSpin = 0; else if (k > 1.15) { this.spin = this.pSpin = TAU; } } else this.spin = 0;
+    if (this.strikeK < END) { this.strikeK += dt / Math.max(0.1, f.swingDur || 0.18); const k = this.strikeK, g0 = sst(-0.04, 0.3, k), g = g0 * (1 - sst(1.1, END, k)), hand = g0 * (1 - sst(0.96, 1.34, k)), rise = g0 * (1 - sst(1.24, END, k)); T.set(P); strikePose(T, k, f.grounded && v < 0.3, plant); if (plant) { swing(P[C.nhx], P[C.nhy], T[C.nhx], T[C.nhy], g, PT); T[C.nhx] = P[C.nhx] = PT.x; T[C.nhy] = P[C.nhy] = PT.y; } for (let i = 0; i < N; i++) P[i] += (T[i] - P[i]) * (i === C.st || i === C.slide ? rise : i === C.hold || i === C.fhx || i === C.fhy ? hand : g);     // coming back, the far hand reaches out and takes the staff first; only then does it stand up, so its head never sweeps her mouth
+       this.spin = spinAt(Math.min(k, 1.15)); if (plant) this.spin = mix(this.spin * (1 - liftAt(k)), TAU, 0.45 * sst(0.42, 0.72, k)); /* no spin while it is held up, and it hurries through the last quarter, where her head hides it */ if (k >= END) this.spin = this.pSpin = 0; else if (k > 1.15) { this.spin = this.pSpin = TAU; } } else this.spin = 0;
     // turning: the head leads through the front view, the body follows
     this.face += clamp(dir - this.face, -0.36, 0.36);
     // face: acted by what is happening
@@ -228,9 +238,13 @@ export class Zahra {
     this.ribbons(R, 0);
     const box = [x - 88, y - 122, 176, 150]; R.beginFigure(...box);
     const ch = {}; for (const k in this.ch) { const c = this.ch[k]; ch[k] = c.sample(alV, rt[k][0], rt[k][1]); }
+    // the staff through a turn. She is painted almost as wide seen from the front as from the side, so in the middle of a turn anything held out jumps from one side to the other in one tick. The hand with the staff comes in along the true turn instead: carried low it goes level across her belly, carried high it goes over her head. The angle is read within one turn: a strike ends with the staff a whole turn round, and she often turns right after it
+    const plant = HOLD[this.weapon].kind === 'plant', hk = sst(0, 1, P[C.hold]), qt = Math.abs(mix(this.pFace, this.face, alV)), across = plant ? hk * (1 - qt) : 0, wind = plant && this.strikeK < 1 ? liftAt(this.strikeK) : 0; let tilt = 0, wide = this.FA;
+    if (across > 0) { const full = P[C.st] + spin, a = full - TAU * Math.round(full / TAU), low = sst(0.5, 1, a) * (1 - wind), high = (1 - low) * sst(0, -6, P[C.fhy]) * (1 - wind), o = across * high; P[C.fhx] = mix(P[C.fhx], 1, o); P[C.fhy] = mix(P[C.fhy], -19, o); P[C.slide] = mix(P[C.slide], TURN.up, o); tilt = across * (low * (1.5 - a) * TURN.level + (1 - low) * (1 - high) * TURN.tilt); wide = mix(this.FA, 1, clamp(across * 1.6 * (1 - low))); }
     // joints
     const J = this.J, sh = (o, a) => { const c = Math.cos(s.ta), q = Math.sin(s.ta); o.sx = s.cx + a * c + 3.4 * q; o.sy = s.cy + a * q - 3.4 * c; };
     sh(J.n, -5.4 + P[C.tw] * 11); sh(J.f, 5.6 - P[C.tw] * 11); ik(J.n.sx, J.n.sy, J.n.sx + P[C.nhx], J.n.sy + P[C.nhy], 9.6, 8.8, 1, J.n); ik(J.f.sx, J.f.sy, J.f.sx + P[C.fhx], J.f.sy + P[C.fhy], 9.6, 8.8, 1, J.f);     // elbows point back and down, as elbows do
+    if (across > 0) { const c = mix(1, qt / Math.abs(face), TURN.in * hk * sst(0, 0.6, 1 - qt)); for (const k of ['sx', 'jx', 'x']) J.f[k] *= c; }
     if (this.FA < 1) for (const j of [J.n, J.f]) for (const k of ['x', 'jx']) j[k] = j.sx + (j[k] - j.sx) * this.FA;
     const H = HOLD[this.weapon]; this.miss = 0;
     if (H.hand2 && (this.strikeK >= END || H.kind === 'bow')) {   // the far hand goes to its place on the weapon; a two-handed weapon is brought to where both hands reach it
@@ -238,19 +252,19 @@ export class Zahra {
       for (let i = 0, wx = tx, wy = ty; i < 3; i++) { ik(J.f.sx, J.f.sy, wx, wy, 9.6, 8.8, 1, J.f); const f2 = Math.atan2(J.f.y - J.f.jy, J.f.x - J.f.jx), hx = J.f.x + Math.cos(f2) * 3.2, hy = J.f.y + Math.sin(f2) * 3.2; this.miss = Math.hypot(tx - hx, ty - hy) * K; wx += tx - hx; wy += ty - hy; }
     }
     const L = this.L || (this.L = { n: {}, f: {} }); L.n.sx = s.px - 2.7 + P[C.hip]; L.f.sx = s.px + 2.7 - P[C.hip]; L.n.sy = L.f.sy = s.py + 0.4; ik(L.n.sx, L.n.sy, P[C.nfx], -5.4 + P[C.nfy], 17.1, 15.1, -1, L.n); ik(L.f.sx, L.f.sy, P[C.ffx], -5.4 + P[C.ffy], 17.1, 15.1, -1, L.f);
-    const staffA = P[C.st] + spin, behind = this.strikeK < 1.15 && spin < 5.95;      // from the wind-up until it comes round, the staff passes behind her head: it never crosses her face
-    const far = H.kind === 'plant' ? P[C.hold] > 0.5 : H.kind === 'two' || H.kind === 'bow', carry = far && H.kind === 'plant', air = this.w.rise + this.w.fall + this.w.hurt + this.w.apex > 0.5;
-    const at = h => { const fa = Math.atan2(h.y - h.jy, h.x - h.jx); return [h.x + Math.cos(fa) * 3.2, h.y + Math.sin(fa) * 3.2]; }, gn = at(J.n), gf = at(J.f), hk = sst(0, 1, P[C.hold]), gx = mix(gn[0], gf[0], hk), gy = mix(gn[1], gf[1], hk), staff = () => H.kind === 'plant' ? this.staff(gx, gy, staffA, (this.spin - this.pSpin), P[C.slide]) : this.held(H, gx, gy, staffA); this.grip = [gx, gy, staffA];
+    const staffA = P[C.st] + spin + tilt, behind = this.strikeK < 1.15 && spin < 5.95;      // from the wind-up until it comes round, the staff passes behind her head: it never crosses her face
+    const far = H.kind === 'plant' ? P[C.hold] > 0.5 : H.kind === 'two' || H.kind === 'bow', carry = far && H.kind === 'plant', fore = carry && (this.strikeK < 0.4 || across > 0.3), air = this.w.rise + this.w.fall + this.w.hurt + this.w.apex > 0.5;
+    const at = h => { const fa = Math.atan2(h.y - h.jy, h.x - h.jx); return [h.x + Math.cos(fa) * 3.2, h.y + Math.sin(fa) * 3.2]; }, gn = at(J.n), gf = at(J.f), gx = mix(gn[0], gf[0], hk), gy = mix(gn[1], gf[1], hk), staff = () => H.kind === 'plant' ? this.staff(gx, gy, staffA, (this.spin - this.pSpin), P[C.slide], wide) : this.held(H, gx, gy, staffA); this.grip = [gx, gy, staffA];
     this.cloth('cape', ch.capeB, ch.capeF);
     this.strip('braid', ch.braid, 8, 0, 57, 14);
     this.sway('tail', ch.tail, this.ch.tail, s.wx, s.wy, 0, -44.5, s.wa, 3, 6);
     if (H.kind === 'dual') { const fa = Math.atan2(J.f.y - J.f.jy, J.f.x - J.f.jx); this.held(H, J.f.x + Math.cos(fa) * 3.2, J.f.y + Math.sin(fa) * 3.2, staffA + H.st2, 1); } this.limb('arm_f', J.f, SHADE_A); if (!far) this.hand('f', J.f, H.kind === 'dual' ? 'hand_grip' : air ? 'hand_fan' : 'hand_open');
-    this.limb('leg_f', L.f, SHADE); this.boot('boot_f', L.f, P[C.ffr], SHADE); this.rigid('knee', L.f.jx, L.f.jy, kneeAt(L.f), 0, 0, SHADE); if (carry) { staff(); this.hand('f', J.f, 'hand_grip'); }      // the staff stands beyond her far leg's foot, before her near one: between the two layers
+    this.limb('leg_f', L.f, SHADE); this.boot('boot_f', L.f, P[C.ffr], SHADE); this.rigid('knee', L.f.jx, L.f.jy, kneeAt(L.f), 0, 0, SHADE); if (carry && !fore) { staff(); this.hand('f', J.f, 'hand_grip'); }      // the staff stands beyond her far leg's foot, before her near one: between the two layers
     this.limb('leg_n', L.n, DROP); this.boot('boot_n', L.n, P[C.nfr]);
     this.torso(s); this.rigid('knee', L.n.jx, L.n.jy, kneeAt(L.n), 0, 0); this.sway('flap', ch.flap, this.ch.flap, s.wx, s.wy, 0, -44.5, s.wa, 3, 5, Math.max(L.n.jx, L.f.jx) - s.px);
     this.rigid('belt', s.wx, s.wy, s.wa, 0, -44.5, DROPB);
     this.strip('sash1', ch.sash1, 6, 0, 21, 6, DROPS); this.strip('sash0', ch.sash0, 6, 0, 27, 7, DROPS);
-    const under = !carry && (behind || H.kind === 'bow'); if (under) staff();      // a bow is too tall to pass in front of her face
+    const under = !carry && (behind || H.kind === 'bow'); if (under) staff(); if (fore) { staff(); this.hand('f', J.f, 'hand_grip'); }      // winding up, it is in front of her body and still behind her head. A bow is too tall to pass in front of her face
     this.head(P, s, alV); if (!fr) this.sway('lock', ch.lock, this.ch.lock, s.hx, s.hy, 0, -60, s.ha, 2, 6);
     // the weapon hangs on a hand slot: anything painted with its grip at (0, 2) fits
     if (!under && !carry) staff(); if (far && !carry) this.hand('f', J.f, 'hand_grip');
@@ -301,7 +315,7 @@ export class Zahra {
     const tx0 = F[0] - B[0], ty0 = F[1] - B[1], l0 = Math.hypot(tx0, ty0) || 1;
     this.put(grid(6, 10, (u, v, V, k) => { const tx = u * p.W, ty = v * p.H, t = (ty - p.oy) / this.S / 47; PA.at(t, PT); const e = (tx - p.ox) / this.S / mix(10.5, 18, clamp(t)), f = clamp(t) * 6, i = Math.min(5, f | 0), w = mix(wd[i], wd[i + 1], f - i), h = sst(0, 0.3, t), nx = mix(tx0 / l0, PT.ty * d, h), ny = mix(ty0 / l0, -PT.tx * d, h), nl = Math.hypot(nx, ny) || 1; V[k] = PT.x + nx / nl * e * w; V[k + 1] = PT.y + ny / nl * e * w; this.uv(p, tx, ty, V, k); }));
   }
-  staff(gx, gy, a, w, slide = 0) { const p = this.M.parts.staff, c = Math.cos(a), q = Math.sin(a), sc = 0.96, bend = clamp(w * 0.0016, -0.004, 0.004) * -1; this.put(grid(1, 10, (u, v, V, k) => { const tx = u * p.W, ty = v * p.H, Y = ((ty - p.oy) / this.S - 6) * sc + slide, X = (tx - p.ox) / this.S * sc + Y * Math.abs(Y) * bend; this.W(gx + X * c - Y * q * this.FA, gy + X * q + Y * c, V, k); this.uv(p, tx, ty, V, k); }), DROPS); }
+  staff(gx, gy, a, w, slide = 0, FA = this.FA) { const p = this.M.parts.staff, c = Math.cos(a), q = Math.sin(a), sc = 0.96, bend = clamp(w * 0.0016, -0.004, 0.004) * -1; this.put(grid(1, 10, (u, v, V, k) => { const tx = u * p.W, ty = v * p.H, Y = ((ty - p.oy) / this.S - 6) * sc + slide, X = (tx - p.ox) / this.S * sc + Y * Math.abs(Y) * bend; this.W(gx + X * c - Y * q * FA, gy + X * q + Y * c, V, k); this.uv(p, tx, ty, V, k); }), DROPS); }
   // any other weapon: its drawing lies along +x with the hand at the origin
   held(H, gx, gy, a, second) {
     const M = this.WM, p = M && M.parts[this.weapon]; if (!p) return; const c = Math.cos(a - Math.PI / 2), q = Math.sin(a - Math.PI / 2), dual = H.kind === 'dual', y0 = dual ? (second ? 3.75 : -10) : -p.oy / M.S, y1 = dual ? (second ? 16 : 3.75) : (p.H - p.oy) / M.S, off = second ? 7.5 : 0, x0 = -p.ox / M.S, x1 = (p.W - p.ox) / M.S;
@@ -326,6 +340,7 @@ export class Zahra {
   }
   mesh(R) { const s = 0.35; for (const [v, ix] of this.parts) for (let i = 0; i < ix.length; i += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const A = ix[i + a] * 4, B = ix[i + b] * 4, dx = v[B] - v[A], dy = v[B + 1] - v[A + 1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * s, ny = dx / l * s; R.mesh('props', new Float32Array([v[A] + nx, v[A + 1] + ny, 0.07, 0.82, v[B] + nx, v[B + 1] + ny, 0.08, 0.82, v[A] - nx, v[A + 1] - ny, 0.07, 0.83, v[B] - nx, v[B + 1] - ny, 0.08, 0.83]), new Uint16Array([0, 1, 3, 0, 3, 2]), 6, { tint: [1, 0.4, 0.3], alpha: 0.7 }); } this.parts.length = 0; }
 }
+const TURN = { in: 0.75, tilt: 0.5, level: 0.8, up: -14 };      // the staff in a turn: how far in its hand comes; how far it leans out when upright, goes level when low, and is slid up through the hand when it goes over her head
 const PITCH = { front: 0.02, quarter: 0.03, up: 0.34, halfup: 0.19, mid: 0.04, halfdown: -0.13, down: -0.3 }, YAW = { front: -0.52, quarter: -0.26 };
 const kneeAt = l => { const a = Math.atan2(l.jy - l.sy, l.jx - l.sx), b = Math.atan2(l.y - l.jy, l.x - l.jx); return a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) / 2 - Math.PI / 2; };
 const DROPB = { drop: [-0.2, 1.3] }, DROPF = { drop: [-0.3, 2.6] }, lim0 = l => l, SHADE = { tint: [0.74, 0.73, 0.88] }, SHADE_A = { tint: [0.88, 0.87, 0.96] }, DROP = { drop: [-0.9, 1.7] }, DROPS = { drop: [-0.6, 1.5] };   // the far leg sits in shade, so the two sides never merge; the far arm reaches out into the light
