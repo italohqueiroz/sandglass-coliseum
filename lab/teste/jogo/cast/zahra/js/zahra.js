@@ -1,5 +1,6 @@
 // Zahra in play: painted parts on a bending skeleton. Reads the simulation, never writes to it.
-import { Chain } from './chain.js';
+import { DT, TICKS, part, rest } from '../../lean.js';      // the game: the clock of the figures
+import { Chain } from '../../chain.js';
 export const K = 0.88, TAU = Math.PI * 2;   /* the game: her size beside the others (sync-zahra.mjs) */                       // figure units (100 tall) to world units
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
@@ -96,20 +97,7 @@ function applyHold(P, H, w, sum) {
 }
 
 /* ---------- geometry ---------- */
-const V = new Float32Array(4 * 400), I = new Uint16Array(6 * 400);
-function grid(nx, ny, put) { if (nx > ny) ny = 1; else nx = 1; let k = 0, n = 0;   /* the game: outer columns only (sync-zahra.mjs) */ for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { put(i / nx, j / ny, V, k); k += 4; } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; I[n++] = a; I[n++] = a + 1; I[n++] = a + nx + 2; I[n++] = a; I[n++] = a + nx + 2; I[n++] = a + nx + 1; } return [k, n, nx, ny]; }
-// smooth path through a few points, sampled by share of its length; past the ends it carries straight on
-class Path {
-  constructor() { this.x = new Float64Array(33); this.y = new Float64Array(33); this.l = new Float64Array(33); this.n = 0; }
-  limb(ax, ay, bx, by, cx, cy, r = 0.42) {                // two bones with a rounded joint
-    const m = 22; this.n = m; for (let i = 0; i <= m; i++) { const t = i / m * 2; let x, y; const e0 = 1 - r, e1 = 1 + r; if (t <= e0) { x = mix(ax, bx, t); y = mix(ay, by, t); } else if (t >= e1) { x = mix(bx, cx, t - 1); y = mix(by, cy, t - 1); } else { const q = (t - e0) / (2 * r), p0x = mix(ax, bx, e0), p0y = mix(ay, by, e0), p2x = mix(bx, cx, r), p2y = mix(by, cy, r); x = (1 - q) * (1 - q) * p0x + 2 * q * (1 - q) * bx + q * q * p2x; y = (1 - q) * (1 - q) * p0y + 2 * q * (1 - q) * by + q * q * p2y; } this.x[i] = x; this.y[i] = y; } return this.meas(); }
-  pts(P, n) {                                             // Catmull-Rom through n points in a flat array
-    const m = Math.min(32, (n - 1) * 4); this.n = m; for (let i = 0; i <= m; i++) { const f = i / m * (n - 1), a = Math.min(n - 2, f | 0), k = f - a, g = (j, d) => P[clamp(a + j, 0, n - 1) * 2 + d], q = d => { const p0 = g(-1, d), p1 = g(0, d), p2 = g(1, d), p3 = g(2, d); return 0.5 * (2 * p1 + (p2 - p0) * k + (2 * p0 - 5 * p1 + 4 * p2 - p3) * k * k + (3 * p1 - p0 - 3 * p2 + p3) * k * k * k); }; this.x[i] = q(0); this.y[i] = q(1); } return this.meas(); }
-  meas() { this.l[0] = 0; for (let i = 1; i <= this.n; i++) this.l[i] = this.l[i - 1] + Math.hypot(this.x[i] - this.x[i - 1], this.y[i] - this.y[i - 1]); this.len = this.l[this.n] || 1e-6; return this; }
-  at(s, o) {                                              // s in 0..1 of the length
-    const n = this.n, L = s * this.len; let i = 1; while (i < n && this.l[i] < L) i++; const d = this.l[i] - this.l[i - 1] || 1e-6, k = s < 0 || s > 1 ? (L - this.l[i - 1]) / d : clamp((L - this.l[i - 1]) / d); o.x = mix(this.x[i - 1], this.x[i], k); o.y = mix(this.y[i - 1], this.y[i], k);
-    const a = Math.max(0, i - 2), b = Math.min(n, i + 1); let tx = this.x[b] - this.x[a], ty = this.y[b] - this.y[a]; const l = Math.hypot(tx, ty) || 1; o.tx = tx / l; o.ty = ty / l; return o; }
-}
+import { V, I, grid, Path } from '../../lean.js';      // the game: shared by the four (tools/lean-cast.mjs)
 const PA = new Path(), PT = { x: 0, y: 0, tx: 0, ty: 0 };
 function ik(ax, ay, bx, by, l1, l2, s, o) {               // joint of two bones reaching from a to b; s picks the side it bends to
   let dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1e-6; const m = l1 + l2 - 0.15, lo = Math.abs(l1 - l2) + 0.5; if (d > m) { bx = ax + dx / d * m; by = ay + dy / d * m; dx = bx - ax; dy = by - ay; d = m; } else if (d < lo) { dx *= lo / d; dy *= lo / d; bx = ax + dx; by = ay + dy; d = lo; }
@@ -163,7 +151,7 @@ export class Zahra {
   }
   /* one visual step, always 1/60 s */
   step(S) {
-    const dt = 1 / 60, f = S.f, dir = f.dir, w = this.w, sp = f.vx / S.T.speed, v = Math.abs(sp); this.t += dt; this.calm = S.calm;
+    const dt = DT, f = S.f, dir = f.dir, w = this.w, sp = f.vx / S.T.speed, v = Math.abs(sp); this.t += dt; this.calm = S.calm;
     this.pP.set(this.P); this.pFace = this.face; this.pSpin = this.spin; this.px = this.x; this.py = this.y; this.x = f.x; this.y = f.y;
     this.landT += dt; this.jumpT += dt; this.airT = f.grounded ? 0 : this.airT + dt;
     this.phase += Math.abs(f.vx) * dt / (RUN.len * K); if (v < 0.02 && w.run < 0.04) this.phase = 0.86;                                   // steps are paid for in distance, so feet do not slide
@@ -182,7 +170,7 @@ export class Zahra {
     { const k = w.idle / sum; if (plant && k > 0.002 && k < 0.998) { const Z = POSE.idle, out = 1 - Math.pow(1 - k, 2.6), up = Math.pow(k, 3.2); for (const [c, q] of [[C.hold, out], [C.slide, up], [C.fhx, out], [C.fhy, out], [C.st, up]]) { const from = (P[c] - Z[c] * k) / (1 - k); P[c] = mix(from, Z[c], q); } } }
     applyHold(P, HOLD[this.weapon], w, sum);
     { const a = this.t * 2.3, i = w.idle / sum; P[C.py] += Math.sin(a) * 0.55 * i; P[C.hy] += Math.sin(a - 0.6) * 0.35 * i; P[C.nhy] += Math.sin(a - 0.4) * 0.5 * i; P[C.lean] += Math.sin(a * 0.5) * 0.012 * i; P[C.st] += Math.sin(a - 0.8) * 0.02 * i; P[C.hr] += Math.sin(a * 0.5 + 1) * 0.012 * i; }
-    { const g = f.grounded; this.nod += ((g ? 0 : clamp(-f.vy / 2600, -0.2, 0.16)) - this.nod) * 0.4; this.tall += ((g ? 0 : clamp(Math.abs(f.vy) / 9000, 0, 0.05)) - this.tall) * 0.3; P[C.hp] += this.nod; P[C.sq] += this.tall; }     // speed stretches her and tips her head, and both take a few ticks to come and go: gone in one tick at touch-down, they were a jolt
+    { const g = f.grounded; this.nod += ((g ? 0 : clamp(-f.vy / 2600, -0.2, 0.16)) - this.nod) * part(0.4); this.tall += ((g ? 0 : clamp(Math.abs(f.vy) / 9000, 0, 0.05)) - this.tall) * part(0.3); P[C.hp] += this.nod; P[C.sq] += this.tall; }     // speed stretches her and tips her head, and both take a few ticks to come and go: gone in one tick at touch-down, they were a jolt
     // the body has weight of its own: a hard stop throws it forward, it comes back, passes and settles, a beat ahead of the braid
     { const dv = clamp((f.vx - this.pvx) * dir, -120, 120); this.pvx = f.vx; if (f.grounded && !f.turning) this.giveV -= dv * (dv < 0 ? 0.017 : 0.006); this.giveV += (-this.give * 210 - this.giveV * 11.5) * dt; this.give = clamp(this.give + this.giveV * dt, -0.2, 0.26); const g = this.give * (1 - w.hurt / sum); P[C.lean] += g; P[C.px] += g * 9; P[C.py] += Math.abs(g) * 7; P[C.hr] += g * 0.45 + this.giveV * 0.02; }
     { this.dipV += (-this.dip * 420 - this.dipV * 30) * dt; this.dip = clamp(this.dip + this.dipV * dt, -2, 8); if (f.grounded) { P[C.py] += this.dip; P[C.hy] += this.dip * 0.22; P[C.lean] += this.dip * 0.012; } }
@@ -190,7 +178,7 @@ export class Zahra {
     if (this.strikeK < END) { this.strikeK += dt / Math.max(0.1, f.swingDur || 0.18); const k = this.strikeK, g0 = sst(-0.04, 0.3, k), g = g0 * (1 - sst(1.1, END, k)), hand = g0 * (1 - sst(0.96, 1.34, k)), rise = g0 * (1 - sst(1.24, END, k)); T.set(P); strikePose(T, k, f.grounded && v < 0.3, plant); if (plant) { swing(P[C.nhx], P[C.nhy], T[C.nhx], T[C.nhy], g, PT); T[C.nhx] = P[C.nhx] = PT.x; T[C.nhy] = P[C.nhy] = PT.y; } for (let i = 0; i < N; i++) P[i] += (T[i] - P[i]) * (i === C.st || i === C.slide ? rise : i === C.hold || i === C.fhx || i === C.fhy ? hand : g);     // coming back, the far hand reaches out and takes the staff first; only then does it stand up, so its head never sweeps her mouth
        this.spin = spinAt(Math.min(k, 1.15)); if (plant) this.spin = mix(this.spin * (1 - liftAt(k)), TAU, 0.45 * sst(0.42, 0.72, k)); /* no spin while it is held up, and it hurries through the last quarter, where her head hides it */ if (k >= END) this.spin = this.pSpin = 0; else if (k > 1.15) { this.spin = this.pSpin = TAU; } } else this.spin = 0;
     // turning: the head leads through the front view, the body follows
-    this.face += clamp(dir - this.face, -0.36, 0.36);
+    this.face += clamp(dir - this.face, -0.36 * TICKS, 0.36 * TICKS);
     // face: acted by what is happening
     this.idleT = s === 'idle' ? this.idleT + dt : 0; this.blink -= dt; if (this.blink < -0.1) this.blink = 1.6 + ((Math.sin(this.t * 91.7) + 1) * 1.5);
     let ex = 'smile'; if (s === 'hurt') ex = 'pain'; else if (this.strikeK < 1.2) ex = 'focus'; else if (s === 'land' && this.landV > 0.9) ex = 'blink'; else if (s === 'apex' || s === 'rise') ex = 'joy'; else if (s === 'fall' && f.vy > 700) ex = 'startle'; else if (this.idleT > 5 && this.idleT % 9 < 2.4) ex = 'scorn'; if (ex === 'smile' && this.blink < 0) ex = 'blink'; if (this.force) ex = this.force; this.ex = ex; this.pickHead(P);
@@ -201,15 +189,15 @@ export class Zahra {
     /* her wind: two ribbons that orbit her and are pulled out by her movement. A take-off lets go of them: they thin out and new ones grow once there is enough air to make a line */
     if (this.jumpT < dt * 1.5 || f.stun > 0) for (const t of this.trail) t.old = 1;
     for (const [i, t] of this.trail.entries()) { t.th += dt * (4.2 + v * 6.5 + (f.grounded ? 0 : 3)) * (i ? -1 : 1); const r = 25 - i * 5, y = i ? -38 : -10; this.blow(t, f.x + Math.cos(t.th) * r, f.y + y + Math.sin(t.th) * (5 + v * 5) + Math.sin(t.th * 0.5 + i) * 5, Math.sin(t.th), f.grounded ? f.y - 3 : 1e9, this.landT < 0.3 ? 20 : 66, f.vx * (f.grounded ? 0.45 : 0.85), f.grounded ? 0 : f.vy, f); }
-    this.energy = (this.energy || 0) + ((s === 'idle' ? 0.42 : 1) - (this.energy || 0)) * 0.12;
+    this.energy = (this.energy || 0) + ((s === 'idle' ? 0.42 : 1) - (this.energy || 0)) * part(0.12);
     for (const e of this.fx) e.t += dt; this.fx = this.fx.filter(e => e.t < e.d);
   }
   // wind has inertia: its head is a weight on a spring, so a turn of hers is a wide bend of the ribbon and never a corner. It is also short: a long fall must not draw a wire
   blow(t, x, y, z, floor, cap, bx, by, f) {              // bx, by: how much of her own speed the air already carries, so the ribbon stays with her in a jump
-    const h = t.h || (t.h = { x, y, vx: 0, vy: 0, bx: 0, by: 0 }), dt = 1 / 60, k = 260, c = 27; bx = h.bx += (bx - h.bx) * 0.16; by = h.by += (by - h.by) * 0.2; h.vx += ((x - h.x) * k - (h.vx - bx) * c) * dt; h.vy += ((y - h.y) * k - (h.vy - by) * c) * dt; h.x += h.vx * dt; h.y = Math.min(floor, h.y + h.vy * dt);
+    const h = t.h || (t.h = { x, y, vx: 0, vy: 0, bx: 0, by: 0 }), dt = DT, k = 260, c = 27; bx = h.bx += (bx - h.bx) * part(0.16); by = h.by += (by - h.by) * part(0.2); h.vx += ((x - h.x) * k - (h.vx - bx) * c) * dt; h.vy += ((y - h.y) * k - (h.vy - by) * c) * dt; h.x += h.vx * dt; h.y = Math.min(floor, h.y + h.vy * dt);
     const q = t.p; q.push([h.x, h.y, z]); let len = 0, i = q.length - 1; for (; i > 0; i--) { len += Math.hypot(q[i][0] - q[i - 1][0], (q[i][1] - q[i - 1][1]) * 1.9); if (len > cap) break; } if (i > 0) q.splice(0, Math.min(i, cap < 60 ? 3 : i)); if (q.length > 24) q.shift();
     // how much of it is seen: a take-off fades the ribbon she leaves and drops it; a short piece is not a ribbon yet, wind that has come off her in the air is not hers, and on the way up it would only be a dash under her feet, so it comes back as she slows
-    let L = 0; for (let j = 1; j < q.length; j++) L += Math.hypot(q[j][0] - q[j - 1][0], q[j][1] - q[j - 1][1]); const e = q[q.length - 1], gap = Math.hypot(Math.max(0, Math.abs(e[0] - f.x) - 17), Math.max(0, e[1] - f.y, f.y - 58 - e[1])), want = t.old ? 0 : sst(22, 46, L) * (f.grounded ? 1 : sst(24, 13, gap) * sst(-170, -40, f.vy)); t.al = (t.al || 0) + clamp(want - (t.al || 0), t.old ? -0.3 : -0.09, 0.1); if (t.old && t.al <= 0) { t.old = 0; q.length = 0; q.push([x, y, z]); t.h = null; return; }
+    let L = 0; for (let j = 1; j < q.length; j++) L += Math.hypot(q[j][0] - q[j - 1][0], q[j][1] - q[j - 1][1]); const e = q[q.length - 1], gap = Math.hypot(Math.max(0, Math.abs(e[0] - f.x) - 17), Math.max(0, e[1] - f.y, f.y - 58 - e[1])), want = t.old ? 0 : sst(22, 46, L) * (f.grounded ? 1 : sst(24, 13, gap) * sst(-170, -40, f.vy)); t.al = (t.al || 0) + clamp(want - (t.al || 0), t.old ? -0.3 * TICKS : -0.09 * TICKS, 0.1 * TICKS); if (t.old && t.al <= 0) { t.old = 0; q.length = 0; q.push([x, y, z]); t.h = null; return; }
     const m = q.length; for (let r = 0; r < 5; r++) for (let j = 1; j < m - 1; j++) { q[j][0] += (q[j - 1][0] + q[j + 1][0] - 2 * q[j][0]) * 0.3; q[j][1] = Math.min(floor, q[j][1] + (q[j - 1][1] + q[j + 1][1] - 2 * q[j][1]) * 0.3); }
   }
   hitters(f, d) { return [{ x: f.x + d * 1.5 * K, y: f.y - 47 * K, r: 8.5 * K }, { x: f.x + d * 0.5 * K, y: f.y - 34 * K, r: 9 * K }]; }   // her back and hip; the braid is painted behind the head, so it can never cross the face
@@ -229,7 +217,7 @@ export class Zahra {
     const h = this.hv, hp = P[C.hp], q = Math.abs(this.face), g = Math.sign(this.face) || h.g, E = this.ex, has = n => this.M.parts[n], alt = { front: { default: 'smile', focus: 'focus', pain: 'focus' }, quarter: { default: 'smile', focus: 'focus', pain: 'focus' }, up: { default: 'smile', joy: 'joy', focus: 'focus', pain: 'focus' }, down: { default: 'smile', focus: 'focus', startle: 'startle', blink: 'blink', joy: 'startle' }, mid: { default: 'smile' } }; let v = 'mid', n;
     const name = v => has(`head_${v}_${E}`) ? `head_${v}_${E}` : alt[v] ? `head_${v}_${alt[v][E] || alt[v].default}` : null;
     if (q < 0.4) v = 'front'; else if (q < 0.82) v = 'quarter'; else if (E !== 'pain') { let bd = 9; for (const k of ['mid', 'halfup', 'halfdown', 'up', 'down']) { if (!name(k)) continue; const d = Math.abs(hp - PITCH[k]) - (k === h.v ? 0.025 : 0); if (d < bd) { bd = d; v = k; } } }     // the view she already has is a little stubborn, so a bob of the head never makes it flicker
-    n = name(v); h.pk = h.k; h.k = Math.min(1, h.k + 0.5); if (n !== h.n || g !== h.g) { h.from = v === h.v && g === h.g && !/blink|pain/.test(n + h.n) ? { n: h.n, v, g } : null; h.pk = h.from ? 0 : 1; h.k = h.from ? 0.5 : 1; h.n = n; h.v = v; h.g = g; } if (h.pk >= 1) h.from = null;     // only a change of expression is mixed: there the two drawings differ in the eyes and mouth alone. Shut eyes just shut
+    n = name(v); h.pk = h.k; h.k = Math.min(1, h.k + 0.5 * TICKS); if (n !== h.n || g !== h.g) { h.from = v === h.v && g === h.g && !/blink|pain/.test(n + h.n) ? { n: h.n, v, g } : null; h.pk = h.from ? 0 : 1; h.k = h.from ? 0.5 : 1; h.n = n; h.v = v; h.g = g; } if (h.pk >= 1) h.from = null;     // only a change of expression is mixed: there the two drawings differ in the eyes and mouth alone. Shut eyes just shut
   }
   draw(R, S, x, y, al, alV, UI) {
     const P = this.dP || (this.dP = new Float64Array(N)); for (let i = 0; i < N; i++) P[i] = mix(this.pP[i], this.P[i], alV); const f = S.f;
@@ -278,7 +266,7 @@ export class Zahra {
   }
   W(a, b, V, k) { V[k] = this.X + a * this.F * this.s.kx; V[k + 1] = this.Y + b * this.s.ky; }
   uv(p, tx, ty, V, k) { const A = this.M.A; V[k + 2] = (p.x + clamp(tx, 0.5, p.W - 0.5)) / A; V[k + 3] = (p.y + clamp(ty, 0.5, p.H - 0.5)) / A; }
-  put(n, o) { const v = V.subarray(0, n[0]), i = I.subarray(0, n[1]); if (o && o.drop) this.R.mesh('zahra', v, i, n[1], { cast: o.drop, alpha: 0.34 }, n[2], n[3]); this.R.mesh('zahra', v, i, n[1], o, n[2], n[3]); if (this.UI && this.UI.mesh) this.parts.push([V.slice(0, n[0]), I.slice(0, n[1])]); }
+  put(n, o) { if (o && o.drop && this.R.off.s >= 2.4) this.R.mesh('zahra', V, I, n[1], { cast: o.drop, alpha: 0.34 }, n[2], n[3]); this.R.mesh('zahra', V, I, n[1], o, n[2], n[3]); if (this.UI && this.UI.mesh) this.parts.push([V.slice(0, n[0]), I.slice(0, n[1])]); }
   limb(name, j, o) { const p = this.M.parts[name]; PA.limb(j.sx, j.sy, j.jx, j.jy, j.x, j.y); this.put(grid(3, 12, (u, v, V, k) => { const ty = v * p.H, tx = u * p.W, s = (ty - p.a0 - p.oy) / (p.a1 - p.a0); PA.at(s, PT); const q = (tx - p.ax - p.ox) / this.S; this.W(PT.x + PT.ty * q, PT.y - PT.tx * q, V, k); this.uv(p, tx, ty, V, k); }), o); }
   boot(name, j, turn, o) {                                   // the shaft follows the shin, the foot follows the ground, and the ankle bends between them
     const p = this.M.parts[name], S = this.S, d = Math.atan2(j.y - j.jy, j.x - j.jx) - Math.PI / 2 - turn, sa = turn + Math.atan2(Math.sin(d), Math.cos(d)), ank = p.oy + p.ay;      // the short way round: kicked back past the horizontal the shin's angle jumps a whole turn, and the ankle was wound up through all of it

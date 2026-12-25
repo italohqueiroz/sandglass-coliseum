@@ -19,8 +19,8 @@ export const quill = Base => class extends Base {
       const gl = Math.hypot(gx, gy) || 1e-6, open = m > 1 ? Math.min(4, 0.7 + (Math.abs(dx - cx - bx + ax) + Math.abs(dy - cy - by + ay)) * 0.3) : 0, p0 = j0 ? open / gl : 0, p1 = j1 < m ? open / gl : 0;      // bands overlap a little, so no gap opens on the outside of a bend
       const ua = V[A + 2], va = V[A + 3], ud = V[D + 2], vd = V[D + 3], du = ud - ua, dv = vd - va, sx0 = (col ? ua - du * p0 : ua) * iw, sy0 = (col ? va : va - dv * p0) * ih, sx1 = (col ? ud + du * p1 : ud) * iw, sy1 = (col ? vd : vd + dv * p1) * ih, w = Math.abs(sx1 - sx0), h = Math.abs(sy1 - sy0);
       if (w > 0.5 && h > 0.5) {
-        const DU = du * iw, DV = dv * ih, ux = (col ? gx : ex) / DU, uy = (col ? gy : ey) / DU, vx = (col ? ex : gx) / DV, vy = (col ? ey : gy) / DV, cu = (ua + ud) / 2 * iw, cv = (va + vd) / 2 * ih, X = Math.min(sx0, sx1), Y = Math.min(sy0, sy1);
-        c.setTransform(ux, uy, vx, vy, mx - ux * cu - vx * cv, my - uy * cu - vy * cv); c.drawImage(im, X, Y, w, h, X, Y, w, h); this.stat.calls++;
+        const DU = du * iw, DV = dv * ih, ux = (col ? gx : ex) / DU, uy = (col ? gy : ey) / DU, vx = (col ? ex : gx) / DV, vy = (col ? ey : gy) / DV, cu = (ua + ud) / 2 * iw, cv = (va + vd) / 2 * ih, X0 = Math.min(sx0, sx1), Y0 = Math.min(sy0, sy1), X = Math.max(0, Math.floor(X0 + 0.01)), Y = Math.max(0, Math.floor(Y0 + 0.01)), WW = Math.min(iw, Math.ceil(X0 + w - 0.01)) - X, HH = Math.min(ih, Math.ceil(Y0 + h - 0.01)) - Y;
+        if (WW > 0 && HH > 0) { c.setTransform(ux, uy, vx, vy, mx - ux * cu - vx * cv, my - uy * cu - vy * cv); c.drawImage(im, X, Y, WW, HH, X, Y, WW, HH); this.stat.calls++; }
       }
       j0 = j1;
     }

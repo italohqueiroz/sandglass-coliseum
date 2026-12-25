@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Sandglass Coliseum</title>
-<meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken scorpions, snare them for jewels, and pick up bombs to throw at three computer rivals: a blast flings them away and spills every jewel they carry, before a three-minute timer ends. A pair of linked mirage gates at the outer corners of the middle tiers lets a nomad step from one side of the arena to the other, to escape or to chase. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
+<meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken creatures, snare them for jewels, and pick up bombs to throw at three computer rivals: a blast flings them away and spills every jewel they carry, before a three-minute timer ends. A pair of linked mirage gates at the outer corners of the middle tiers lets a nomad step from one side of the arena to the other, to escape or to chase. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
 <link rel="preload" href="light.js" as="script">
 <style>
@@ -483,10 +483,10 @@
     <div class="card">
       <span class="menusOrn" aria-hidden="true"><svg viewBox="0 0 24 32" focusable="false"><use href="#menusGlyph"/></svg></span>
       <ul class="rules">
-        <li><span class="dot" style="--c1:#ffd06a;--c2:var(--gold)">1</span><span><b>Strike</b> a scorpion until a white ring shows it is weak.</span></li>
-        <li><span class="dot" style="--c1:#63dfcb;--c2:var(--teal)">2</span><span><b>Snare</b> the weak scorpion to take its jewels. Hit it too hard and it crumbles to dust.</span></li>
+        <li><span class="dot" style="--c1:#ffd06a;--c2:var(--gold)">1</span><span><b>Strike</b> a creature until a white ring shows it is weak.</span></li>
+        <li><span class="dot" style="--c1:#63dfcb;--c2:var(--teal)">2</span><span><b>Snare</b> the weak creature to take its jewels. Hit it too hard and it crumbles to dust.</span></li>
         <li><span class="dot" style="--c1:#e9608f;--c2:var(--rose);color:var(--paper)">3</span><span><b>Throw bombs</b> at rivals. The blast flings them away and spills all their jewels.</span></li>
-        <li><span class="dot" style="--c1:#d9cbff;--c2:var(--lilac)">4</span><span><b>Climb the ropes.</b> The higher the tier, the richer and meaner the scorpions.</span></li>
+        <li><span class="dot" style="--c1:#d9cbff;--c2:var(--lilac)">4</span><span><b>Climb the ropes.</b> The higher the tier, the richer and meaner the creatures.</span></li>
       </ul>
       <button class="go" id="play">ENTER THE ARENA</button>
       <div class="menusMore">
@@ -651,10 +651,10 @@ const PROPS = [];
 })();
 
 const MONSTERS = {
-  beetle: { name: 'Sand Scorpion',     hp: 30,  r: 14, speed: 56,  worth: 1, aggro: false, pal: ['#f6d596', '#c98a4a', '#8f5a2c'] },
-  imp:    { name: 'Ember Scorpion',    hp: 60,  r: 17, speed: 104, worth: 2, aggro: true,  pal: ['#ff9a76', '#c9412f', '#ffd77a'] },
-  golem:  { name: 'Obsidian Scorpion', hp: 120, r: 22, speed: 62,  worth: 4, aggro: true,  pal: ['#8d78bd', '#3d2f5e', '#9af0e2'] },
-  scarab: { name: 'Gilded Scorpion',   hp: 72,  r: 14, speed: 195, worth: 6,  aggro: false, pal: ['#fff0a0', '#e09a1c', '#ffffff'] },
+  beetle: { name: 'Glassback Armadillo', hp: 30,  r: 14, speed: 56,  worth: 1, aggro: false, pal: ['#f6d596', '#c98a4a', '#8f5a2c'] },
+  imp:    { name: 'Forge Scorpion',      hp: 60,  r: 17, speed: 104, worth: 2, aggro: true,  pal: ['#ff9a76', '#c9412f', '#ffd77a'] },
+  golem:  { name: 'Nightglass Colossus', hp: 120, r: 22, speed: 62,  worth: 4, aggro: true,  pal: ['#8d78bd', '#3d2f5e', '#9af0e2'] },
+  scarab: { name: 'Noonday Fox',         hp: 72,  r: 14, speed: 195, worth: 6,  aggro: false, pal: ['#fff0a0', '#e09a1c', '#ffffff'] },
 };
 // Each rival keeps its own strength every round, so you learn who is who: Odo is the easy one, Zahra in between, Kessa the hard one.
 // aggr: how far they go out of their way for a bomb. sloppy: aim error (forgets to lead a runner, slow wind-up) and late dodges. speed: share of your running speed.
@@ -675,7 +675,7 @@ const SHOES = [
   { id: 'dash',   name: 'Dash Greaves',     label: 'DASH',   color: '#e0457b', accent: '#ffd77a', active: true, cd: 2.2,  desc: 'Tap for a burst of speed. No bite or blast can land while you dash.' },
   { id: 'gecko',  name: 'Gecko Soles',      label: '',       color: '#2fae9a', accent: '#d8ff8a', desc: 'Always on: climb ropes at triple speed, and no blast can reach you on a rope.' },
   { id: 'glide',  name: 'Feather Slippers', label: '',       color: '#9fd8ff', accent: '#fff',    desc: 'Always on: hold JUMP in the air to glide, fast and far, right across the middle gap.' },
-  { id: 'stomp',  name: 'Stomper Boots',    label: '',       color: '#6b5148', accent: '#f5b93a', desc: 'Push down in mid-air to slam scorpions. Slam with a bomb in hand: it bursts 40% wider.' },
+  { id: 'stomp',  name: 'Stomper Boots',    label: '',       color: '#6b5148', accent: '#f5b93a', desc: 'Push down in mid-air to slam creatures. Slam with a bomb in hand: it bursts 40% wider.' },
   { id: 'run',    name: 'Runner Cleats',    label: '',       color: '#f5d23a', accent: '#241426', desc: 'Always on: run 35% faster.' },
   { id: 'anchor', name: 'Anchor Boots',     label: '',       color: '#4f5873', accent: '#cfd8dd', desc: 'Always on: bites and blasts never stun or throw you, and a blast spills only half your jewels. Heavy: you run 15% slower.' },
   { id: 'burrow', name: 'Burrow Clogs',     label: 'BURROW', color: '#b06f45', accent: '#f0d8a4', active: true, cd: 5,    desc: 'Tap to dig under the sand for 1.4 seconds: faster, and safe from bites and blasts. STRIKE, SNARE or JUMP surfaces early.' },
@@ -685,16 +685,16 @@ const SHOES = [
 const WEAPONS = [
   { id: 'staff',   name: 'Dune Staff',         cd: 0.3,  dmg: 12, desc: 'Spins in a full circle: hits in front of you and behind.' },
   { id: 'daggers', name: 'Twin Daggers',       cd: 0.12, dmg: 7,  reach: 56, desc: 'Stabs more than twice as fast, with lighter hits and a shorter reach.' },
-  { id: 'hammer',  name: 'War Hammer',         cd: 0.55, dmg: 22, desc: 'Slow and heavy. Dazes scorpions, and a swing bats a flying bomb back the way it came.' },
+  { id: 'hammer',  name: 'War Hammer',         cd: 0.55, dmg: 22, desc: 'Slow and heavy. Dazes creatures, and a swing bats a flying bomb back the way it came.' },
   { id: 'whip',    name: 'Sand Whip',          cd: 0.34, dmg: 10, reach: 160, desc: 'Cracks more than twice as far as any other swing.' },
   { id: 'hook',    name: 'Lasso Hook',         cd: 0.3,  dmg: 11, desc: 'Your snare works at 65% health instead of 40%. Prey still bites until it goes limp at 40%.' },
   { id: 'bow',     name: 'Dusk Bow',           cd: 0.42, dmg: 10, shot: true, range: 380, desc: 'Shoots arrows most of the way across a tier.' },
   { id: 'rang',    name: 'Crescent Boomerang', cd: 0.5,  dmg: 11, shot: true, range: 245, desc: 'Flies out and comes back, hitting on both passes. The return pass never crumbles.' },
-  { id: 'mace',    name: 'Mercy Mace',         cd: 0.3,  dmg: 12, desc: 'Can never crumble a scorpion: your hits always leave it alive.' },
+  { id: 'mace',    name: 'Mercy Mace',         cd: 0.3,  dmg: 12, desc: 'Can never crumble a creature: your hits always leave it alive.' },
   { id: 'sickle',  name: "Thief's Sickle",     cd: 0.32, dmg: 10, desc: 'Hooks loose jewels: any lying within 150 steps on your tier slide to you.' },
   { id: 'pick',    name: 'Jewel Pick',         cd: 0.42, dmg: 11, desc: 'Every capture pays 1 extra jewel.' },
-  { id: 'rod',     name: 'Thunder Rod',        cd: 0.4,  dmg: 10, desc: 'Each hit arcs on to as many as 2 more scorpions nearby, and spares any that are ready to snare.' },
-  { id: 'fan',     name: 'Frost Fan',          cd: 0.32, dmg: 13, desc: 'Chills every scorpion it hits to a crawl for 3 seconds.' },
+  { id: 'rod',     name: 'Thunder Rod',        cd: 0.4,  dmg: 10, desc: 'Each hit arcs on to as many as 2 more creatures nearby, and spares any that are ready to snare.' },
+  { id: 'fan',     name: 'Frost Fan',          cd: 0.32, dmg: 13, desc: 'Chills every creature it hits to a crawl for 3 seconds.' },
 ];
 
 /* ---------- helpers ---------- */
@@ -1222,7 +1222,7 @@ function capture(owner, m) {
     G.parts.push({ x: m.x + rand(-8, 8), y: m.y - m.r + rand(-8, 8), home: owner, life: 0.7, max: 0.7, r: 5, color: '#e0457b', gem: true });
   if (near(owner)) floatText(m.x, m.y - m.r * 2 - 22, '+' + gain, owner === G.player ? '#fff' : owner.color);
   if (owner === G.player) sfx.capture(); else owner.ai.rest = rollIn(0.4, 0.9);
-  if (m.type === 'scarab') setBanner(owner.name + ' caught the Gilded Scorpion!', 2.4);
+  if (m.type === 'scarab') setBanner(owner.name + ' caught the Noonday Fox!', 2.4);
 }
 
 // shoe abilities fired from the SHOE button
@@ -1820,7 +1820,7 @@ function advance(now) {   // as many steps as the time since the last frame asks
   const raw = clamp((now - LOOP.last) / 1000, 0, LOOP.max), gap = beat(raw); LOOP.last = now;
   if (G.mode === 'play') {
     if (!G.paused) { for (LOOP.ahead -= gap; LOOP.ahead < -1e-6 && G.mode === 'play'; LOOP.ahead += STEP) update(STEP); settle(); }
-  } else { const dt = Math.min(0.033, raw); G.clock += dt; for (const m of G.monsters) m.anim += dt; if (CAST.lib) CAST.lib.idle(G, dt, CALM.on); }
+  } else { const dt = Math.min(0.033, raw); G.clock += dt; for (const m of G.monsters) m.anim += dt; if (CAST.lib) CAST.lib.idle(G, dt, CALM.on); if (BEASTS.lib) BEASTS.lib.idle(G, dt, CALM.on); }   // BEASTS
 }
 function frame(now) {
   advance(now);
@@ -1904,10 +1904,30 @@ function tween(a, draw) {
    While the files are on their way, or if they never come, every nomad keeps the old drawing. */
 const CAST = { lib: null, ready: false, a: 1 };   // a: how far the picture being drawn is between the last two steps
 const castOf = f => CAST.lib && CAST.lib.of(f);
-function castStep() { if (CAST.lib) CAST.lib.step(G, CALM.on); }
-function castAir(over) { if (CAST.lib && !castSheet()) CAST.lib[over ? 'over' : 'under'](ctx, G, W / SCALE / 2 + 170); }   // what flies round them: wind, dust of a landing
+function castStep() { if (CAST.lib) CAST.lib.step(G, CALM.on); if (BEASTS.lib) BEASTS.lib.step(G, CALM.on); }   // BEASTS
+function castAir(over) { if (CAST.lib && !castSheet()) CAST.lib[over ? 'over' : 'under'](ctx, G, W / SCALE / 2 + 170); beastAir(over); /* BEASTS */ }   // what flies round them: wind, dust of a landing
 const bombSpot = f => { const at = castOf(f) && CAST.lib.spot(f, 'bomb'); return at ? [f.x + at[0], f.y + at[1]] : [f.x, f.y - 77]; };   // where a carried bomb is, in the world: for light.js
 const castSheet = () => !!LIT.lib && LIT.lib.castGL && LIT.lib.now() !== '2d' && !DEMO.busy;   // on a computer light.js takes a nomad as one picture (the picker's demos are canvas 2D even there): the wind goes with the body, and is not painted a second time apart
+
+/* ---------- the painted beasts (cast/beasts.js, lab/integrate/BEAST-HOOKS.md) ---------- BEASTS
+   Painted creatures stand in for the drawings of drawMonster(), tier by tier. They are looked at, never listened to: a figure gets a copy of its monster and nothing it does comes back into the round.
+   While the files are on their way, or if they never come, a tier keeps the old drawing. Shadow, teal halo, white ring, clasp, stars and health bar stay the game's. The functions below are also what light.js asks. */
+const BEASTS = { lib: null, ready: false };
+const beastOf = m => BEASTS.lib && BEASTS.lib.kit(m);   // whoever is painted for this monster: { top, crown, cell ... }. null: the old drawing
+const beastNear = m => DEMO.busy || Math.abs(m.x - G.cam.x) < W / SCALE / 2 + 80 && Math.abs(m.y - 30 - G.cam.y) < H / SCALE / 2 + 70;   // on the screen, or nearly: nobody else is stepped or painted
+const beastCast = () => BEASTS.lib ? BEASTS.lib.cast(G) : G.monsters;   // everybody worth drawing: the monsters near the screen, and behind them the ones just caught or beaten to dust, which the game has already let go of (they have m.ghost)
+const beastBusy = m => !!BEASTS.lib && BEASTS.lib.busy(m, G);   // it is doing something that has to be painted at the full rate
+function beastAir(over) { if (!BEASTS.lib) return; const sheet = castSheet(); if (sheet && !over) return; if (sheet) BEASTS.lib.air(ctx, G, 0); BEASTS.lib.air(ctx, G, over ? 1 : 0); }   // chips, sand, sparks, straight on the arena. On a computer light.js seldom paints what goes behind the nomads: there all of it goes in front
+function beastCell(m, side, up, down) {   // how far it reaches: left, right, up, down. side, up, down: what light.js gives the old drawing
+  const B = beastOf(m); if (!B) return [side, side, up, down]; const c = m.ghost ? B.farewell || B.cell : B.cell, h = !m.ghost && weakFor(G.player, m) ? m.r * 1.5 + 19 : 0;   // h: the halo of a weak one
+  return [Math.max(c.x, h), Math.max(c.x, h), Math.max(c.up, h && h + m.r), Math.max(c.down, h - m.r)];
+}
+function beastVeil(m) {   // the night over it: x, y, width, height, how much. A painted one gets what a painted nomad gets: the old one was painted in night colours to begin with, and needed less
+  const B = beastOf(m); if (!B) return [m.x - m.r * 2.6, m.y - m.r * 2.7, m.r * 5.2, m.r * 2.7 + 6, 0.20]; const x = (m.ghost && B.farewell || B.cell).x, h = B.top * 1.2; return [m.x - x, m.y - h, x * 2, h + 6, B.veil === undefined ? 0.36 : B.veil];
+}
+const beastCost = m => { const B = beastOf(m); return B && B.cost || 70; };   // how much painting it anew takes, in light.js's own measure: 70 is the old drawing
+const beastLamp = { x: 0, y: 0, k: 1 }, beastLight = (m, up) => BEASTS.lib ? BEASTS.lib.light(m, up, G) : (beastLamp.x = m.x, beastLamp.y = m.y - up, beastLamp);   // where the light it carries hangs, and how strong it is (1: as always)
+const beastLook = m => BEASTS.lib ? BEASTS.lib.shine(m, G) : null;   // on a computer: how its paint takes the light, if not like the old one
 
 /* ---------- update ---------- */
 // One step of the round. dt is always STEP: frame() decides how many steps a displayed frame needs, and tween() draws the moment in between.
@@ -1926,7 +1946,7 @@ function update(dt) {
   if (G.time <= 10 && Math.ceil(G.time) !== G.lastTick) { G.lastTick = Math.ceil(G.time); if (G.time > 0) sfx.tick(); }
   if (G.time <= 0) { endRound(); return; }
   if (!G.scarabDone && G.time <= 60) {
-    G.scarabDone = true; spawnMonster('scarab'); setBanner('A Gilded Scorpion is loose up high! Worth ' + MONSTERS.scarab.worth + '.', 3); sfx.horn();
+    G.scarabDone = true; spawnMonster('scarab'); setBanner('A Noonday Fox is loose up high! Worth ' + MONSTERS.scarab.worth + '.', 3); sfx.horn();
   }
   if (G.banner && (G.banner.t -= dt) <= 0) G.banner = null;
   G.shake = Math.max(0, G.shake - dt * 30);
@@ -2137,7 +2157,7 @@ function endRound() {
   for (let i = 1, got = false; i < order.length && !got; i++) {
     const a = order[i - 1], b = order[i]; if (a.jewels !== b.jewels || (tie && i !== me && i - 1 !== me)) continue;
     got = i === me || i - 1 === me;
-    if (rankCmp(a, b)) tie = 'Level on jewels: ' + (a.caught !== b.caught ? 'more scorpions caught' : 'fewer bomb hits taken') + ' puts ' + a.name + ' above ' + b.name + '.';
+    if (rankCmp(a, b)) tie = 'Level on jewels: ' + (a.caught !== b.caught ? 'more creatures caught' : 'fewer bomb hits taken') + ' puts ' + a.name + ' above ' + b.name + '.';
     else { const n = order.filter((f, k) => places[k] === places[i]).map(f => f.name); tie = n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] + ' share ' + ['1st', '2nd', '3rd', '4th'][places[i] - 1] + ' place, level on every count.'; }
   }
   let best = 0;
@@ -3471,7 +3491,9 @@ function eye(x, y, r, look, lid, iris, slit, lidFill, lw) {
 }
 let drawPart = 0;   // 0 everything, 1 the body only, 2 the markers only: light.js lights bodies and keeps markers crisp
 function drawMonster(m) {
-  if (Math.abs(m.x - G.cam.x) > W / SCALE / 2 + 120) return;
+  if (Math.abs(m.x - G.cam.x) > W / SCALE / 2 + 120 || !beastNear(m)) return;   // BEASTS: nor far above or below it
+  if (m.ghost) { if (drawPart !== 2) BEASTS.lib.paint(ctx, m, G); return; }   // BEASTS: caught or crumbling, no longer in the round
+  const beast = beastOf(m);   // BEASTS: painted, or null
   const K = scorpionsKIND[m.type] || scorpionsKIND.beetle, a = m.anim, d = m.dir, L = d, aggro = m.def.aggro;
   const s = 0.3 + 0.7 * scorpionsBack(m.grow), r = m.r * s, u = r / 14;
   const weak = weakFor(G.player, m), soft = isWeak(m), dazed = m.daze > 0, chilled = m.chill > 0, limp = soft || dazed;   // weak: you can snare it (ring and glyph). soft: it has really gone limp and will not bite. With the Lasso Hook the first comes sooner than the second
@@ -3482,7 +3504,7 @@ function drawMonster(m) {
   const lw = 2.6 / u, li = 1.6 / u, cy = m.y - r, ringR = r * 1.5 + 12, st = K.style;
   body: { if (drawPart === 2) break body;
   shadow(m.x, m.y, r * 1.5);
-  if (m.grow < 1) {   // bursts out of the sand
+  if (m.grow < 1 && !beast) {   // bursts out of the sand (BEASTS: a painted one brings its own)
     const g = m.grow, e = 1 - Math.pow(1 - g, 3); ctx.fillStyle = '#d9a964';
     ctx.beginPath(); ctx.ellipse(m.x, m.y, m.r * (0.9 + g * 0.5), 3.5 * (1 - g), 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#f0cf8f';
     for (let i = 0; i < 6; i++) { const k = (i - 2.5) / 2.5, q = 2.6 * (1 - g) + 0.4; ctx.fillRect(m.x + k * m.r * (0.5 + e * 1.3) - q / 2, m.y - Math.sin(g * Math.PI) * m.r * (0.9 - Math.abs(k) * 0.4) - q, q, q); }
@@ -3491,6 +3513,7 @@ function drawMonster(m) {
     ctx.fillStyle = 'rgba(47,208,184,.13)'; ctx.beginPath(); ctx.arc(m.x, cy, ringR, 0, TAU); ctx.fill();
     ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(47,208,184,.42)'; ctx.beginPath(); ctx.arc(m.x, cy, ringR + 3 + Math.sin(a * 7) * 2, 0, TAU); ctx.stroke();
   }
+  if (beast) { BEASTS.lib.paint(ctx, m, G); break body; }   // BEASTS
   ctx.save();
   ctx.translate(m.x + (soft ? Math.sin(a * 22) * 1.1 : 0) + sign(m.kx) * hitK * 2.5, m.y);
   if (limp) ctx.rotate(Math.sin(a * 8) * 0.07);
@@ -3584,7 +3607,7 @@ function drawMonster(m) {
   ctx.restore();
 
   } if (drawPart === 1) return;
-  const topY = m.y - K.top * u;
+  const topY = m.y - (beast ? beast.top * s : K.top * u);   // BEASTS
   if (hitK > 0.25) { ctx.fillStyle = '#fff'; scorpionsStar(m.x - sign(m.kx) * r * 0.7, cy - r * 0.1, r * (0.95 - hitK * 0.45)); }
   if (weak) {   // snare-ready: spinning dashed ring, and a bobbing snare glyph pointing at it
     ctx.save(); ctx.translate(m.x, cy); ctx.rotate(a * 2.4);
@@ -3599,9 +3622,9 @@ function drawMonster(m) {
     ctx.lineWidth = 1.1; ctx.strokeStyle = '#c9fff2'; ctx.beginPath(); ctx.moveTo(gx - 4.6, gy); ctx.lineTo(gx + 4.6, gy); ctx.moveTo(gx, gy - 4.6); ctx.lineTo(gx, gy + 4.6); ctx.moveTo(gx - 3.2, gy - 3.2); ctx.lineTo(gx + 3.2, gy + 3.2); ctx.moveTo(gx + 3.2, gy - 3.2); ctx.lineTo(gx - 3.2, gy + 3.2); ctx.stroke();
     ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(gx, gy, 6.9, -2.2, -0.9); ctx.stroke();
   }
-  if (dazed) for (let i = 0; i < 3; i++) {   // stars circling the head
-    const sa = a * 6 + i * 2.094, back = Math.sin(sa) < 0;
-    ctx.fillStyle = back ? '#c9822a' : '#ffe9a8'; scorpionsStar(m.x + d * r * 0.5 + Math.cos(sa) * r * 0.95, topY + 6 + Math.sin(sa) * 4, back ? 3.4 : 5);
+  if (dazed && !(beast && beast.stars)) for (let i = 0; i < 3; i++) {   // stars circling the head (BEASTS: unless the painting has its own)
+    const sa = a * 6 + i * 2.094, back = Math.sin(sa) < 0, at = beast && beast.crown;
+    ctx.fillStyle = back ? '#c9822a' : '#ffe9a8'; scorpionsStar(m.x + d * (at ? at[0] : r * 0.5) + Math.cos(sa) * r * 0.95, (at ? m.y - at[1] : topY + 6) + Math.sin(sa) * 4, back ? 3.4 : 5);
   }
   if (m.hp < m.maxHp) {   // brass-framed capsule with a notch where the snare starts to work
     const bw = Math.max(34, r * 2.1), bh = 5, bx = m.x - bw / 2, by = weak ? Math.max(topY - 11, cy - ringR + 10) : topY - 11, q = clamp(m.hp / m.maxHp, 0, 1), tx = bx + bw * weakAt(G.player);
@@ -4757,7 +4780,7 @@ const gearWEAPON = {
   hook:   ['HOOK',      'Snare at 65% health'],   bow:     ['BOW',     'Long-range arrows'],
   rang:   ['BOOMERANG', 'Hits out and back'],     mace:    ['MACE',    'Never crumbles them'],
   sickle: ['SICKLE',    'Pulls loose jewels'],    pick:    ['PICK',    '+1 jewel per capture'],
-  rod:    ['ROD',       'Chains to 2 more'],      fan:     ['FAN',     'Chills scorpions'],
+  rod:    ['ROD',       'Chains to 2 more'],      fan:     ['FAN',     'Chills creatures'],
 };
 const gearS = {
   pl: null, fx: [], tags: [], seen: {}, shoeT: -9, edgeT: -9, live: false, ico: {},
@@ -4831,7 +4854,7 @@ function gearWatch() {
     const sid = f.shoe.id, air = !f.grounded && !f.onRope, me = f === G.player, vis = me || near(f);
     const k = 1 - Math.exp(-clamp(t - s.t, 0, 0.05) / 0.07); s.t = t;
     if (f.shoeCd > s.cd + 0.5 && vis) {            // an active shoe just fired
-      if (sid === 'blink') { gearFx('blink', 0.5, { x0: s.x, y0: s.y, x1: f.x, y1: f.y }); gearTag(f, 'blink', 'BLINK', 's'); }
+      if (sid === 'blink') { gearFx('blink', 0.5, { f, x0: s.x, y0: s.y, x1: f.x, y1: f.y }); gearTag(f, 'blink', 'BLINK', 's'); }
       else if (sid === 'ghost') { fxPart('ring', f.x, f.y - 30, 0, 0, 0.4, 8, '#dfe8f5', { r1: 54, lw: 5 }); gearTag(f, 'ghost', 'UNTOUCHABLE', 's'); }
       else if (sid === 'dash') { gearFx('dash', 0.55, { f, x0: s.x, x1: f.x, y: f.y }); gearTag(f, 'dash', 'DASH', 's'); }
       else if (sid === 'burrow') gearTag(f, 'burrow', 'BURROW', 's');
@@ -4918,14 +4941,14 @@ function gearDrawFx(e, t) {
       const dx = e.x1 - e.x0, dy = e.y1 - e.y0, d = Math.hypot(dx, dy) || 1, nx = -dy / d * 14, ny = dx / d * 14, oy = -30, up = q * 8;
       ctx.globalAlpha = 0.5 * al * al; ctx.fillStyle = '#c9b6ff';
       ctx.beginPath(); ctx.moveTo(e.x0, e.y0 + oy); ctx.lineTo(e.x1 + nx, e.y1 + oy + ny); ctx.lineTo(e.x1 - nx, e.y1 + oy - ny); ctx.closePath(); ctx.fill();
-      ctx.globalAlpha = 0.75 * al; gearShape(e.x0, e.y0 - up, '#8a6cf0', '#c9b6ff');
+      ctx.globalAlpha = 0.75 * al; if (!castOf(e.f) || !CAST.lib.shade(ctx, e.f, e.x0, e.y0 - up, '#8a6cf0')) gearShape(e.x0, e.y0 - up, '#8a6cf0', '#c9b6ff');
       ctx.globalAlpha = al; ctx.fillStyle = '#fff4dc';
       for (let i = 1; i <= 4; i++) { const u = i / 5; fxStar(e.x0 + dx * u, e.y0 + oy + dy * u, (3 + u * 6) * (1 - q * 0.5), q * 3 + i); ctx.fill(); }
       break; }
     case 'dash': {           // hard speed lines from the starting point to the nomad, and two afterimages strung along the way
       const f = e.f; if (f.dashT > 0) e.x1 = f.x;
       const d = sign(e.x1 - e.x0), L = Math.abs(e.x1 - e.x0); if (L < 10) break;
-      for (let i = 1; i <= 2; i++) { ctx.globalAlpha = 0.5 * al * i / 2; gearShape(e.x0 + (e.x1 - e.x0) * (i / 3 + q * 0.1), e.y, '#c9822a', '#ffd77a'); }
+      for (let i = 1; i <= 2; i++) { ctx.globalAlpha = 0.5 * al * i / 2; const ax = e.x0 + (e.x1 - e.x0) * (i / 3 + q * 0.1); if (!castOf(f) || !CAST.lib.shade(ctx, f, ax, e.y, '#c9822a')) gearShape(ax, e.y, '#c9822a', '#ffd77a'); }
       for (let i = 0; i < 4; i++) {
         const yy = e.y - 7 - i * 14, tail = e.x0 - d * 26 + (e.x1 - e.x0) * q * 0.8, head = e.x1 - d * 13, h = i & 1 ? 5.4 : 3.6;
         ctx.globalAlpha = Math.min(1, al * 1.6) * (i & 1 ? 0.95 : 0.8); ctx.fillStyle = i & 1 ? '#fff4dc' : '#ffd77a';
@@ -5095,8 +5118,8 @@ function gearDrawOver() {      // in front of the nomads: countdowns, grip pads,
       }
     }
     if (f.onRope && f.shoe.id === 'gecko') {   // Gecko Soles: bright pads gripping the rope at hands and feet
-      const cl = Math.sin(f.step) * 4;
-      for (const [px, py] of [[-2.6, -89 - cl * 1.3], [2.6, -89 + cl * 1.3], [-5.5, -6], [5.5, -6]]) {
+      const cl = Math.sin(f.step) * 4, at = castOf(f) && CAST.lib.grips(f);   // three of the painted nomads hang beside the rope, their hands lower than the old body's
+      for (const [px, py] of at || [[-2.6, -89 - cl * 1.3], [2.6, -89 + cl * 1.3], [-5.5, -6], [5.5, -6]]) {
         ctx.beginPath(); ctx.arc(x + px, y + py, 6.4, 0, TAU); ctx.lineWidth = 4.6; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 2.2; ctx.strokeStyle = '#d8ff8a'; ctx.stroke();
       }
     }
@@ -5152,7 +5175,7 @@ function drawWorld(back) {   // `back` lets the demo sandbox paint its own small
   ctx.translate(W / 2 + sx, H / 2 + sy); ctx.scale(SCALE, SCALE); ctx.translate(-G.cam.x, -G.cam.y);
   drawTiers();
   drawGates();
-  for (const m of G.monsters) drawMonster(m);
+  for (const m of beastCast()) drawMonster(m);   // BEASTS
   const cullX = W / SCALE / 2 + 60, cullY = H / SCALE / 2 + 80;
   for (const p of G.pickups) if (Math.abs(p.x - G.cam.x) < cullX && Math.abs(p.y - G.cam.y) < cullY) fxDrawPickup(p);   // only the jewels in view are painted
   for (const b of G.bombs) if (Math.abs(b.x - G.cam.x) < cullX + 20) bombDrawLying(b);
@@ -6196,7 +6219,7 @@ const DEMOS = {
   'w.daggers': { cap: 'Quick light stabs at a shorter reach', len: 3.9, view: [400, 812, 960, 1026], hero: { x: 500, w: 'daggers' }, mon: [{ t: 'golem', x: 690 }],
     run: (D, h, m) => demoHunt(D, h, m[0], { pause: 0.4 }),
     ok: (D, h) => h.jewels === 4 && D.hits >= 8 && !D.hurt },
-  'w.hammer': { cap: 'Dazes scorpions, bats bombs back', len: 4.2, view: [300, 790, 900, 1026], hero: { x: 600, w: 'hammer' }, riv: [{ who: 1, x: 372, j: 4, s: 'run', bomb: true }], mon: [{ t: 'imp', x: 764 }],
+  'w.hammer': { cap: 'Dazes creatures, bats bombs back', len: 4.2, view: [300, 790, 900, 1026], hero: { x: 600, w: 'hammer' }, riv: [{ who: 1, x: 372, j: 4, s: 'run', bomb: true }], mon: [{ t: 'imp', x: 764 }],
     run(D, h, m, r) {   // one swing dazes the scorpion; then a rival throws, and the next swing sends the bomb home
       const v = D.v, o = r[0]; if (m[0].daze > 0.5) v.dazed = true;
       if (!v.dazed) return demoHunt(D, h, m[0], { noSnare: true });
@@ -6222,7 +6245,7 @@ const DEMOS = {
       else if (v.t && !h.rangOut && D.t - v.t > 1.1 && !q.dead && weakFor(h, q)) demoSnare(D, h);
       return i; },
     ok: (D, h, m) => !h.rangOut && D.hits >= 4 && m[0].hp <= 18 && m[1].hp <= 18 },
-  'w.mace': { cap: 'Never crumbles a scorpion', len: 3.9, view: demoFLOOR, hero: { x: 510, w: 'mace' }, mon: [{ x: 600 }],
+  'w.mace': { cap: 'Never crumbles a creature', len: 3.9, view: demoFLOOR, hero: { x: 510, w: 'mace' }, mon: [{ x: 600 }],
     run(D, h, m) {
       const v = D.v; if (m[0].hp === 1 && v.at1 === undefined) v.at1 = D.swings;
       return demoHunt(D, h, m[0], { until: q => q.hp === 1 && D.swings >= v.at1 + 2 }); },
@@ -6241,7 +6264,7 @@ const DEMOS = {
   'w.rod': { cap: 'Each hit arcs on to as many as 2 more', len: 3.1, view: [380, 812, 920, 1026], hero: { x: 470, w: 'rod' }, mon: [{ x: 534 }, { x: 612 }, { x: 690 }],
     run(D, h, m) { if (G.bolts.length >= 2) D.v.arc = true; return demoHunt(D, h, m[0]); },
     ok: (D, h, m) => !!D.v.arc && m[1].hp < 30 && m[2].hp < 30 && h.jewels >= 1 },
-  'w.fan': { cap: 'Chills scorpions to a crawl', len: 3.6, view: demoFLOOR, hero: { x: 560, w: 'fan' }, mon: [{ t: 'imp', x: 726 }],
+  'w.fan': { cap: 'Chills creatures to a crawl', len: 3.6, view: demoFLOOR, hero: { x: 560, w: 'fan' }, mon: [{ t: 'imp', x: 726 }],
     run(D, h, m) { if (m[0].chill > 2) D.v.chill = true; return demoHunt(D, h, m[0]); },
     ok: (D, h) => !!D.v.chill && h.jewels === 2 && !D.hurt },
 
@@ -6403,10 +6426,15 @@ soundSync();
 document.addEventListener('visibilitychange', () => { LOOP.last = performance.now(); LOOP.ahead = 0; if (document.hidden) { dropInput(); pauseRound(); } });   // back from a call or another tab: the round waits on its pause panel, then counts in
 
 import('./cast/cast.js').then(m => m.loadCast({
+  slow: () => !DEMO.busy && !!LIT.lib && (LIT.lib.now() === 'low' || LIT.lib.now() === 'mini'),   // there everybody is painted 30 times a second at most: hair and cloth need no more steps than that
   weapon(c, id, st, alt, t) { const main = ctx; ctx = c; try { drawWeapon(id, st, alt, t); } finally { ctx = main; } }, weaponTilt, weaponAngle: weaponTilt, weaponThrust: nomadsThrust,
   bomb(c, x, y, r, lit, rot) { const main = ctx; ctx = c; try { bombArt(x, y, r, lit, rot); } finally { ctx = main; } },
   near: f => DEMO.busy || Math.abs(f.x - G.cam.x) < W / SCALE / 2 + 170 && Math.abs(f.y - 40 - G.cam.y) < H / SCALE / 2 + 150, alpha: () => CAST.a, clock: () => G.clock, thrift: () => !!LIT.lib && LIT.lib.now() === 'mini', scale: () => BASE * CAM.near * Math.min(window.devicePixelRatio || 1, 2.5),   // scale: the most device pixels a step of the arena is ever shown at
 })).then(lib => { CAST.lib = lib; CAST.ready = true; }, e => { CAST.ready = true; console.warn('no painted cast: ' + e.message); });
+import('./cast/beasts.js').then(m => { BEASTS.lib = m.loadBeasts({   // BEASTS
+  slow: () => !DEMO.busy && !!LIT.lib && (LIT.lib.now() === 'low' || LIT.lib.now() === 'mini'),   // the tiers of a phone: a calm one's steps wait until it is painted, and small dust and grains are left out
+  near: beastNear, soft: isWeak, ring: m => weakFor(G.player, m), alpha: () => CAST.a, clock: () => G.clock, thrift: () => !!LIT.lib && LIT.lib.now() === 'mini', phone: () => !(LIT.lib && LIT.lib.castGL), cell: () => DEMO.busy ? 0 : BASE * CAM.near * DPR,
+}); return BEASTS.lib.ready; }).then(() => { BEASTS.ready = true; }, e => { BEASTS.ready = true; console.warn('no painted beasts: ' + e.message); });
 
 showBest();
 idleScene();

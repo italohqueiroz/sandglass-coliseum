@@ -26,7 +26,7 @@ const LOOK = {
   ambUp: '#6a4a98', ambDn: '#2c1740', ambK: 0.20,
   shaft: '#c890cc', shaftK: 0.20,
   torch: '#ff9a4a', blast: '#ff8076', lamp: '#ffb066', jewel: '#ff4f93', gate: '#8c9cff', fuse: '#ff7a3c', teal: '#3fe6cf',
-  player: '#ffd3e2', playerK: 0.62, halo: '#ff86b8', haloK: 0.20,   // owner: the glow around your own nomad looked odd and made the rest seem darker
+  player: '#ffd3e2', playerK: 0.62, halo: '#ff86b8', haloK: 0,   // owner: no glow, halo, trail or motes around your own nomad (0 switches all of them off)
   exposure: 1.08, bloom: 0.42, key: 0.34, vignette: 0.44, grain: 0.014,
 };
 /* The light is the clock. LOOK above is the magenta hour, and every picture of the scenery is painted once under it; the hours recolour that picture, they never repaint it.
@@ -48,7 +48,7 @@ const PHONE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) |
 const TIERS = {
   high:   { mp: PHONE ? 1.35 : 2.6, den: 2, blooms: 4, rim: 1, motes: 2, dpr: 2.5, act: 30, wild: 30, you: 60, hud: 20, back: 0.75, air: 30, live: 2 },
   medium: { mp: 0.9, den: 1.75, blooms: 3, rim: 1, motes: 2, dpr: 2.5, act: 30, wild: 15, you: 60, hud: 20, back: 0.6, air: 30, live: 2 },
-  low:    { mp: 0.5, den: 1.25, blooms: 3, rim: 1, motes: 1, dpr: 2, act: 30, wild: 15, you: 60, hud: 15, back: 0.5, air: 30, live: 1 },
+  low:    { mp: 0.5, den: 1.25, blooms: 3, rim: 1, motes: 1, dpr: 2, act: 30, wild: 15, you: 30, hud: 15, back: 0.5, air: 30, live: 1 },
   mini:   { mp: 0.3, den: 1, blooms: 3, rim: 0, motes: 1, dpr: 2, act: 30, wild: 10, you: 30, hud: 10, back: 0.5, air: 20, live: 0 },   // the governor's last step before the game's own canvas
 };
 const QQ = QS.get('q') || (QS.has('2d') ? '2d' : 'auto'), QN = parseFloat(QQ);   // ?q=auto|high|medium|low|2d, or a number: high at that share of two pixels per CSS pixel
@@ -626,15 +626,15 @@ function cell(wx, wy, l, r, t, b, draw) {   // paints one actor; returns where i
   return { x: wx - l, y: wy - t, w: w / k, h: h / k, u0: x / 2048, v0: y / cast.H, u1: (x + w) / 2048, v1: (y + h) / cast.H };
 }
 const put = (c, o) => { if (c) spr(tex.cast, X(c.x), Y(c.y), c.w * SCALE, c.h * SCALE, o, c.u0, c.v0, c.u1, c.v1); };
-const REACH = { whip: 176, staff: 92, hammer: 96, hook: 100, rod: 92, bow: 80 };
+const REACH = { whip: 176, staff: 92, hammer: 96, hook: 100, rod: 132, fan: 94, bow: 80 };
 const CAST = { mon: [], pick: [], bomb: [], fight: [], fly: [], snare: [], shot: [], gemf: [] };
 function paintCast() {
   const main = ctx, g0 = glow, s0 = shadow, half = W / SCALE / 2; for (const k in CAST) CAST[k].length = 0;
   cellOpen(); missed.length = 0; ctx = cast.x2; glow = noop; shadow = noop; drawPart = 1;   // light, halos and contact shadows are made on the GPU
   const seen = (x, m) => Math.abs(x - G.cam.x) < half + m;
   try {
-    for (const f of G.fighters) { if (!seen(f.x, 110)) continue; const r = (f.swingT > 0 && REACH[f.weapon.id]) || 84; CAST.fight.push({ f, c: cell(f.x, f.y, r, r, 124, 16, () => drawFighter(f)) }); }
-    for (const m of G.monsters) { if (!seen(m.x, 60)) continue; const r = m.r * 1.5 + 26; CAST.mon.push({ m, c: cell(m.x, m.y, r, r, m.r * 2 + 34, 14, () => drawMonster(m)) }); }
+    for (const f of G.fighters) { if (!seen(f.x, 110)) continue; const r = (f.swingT > 0 && REACH[f.weapon.id]) || 84; CAST.fight.push({ f, c: cell(f.x, f.y, r, r, f.bomb ? 134 : 124, f.swingT > 0 ? 40 : f.grounded ? 16 : 30, () => drawFighter(f)) }); }
+    for (const m of beastCast()) { if (!seen(m.x, 60)) continue; const r = m.r * 1.5 + 26; CAST.mon.push({ m, c: cell(m.x, m.y, ...beastCell(m, r, m.r * 2 + 34, 14), () => drawMonster(m)) }); }   // BEASTS
     for (const b of G.bombs) if (seen(b.x, 50)) CAST.bomb.push({ b, c: cell(b.x, b.y, 48, 48, b.tele > 0 ? 142 : 62, 14, () => bombLit(b)) });
     for (const b of G.flying) CAST.fly.push({ b, c: cell(b.x, b.y, 28, 28, 28, 28, () => bombArt(b.x, b.y, 11.5, 2, b.spin)) });
     for (const s of G.snares) CAST.snare.push({ s, c: cell(s.x, s.y, 54, 54, 22, 22, () => fxDrawSnare(s)) });
@@ -745,7 +745,7 @@ function stillLights() {
 const STILL = new Float32Array(LF * 40);   // the same list, kept for the cast, which is lit on the 2D layer
 function collectLights(t) {
   ln = 0; const pl = G.player; heapJewels();
-  if (pl) light(pl.x, pl.y - 34, 54, 220, D2.player, 0.30 * (pl.burrowT > 0 ? 0.5 : 1));   // the glow that belongs to you comes first: the list is capped
+  if (pl) light(pl.x, pl.y - 34, 54, 220, D2.player, 0);   // owner: no glow around your own nomad. The entry stays, at nothing: lightAt() skips the first one
   for (const x of [11, WW - 11]) for (const y of [380, 680]) light(x, y - 18, 46, 310, D2.torch, 0.10 + flick(t, y) * 0.10);   // the steady part of a fire is in the pictures already (stillLights): only its flicker is new every frame
   for (const p of PROPS) if (p.kind === 'lamp') light(p.x, p.y - 34 * p.s, 40, 200, D2.lamp, 0.07 + flick(t, p.ph) * 0.07);
   for (let i = 0; i < 2; i++) { const f = LANTERN[i], s = deckLamps()[i], a = Math.abs(s.a); light(P[5].x + P[5].w * f + s.a * 3, P[5].y + 62, 34, 200, D2.lamp, 0.08 + flick(t, f * 9) * 0.08 + Math.min(0.30, a * 0.03)); }
@@ -755,7 +755,7 @@ function collectLights(t) {
   for (const s of G.snares) light(s.x, s.y, 26, 130, D2.teal, 0.8);
   for (const s of G.shots) if (s.kind === 'rang') light(s.x, s.y, 24, 110, D2.lamp, 0.6);
   for (const b of G.bolts) light((b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2, 40, 240, D2.lamp, 1.2 * b.life / 0.22);
-  for (const m of G.monsters) { if (m.type === 'imp') light(m.x, m.y - 26, 22, 80, D2.fuse, 0.32); if (m.type === 'scarab') light(m.x, m.y - 18, 26, 130, D2.lamp, 0.8); if (m.type === 'golem') light(m.x, m.y - 24, 20, 70, D2.gate, 0.22); }
+  for (const m of G.monsters) { if (m.type === 'beetle') continue; const q = beastLight(m, m.type === 'imp' ? 26 : m.type === 'scarab' ? 18 : 24); if (m.type === 'imp') light(q.x, q.y, 22, 80, D2.fuse, 0.32 * q.k); if (m.type === 'scarab') light(q.x, q.y, 26, 130, D2.lamp, 0.8 * q.k); if (m.type === 'golem') light(q.x, q.y, 20, 70, beastOf(m) ? D2.lamp : D2.gate, 0.22 * q.k); }   // BEASTS
   for (const f of G.fighters) {
     if (f.bomb && f.burrowT <= 0) light(f.x + 8, f.y - 96, 28, 140, D2.fuse, 0.8 + 0.2 * Math.sin(t * 31));
     if (f.swingT > 0) light(f.x + f.dir * 42, f.y - 30, 34, 170, f === pl ? D2.player : glc3(f.color), (f === pl ? 1.5 : 0.8) * f.swingT / f.swingDur);
@@ -819,7 +819,7 @@ function drawArena(t) {
   ruins(rx, ry, swing); stand(SPOT.pil0); stand(SPOT.pil1); deckChains().forEach((s, i) => stand(SPOT.chain, i * (dk.w - 23), 0, 0, s.a * SCALE)); items(BEHIND); for (const p of P) if (!p.ground) stand(SPOT['tier' + p.i]); stand(SPOT.floor);
   items(BEFORE); birds(t, rx, ry); breath();
   const pl = G.player, cool = G.mode === 'play' && pl && pl.gateCd > 0;
-  if (TIERS[L.tier].motes > 1) for (const g of GRAINS) { if (!vis(g.x, 0)) continue; const k = Math.pow(0.5 + 0.5 * Math.sin(t * 1.7 + g.ph + G.cam.x * 0.05), 8); if (k < 0.06) continue; const d = pl ? (g.x - pl.x) * (g.x - pl.x) / 16000 : 9; wf(g.x, g.y, 1.7, 1.7, D2.moon, k * (0.5 + 1.6 * Math.exp(-d)) * Math.exp(-(g.y - GROUND) / 60), 0, S_GLOW, 0, 1); }   // grains of the floor that catch the light
+  if (TIERS[L.tier].motes > 1) for (const g of GRAINS) { if (!vis(g.x, 0)) continue; const k = Math.pow(0.5 + 0.5 * Math.sin(t * 1.7 + g.ph + G.cam.x * 0.05), 8); if (k < 0.06) continue; const d = LOOK.haloK > 0 && pl ? (g.x - pl.x) * (g.x - pl.x) / 16000 : 9; wf(g.x, g.y, 1.7, 1.7, D2.moon, k * (0.5 + 1.6 * Math.exp(-d)) * Math.exp(-(g.y - GROUND) / 60), 0, S_GLOW, 0, 1); }   // grains of the floor that catch the light
   for (const g of GATES) { if (!vis(g.x, 60)) continue; let use2 = 0; for (const e of G.gateFx) if (e.i === g.i) use2 = Math.max(use2, 1 - (t - e.t) / 0.45); const k = cool ? 0.28 : 1; wf(g.x, g.y - GATE.cy, GATE.rx, GATE.ry, D2.gate, (L.castGL ? 0.46 : 0.34) * k + use2 * 1.7, 0, S_PANE, g.dir * 0.9, 1); wf(g.x, g.y - GATE.cy, 74, 84, D2.gate, 0.10 * k + use2 * 0.3, 0, S_GLOW, 0, 1); }
   // fire
   const fire = (x, y, s, ph, k) => { wf(x, y - s * 1.0, s * 1.5, s * 2.0, D2.torch, 1.45 * k, clamp(gustAt(x, y) * 1.5, -1, 1) + Math.sin(t * 2.3 + ph) * 0.06 * D2.windK, S_FLAME, ph % 5, 1); wf(x, y - s, s * 7, s * 7, D2.torch, (0.12 + flick(t, ph) * 0.015) * k, 0, S_GLOW, 0, 1); };
@@ -841,28 +841,28 @@ function drawCast(t) {   // everything the GPU adds round the cast; the bodies t
   for (const m of G.monsters) foot(m.x, m.y, m.r * 1.5); for (const b of G.bombs) if (b.tele <= 0 && b.grounded) foot(b.x, b.y, 11); for (const p of G.pickups) if (p.grounded) foot(p.x, p.y, 8);
   for (const h of heaps.values()) wf(h.x / h.n, h.y / h.n - 14, 26 + Math.min(h.n, 8) * 3, 26 + Math.min(h.n, 8), D2.jewel, 0.11 * Math.min(1.7, Math.sqrt(h.k)), 0, S_GLOW, 0, 1);
   for (const f of G.fighters) if (f.grounded && f.burrowT <= 0) foot(f.x, f.y, 16);
-  if (pl) { const cy = pl.y - 34, br = 0.94 + 0.06 * Math.sin(t * 2.6), low = pl.burrowT > 0 ? 0.4 : pl.inv > 0 && pl.stun <= 0 && Math.floor(t * 18) % 2 ? 0.5 : 1;   // (dimmer on the frames the painter blinks you out) your halo goes behind everybody: whoever stands next to you is drawn against it, not washed by it
+  if (pl && LOOK.haloK > 0) { const cy = pl.y - 34, br = 0.94 + 0.06 * Math.sin(t * 2.6), low = pl.burrowT > 0 ? 0.4 : pl.inv > 0 && pl.stun <= 0 && Math.floor(t * 18) % 2 ? 0.5 : 1;   // (dimmer on the frames the painter blinks you out) your halo goes behind everybody: whoever stands next to you is drawn against it, not washed by it
     wf(pl.x, cy, 56, 62, D2.player, LOOK.haloK * 0.80 * br * low, 0, S_GLOW, 0, 1);
   }
   const haze = (x, y, rx, ry, k) => { if (Math.abs(x - G.cam.x) < half + 40) wf(x, y, rx, ry, D2.shaft, k, 0, S_GLOW, 0, 1); };   // a breath of lit mist behind the dark actors, so their outline always has something to stand against
   for (const m of G.monsters) if (m.type === 'golem' || m.type === 'beetle') haze(m.x, m.y - m.r, m.r * 2.6 + 14, m.r * 2 + 12, m.type === 'golem' ? 0.16 : 0.07); for (const f of G.fighters) if (f !== pl && f.burrowT <= 0) haze(f.x, f.y - 32, 66, 62, 0.13); for (const b of G.bombs) if (b.tele <= 0) haze(b.x, b.y - 14, 34, 32, 0.15);
   for (const m of G.monsters) if (m.type === 'scarab' && Math.abs(m.x - G.cam.x) < half + 60) {   // the rare one is gold: by day it glints, at night it is a light that runs
-    const n = clamp(1.7 - Math.abs(D2.at - 2) * 1.3, 0.22, 1); wf(m.x, m.y - 15, 74, 56, D2.lamp, 0.62 * n, 0, S_GLOW, 0, 1); wf(m.x, m.y - 15, 34, 28, D2.lamp, 0.9 * n, 0, S_GLOW, 0, 1);
+    const n = clamp(1.7 - Math.abs(D2.at - 2) * 1.3, 0.22, 1) * beastLight(m, 18).k /* BEASTS */; wf(m.x, m.y - 15, 74, 56, D2.lamp, 0.62 * n, 0, S_GLOW, 0, 1); wf(m.x, m.y - 15, 34, 28, D2.lamp, 0.9 * n, 0, S_GLOW, 0, 1);
     for (let j = 0; j < 7; j++) { const q = (t * 1.7 + j * 0.143) % 1; wf(m.x - m.dir * (12 + q * 70), m.y - 10 - Math.sin(j * 2.3 + q * 4) * 9 - q * 7, 3.4 * (1 - q * 0.6), 3.4 * (1 - q * 0.6), D2.torch, (1 - q) * 3.2 * n, 0, S_GLOW, 0, 1); }
   }
   for (const m of G.monsters) if (weakFor(pl, m)) wf(m.x, m.y - m.r, m.r * 1.5 + 26, m.r * 1.5 + 26, D2.teal, 0.10, 0, S_GLOW, 0, 1);
-  if (onGPU) for (const q of CAST.mon) { const m = q.m; put(q.c, { recv: m.type === 'golem' ? 0.8 : 1.15, moon: m.type === 'golem' ? 0.5 : 0.75, sat: 0.95, r: m.type === 'golem' ? 0.72 : 1, b: m.type === 'golem' ? 1.1 : 1, rim: m.type === 'golem' ? 1.7 : 1.2, relief: 0.8, noao: 1, emis: (m.type === 'golem' ? 0.05 : 0.13) + (m.flash > 0.06 ? 0.8 : 0), glow: m.type === 'imp' ? 0.16 : m.type === 'scarab' ? 0.3 : m.type === 'golem' ? 0.2 : 0.03 }); }
+  if (onGPU) for (const q of CAST.mon) { const m = q.m; put(q.c, { recv: m.type === 'golem' ? 0.8 : 1.15, moon: m.type === 'golem' ? 0.5 : 0.75, sat: 0.95, r: m.type === 'golem' ? 0.72 : 1, b: m.type === 'golem' ? 1.1 : 1, rim: m.type === 'golem' ? 1.7 : 1.2, relief: 0.8, noao: 1, emis: (m.type === 'golem' ? 0.05 : 0.13) + (m.flash > 0.06 ? 0.8 : 0), glow: m.type === 'imp' ? 0.16 : m.type === 'scarab' ? 0.3 : m.type === 'golem' ? 0.2 : 0.03, ...beastLook(m) /* BEASTS */ }); }
   if (onGPU) for (const p of CAST.pick) { const q = turn(p); back(tex.gems, X(p.x - q.sz / 2), Y(q.y - q.sz / 2), q.sz * SCALE, q.sz * SCALE, 0, 0.1, 0, q.i / 16, 0, (q.i + 1) / 16, 1, q.a); }
   if (onGPU) { for (const q of CAST.bomb) put(q.c, { recv: 1.1, emis: 0.10, sat: 1, rim: 1.0, glow: 0.45, noao: 1 });
     if (under.on) spr(tex.under, 0, 0, W, H, { emis: 0.9, recv: 0.25, a: 0.85 });
     for (const q of CAST.fight) if (q.f !== pl) put(q.c, { recv: 0.75, moon: 0.7, emis: 0.17, sat: 1.0, rim: 1.4, glow: 0.05, noao: 1, relief: 0.8 }); }
   // you: a trail of light, a halo in the haze, then the body lit from inside
   if (pl) {
-    const last = trail[0]; if (last && (last.t > t || Math.hypot(last.x - pl.x, last.y - pl.y) > 70)) trail.length = 0;   // a teleport or a new round starts a new trail
+    if (LOOK.haloK > 0) { const last = trail[0]; if (last && (last.t > t || Math.hypot(last.x - pl.x, last.y - pl.y) > 70)) trail.length = 0;   // a teleport or a new round starts a new trail
     if (!trail[0] || trail[0].t !== t) trail.unshift({ x: pl.x, y: pl.y, t }); while (trail.length && t - trail[trail.length - 1].t > 0.34) trail.pop(); if (trail.length > 48) trail.length = 48;
-    for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], b = trail[i], d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 0.6) continue; const q = 1 - (t - b.t) / 0.34, an = Math.atan2(a.y - b.y, a.x - b.x); wf((a.x + b.x) / 2, (a.y + b.y) / 2 - 24, d * 0.75, 17 * q, D2.halo, 0.30 * q * q, an, S_BEAM, 0, 1); }
+    for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], b = trail[i], d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 0.6) continue; const q = 1 - (t - b.t) / 0.34, an = Math.atan2(a.y - b.y, a.x - b.x); wf((a.x + b.x) / 2, (a.y + b.y) / 2 - 24, d * 0.75, 17 * q, D2.halo, 0.30 * q * q, an, S_BEAM, 0, 1); } }
     if (onGPU) { const pq = CAST.fight.find(q => q.f === pl); if (pq) put(pq.c, { recv: 0.12, moon: 0.5, emis: LOOK.playerK * 0.62, sat: 1.2, rim: 1.0, glow: 0.04, noao: 1, relief: 0.7 }); }
-    if (pl.burrowT <= 0) for (let i = 0; i < 9; i++) { const q = (t * (0.5 + (i % 3) * 0.13) + i * 0.377) % 1, an = i * 2.4 + t * 0.9, r = 20 - q * 8; wf(pl.x + Math.cos(an) * r - pl.dir * (pl.moving ? q * 16 : 0), pl.y - q * 74, 2.6 * (1 - q * 0.5), 2.6 * (1 - q * 0.5), D2.halo, Math.sin(q * Math.PI) * 2.6, 0, S_GLOW, 0, 1); }   // rose sand that rises from your feet
+    if (LOOK.haloK > 0 && pl.burrowT <= 0) for (let i = 0; i < 9; i++) { const q = (t * (0.5 + (i % 3) * 0.13) + i * 0.377) % 1, an = i * 2.4 + t * 0.9, r = 20 - q * 8; wf(pl.x + Math.cos(an) * r - pl.dir * (pl.moving ? q * 16 : 0), pl.y - q * 74, 2.6 * (1 - q * 0.5), 2.6 * (1 - q * 0.5), D2.halo, Math.sin(q * Math.PI) * 2.6, 0, S_GLOW, 0, 1); }   // rose sand that rises from your feet
   }
   if (onGPU) { for (const q of CAST.fly) put(q.c, { recv: 0.35, emis: 0.16, sat: 1, rim: 1.2, glow: 0.45, noao: 1 }); for (const q of CAST.snare) put(q.c, { recv: 0.5, emis: 0.9, sat: 1, rim: 0.4, glow: 1, noao: 1 });
     for (const q of CAST.shot) put(q.c, { recv: 0.6, emis: 0.8, sat: 1, rim: 0.4, glow: 0.5, noao: 1 }); for (const q of CAST.gemf) put(q.c, { recv: 0.4, emis: 0.9, sat: 1, rim: 0.3, glow: 0.8, noao: 1 }); }
@@ -947,9 +947,9 @@ function castOver() {
   const T = TIERS[L.tier], moon = T.rim ? MOONRIM : '', pl = G.player, half = W / SCALE / 2, seen = (x, m) => Math.abs(x - G.cam.x) < half + m, g0 = glow, s0 = shadow; const wild = GOV.test ? TIERS[GOV.test.to].wild : T.wild; WILD.parts = Math.max(1, Math.round(30 / wild));   // while the room for a richer tier is measured, scorpions are painted as often as it would paint them
   if (tick % 30 === 0) cellsRest(); curtain(); TAGS.length = 0; if (inkKey !== near() * DPR) { inkKey = near() * DPR; CELLS.clear(); for (const q of ALL) q.ring.length = 0; }
   const mon = [], bom = [], men = []; let me = null;
-  for (const m of G.monsters) if (seen(m.x, 60)) {   // whoever bites, flashes, climbs out of the sand or runs like the gilded one is painted 30 times a second on every tier; the walk of the others is a cycle of seven to eleven pictures on the lighter ones
-    const r = m.r * 1.5 + 28, weak = weakFor(pl, m), quick = m.type === 'scarab' || m.flash > 0 || m.grow < 1 || m.def.aggro && m.atkCd > 1.4 || Math.abs(m.kx) > 20;
-    mon.push(stage(WILD, m, m.x, m.y, r, r, m.r * 2 + 34, m.r * 0.5 + 28, bits(m.dir > 0, weak, m.daze > 0, m.chill > 0, m.idle, m.flash > 0.06), quick ? 1 / 30 : 1 / wild, () => drawMonster(m), 70, m.flash > 0.06 ? null : q => dusk(q, m.x - m.r * 2.6, m.y - m.r * 2.7, m.r * 5.2, m.r * 2.7 + 6, 0.20), moon)); }
+  for (const m of beastCast() /* BEASTS */) if (seen(m.x, 60)) {   // whoever bites, flashes, climbs out of the sand or runs like the gilded one is painted 30 times a second on every tier; the walk of the others is a cycle of seven to eleven pictures on the lighter ones
+    const r = m.r * 1.5 + 28, weak = weakFor(pl, m), quick = m.type === 'scarab' || m.flash > 0 || m.grow < 1 || m.def.aggro && m.atkCd > 1.4 || Math.abs(m.kx) > 20 || beastBusy(m);   // BEASTS
+    mon.push(stage(WILD, m, m.x, m.y, ...beastCell(m, r, m.r * 2 + 34, m.r * 0.5 + 28), bits(m.dir > 0, weak, m.daze > 0, m.chill > 0, m.idle, m.flash > 0.06), quick ? 1 / 30 : 1 / wild, () => drawMonster(m), beastCost(m), m.flash > 0.06 ? null : q => dusk(q, ...beastVeil(m)), moon)); }
   for (const b of G.bombs) if (seen(b.x, 50)) bom.push(stage(WILD, b, b.x, b.y, 52, 52, b.tele > 0 ? 146 : 62, 20, b.tele > 0 ? 1 : 0, 1 / wild, () => bombLit(b), 26, b.tele > 0 ? null : q => dusk(q, b.x - 17, b.y - 34, 34, 38, 0.12), moon));
   for (const f of G.fighters) if (f !== pl && seen(f.x, 110)) men.push(nomad(f, moon, 1 / T.act)); if (pl && T.you < 60) me = stage(SELF, pl, pl.x, pl.y, ...reach(pl), looks(pl), 1 / T.you, () => drawFighter(pl), 88, null, '');
   if (!L.hideTags) { for (const f of G.fighters) if (f !== pl && seen(f.x, 140)) tag(f); if (pl) tag(pl); }   // yours last: nobody's name covers it
@@ -961,7 +961,7 @@ function castOver() {
     for (const b of G.flying) bombArt(b.x, b.y, 11.5, 2, b.spin); for (const q of G.snares) fxDrawSnare(q); for (const q of G.shots) fxDrawShot(q); for (const p of G.parts) if (p.gem && !(p.delay > 0)) fxDrawFlyGem(p);
   } finally { glow = g0; shadow = s0; scorpionsTones = tones0; drawPart = 0; }
 }
-const reach = f => { const r = (f.swingT > 0 && (REACH[f.weapon.id] || 84) + 20) || 84; return [r, r, 128, f.swingT > 0 ? 52 : 34]; }, looks = f => bits(f.dir > 0, f.grounded, f.stun > 0, f.bomb, f.burrowT > 0, f.ghostT > 0, f.chill > 0, f.onRope, f.inv > 0 && Math.floor(G.clock * 18) % 2);
+const reach = f => { const r = (f.swingT > 0 && (REACH[f.weapon.id] || 84) + 20) || 84; return [r, r, f.bomb ? 134 : 128, f.swingT > 0 ? 52 : 34]; }, looks = f => bits(f.dir > 0, f.grounded, f.stun > 0, f.bomb, f.burrowT > 0, f.ghostT > 0, f.chill > 0, f.onRope, f.inv > 0 && Math.floor(G.clock * 18) % 2, f.swingT > 0, f.aimT > 0);
 const nomad = (f, rim, every) => stage(MEN, f, f.x, f.y, ...reach(f), looks(f), f.swingT > 0 || f.aimT > 0 ? 1 / 30 : every, () => drawFighter(f), 88, q => dusk(q, f.x - 58, f.y - 92, 116, 100, 0.36), rim);   // a rival
 function tag(f) {   // a name tag: a rival's is shaped again only when what it says changes, yours fifteen times a second for the little arrow that bobs over it
   const m = nomadsFx.get(f), row = nomadsTagRow.get(f) || 0, me = f === G.player; if (!m || G.mode !== 'play' || f.burrowT > 0 || f.x < 120 || f.x > WW - 120) { TAGS.push(f); return; }   // against the arena wall the tag stops and its nomad does not
