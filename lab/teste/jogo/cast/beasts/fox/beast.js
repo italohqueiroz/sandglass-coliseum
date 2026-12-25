@@ -4,7 +4,7 @@ import { turn } from '../../lean.js'; import { createFigure, TOP } from './js/fo
 export async function load(env) {
   const { M, img } = await createFigure(); await turn(); const pen = await new Pen().ink(M, img);
   class Figure {
-    constructor() { this.f = new QuickFox(M, pen); this.T = { m: null, prey: null, soft: false, calm: false }; }
+    constructor() { this.waited = false; this.f = new QuickFox(M, pen); this.T = { m: null, prey: null, soft: false, calm: false }; }
     // whom it can see: the game's own test. Somebody on a rope makes it look, but it cannot bite him, so it does not bare its teeth at him either: he counts as too far for that
     tell(S) {
       const T = this.T, m = S.m, f = this.f; T.m = m; T.soft = S.soft; T.calm = S.calm; T.prey = null; let d = 1e9; for (const o of S.foes) { if (Math.abs(o.y - m.y) > 50 || o.burrowT > 0 || o.ghostT > 0) continue; const q = o.x - m.x, r = o.onRope ? Math.max(131, Math.abs(q)) : Math.abs(q); if (r < d) { d = r; T.prey = (q < 0 ? -r : r) * m.dir; } }

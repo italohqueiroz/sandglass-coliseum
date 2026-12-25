@@ -1,5 +1,5 @@
 // Odo in play: painted parts on a bending skeleton. Reads the simulation, never writes to it. Same calls as Zahra's figure: createFigure(Q), HOLD, and on the figure upload, reset, event, step, draw, weapon.
-import { DT, TICKS, part, rest } from '../../lean.js';      // the game: the clock of the figures
+import { DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
 import { Chain } from '../../chain.js';
 const TX = 'odo', ARC = 'odo.arc';                       // the names of his textures: every nomad has its own, so four can be on screen
 export const K = 0.88, WIDE = 1.07, TAU = Math.PI * 2;   /* the game: his size beside the others (sync-odo.mjs) */          // figure units (100 tall) to world units; he is drawn a little wider than he was painted, stride and all
@@ -45,11 +45,11 @@ export const RUN = { len: 74,
   by:   [13, 13.5, 11.5, 10,     10, 11.5, 13, 13],
   bs:   [4.3, 3.84, 3.92, 4.5,    4.56, 4.02, 3.96, 4.42],
   nhx:  [-4.5, -3, 3.5, 10,  13.5, 12.5, 7, 0.5], nhy: [13.2, 13.8, 13.6, 10.5, 6.8, 8.2, 11.5, 13], st: [1.68, 1.7, 1.54, 1.28, 1.06, 1.06, 1.24, 1.5], fhx: [15.5, 14, 6, -5, -13.5, -13, -5, 8], fhy: [1.5, 4.5, 11, 13, 8, 9.5, 13.2, 9] };        // any other weapon, in the near hand
-const loop = (L, t) => { const n = L.length, f = (t - Math.floor(t)) * n, i = f | 0, k = f - i, g = j => L[(i + j + n) % n], a = g(-1), b = g(0), c = g(1), d = g(2), q = (p0, p1, p2, p3) => 0.5 * (2 * p1 + (p2 - p0) * k + (2 * p0 - 5 * p1 + 4 * p2 - p3) * k * k + (3 * p1 - p0 - 3 * p2 + p3) * k * k * k); return Array.isArray(b) ? b.map((_, m) => q(a[m], b[m], c[m], d[m])) : q(a, b, c, d); };
 function runPose(o, ph, haul) {
-  const n = loop(RUN.near, ph), f = loop(RUN.far, ph + 0.5), q = k => loop(RUN[k], ph);
-  const v = [q('px'), q('py'), q('lean'), q('curl'), 2.4, q('hy'), q('hr'), 0.02, n[0], Math.min(0, n[1]), n[2], f[0], Math.min(0, f[1]), f[2], ...(haul ? [q('ax'), q('ay'), q('bx'), q('by'), q('bs')] : [q('nhx'), q('nhy'), q('fhx'), q('fhy'), q('st')]), 1, q('tw'), haul ? 1 : 0, haul ? -4 : 0, q('hip')];
-  for (let i = 0; i < N; i++) o[i] = v[i];
+  wheel(ph + 0.5); o[11] = at(RUN.far, 0); o[12] = Math.min(0, at(RUN.far, 1)); o[13] = at(RUN.far, 2); wheel(ph); o[8] = at(RUN.near, 0); o[9] = Math.min(0, at(RUN.near, 1)); o[10] = at(RUN.near, 2);
+  o[0] = on(RUN.px); o[1] = on(RUN.py); o[2] = on(RUN.lean); o[3] = on(RUN.curl); o[4] = 2.4; o[5] = on(RUN.hy); o[6] = on(RUN.hr); o[7] = 0.02;
+  if (haul) { o[14] = on(RUN.ax); o[15] = on(RUN.ay); o[16] = on(RUN.bx); o[17] = on(RUN.by); o[18] = on(RUN.bs); } else { o[14] = on(RUN.nhx); o[15] = on(RUN.nhy); o[16] = on(RUN.fhx); o[17] = on(RUN.fhy); o[18] = on(RUN.st); }
+  o[19] = 1; o[20] = on(RUN.tw); o[21] = haul ? 1 : 0; o[22] = haul ? -4 : 0; o[23] = on(RUN.hip);
 }
 /* the strike. With his mallet it is a slam: up behind him, over the top, down in front, a held moment while the ground rings both ways, and he hauls it back the way it was already going. k runs 0..END, 1 is when the game's swing ends. END stays under 1.67, where the next strike may begin */
 const END = 1.66, UP = -0.75, DOWN = 2.3, HITK = 0.56;
@@ -93,7 +93,7 @@ class Curl extends Chain {
   constructor(o) { super(o); this.L0 = this.L.slice(); this.e = this.ev = 0; this.hz = o.hz || 5; this.ed = o.ed || 0.2; this.give = o.give || 0.0011; this.emin = o.emin || -0.24; this.emax = o.emax || 0.42; }
   place(x, y) { this.e = this.ev = 0; this.L.set ? this.L.set(this.L0) : this.L = this.L0.slice(); super.place(x, y); }
   step(x, y, air, hit) {
-    const vx = this.rv.x, vy = this.rv.y, live = this.live; super.step(x, y, air, hit); if (!live) return; const P = this.pts, n = this.n * 2, dx = P[n] - P[0], dy = P[n + 1] - P[1], l = Math.hypot(dx, dy) || 1, pull = clamp(-((this.rv.x - vx) * dx + (this.rv.y - vy) * dy) / l, -260, 420), w = this.hz * TAU, h = DT / 2;
+    const vx = this.rv.x, vy = this.rv.y, live = this.live; super.step(x, y, air, hit); if (!live) return; const P = this.pts, n = this.n * 2, dx = P[n] - P[0], dy = P[n + 1] - P[1], l = hyp(dx, dy) || 1, pull = clamp(-((this.rv.x - vx) * dx + (this.rv.y - vy) * dy) / l, -260, 420), w = this.hz * TAU, h = DT / 2;
     this.ev += pull * this.give * w; for (let i = 0; i < 2; i++) { this.ev += (-w * w * this.e - 2 * this.ed * w * this.ev) * h; this.e += this.ev * h; } if (this.e < this.emin) { this.e = this.emin; this.ev *= -0.3; } if (this.e > this.emax) { this.e = this.emax; this.ev *= -0.3; }
     // it may bend a little more at every coil, never all at once: a bunch this wide that turned a corner would fold over itself
     const lo = this.limit[0], hi = this.limit[1]; for (let i = 0; i < this.n; i++) { const k = 0.55 + 0.5 * i / (this.n - 1), a = clamp(this.a[i], lo * k, hi * k); if (a !== this.a[i]) { this.a[i] += (a - this.a[i]) * 0.5; this.v[i] *= 0.6; } this.L[i] = this.L0[i] * (1 + this.e); } this.solve(hit);
@@ -105,29 +105,31 @@ class Bob {
   place(x, y) { this.x = this.y = this.vx = this.vy = this.px = this.py = this.qx = this.qy = 0; this.rx = x; this.ry = y; this.live = true; }
   shift(dx, dy) { this.rx += dx; this.ry += dy; }
   step(x, y) { if (!this.live) this.place(x, y); const h = DT, qx = (x - this.rx) / h, qy = (y - this.ry) / h, ax = clamp(qx - this.qx, -260, 260), ay = clamp(qy - this.qy, -460, 460); this.px = this.x; this.py = this.y; this.rx = x; this.ry = y; this.qx = qx; this.qy = qy; this.vx -= ax * this.give; this.vy -= ay * this.give;
-    for (let i = 0; i < 2; i++) { this.vx += (-this.w * this.w * this.x - 2 * this.damp * this.w * this.vx) * h / 2; this.vy += (-this.w * this.w * this.y - 2 * this.damp * this.w * this.vy) * h / 2; this.x += this.vx * h / 2; this.y += this.vy * h / 2; } const d = Math.hypot(this.x, this.y); if (d > this.cap) { this.x *= this.cap / d; this.y *= this.cap / d; this.vx *= 0.7; this.vy *= 0.7; } }
+    for (let i = 0; i < 2; i++) { this.vx += (-this.w * this.w * this.x - 2 * this.damp * this.w * this.vx) * h / 2; this.vy += (-this.w * this.w * this.y - 2 * this.damp * this.w * this.vy) * h / 2; this.x += this.vx * h / 2; this.y += this.vy * h / 2; } const d = hyp(this.x, this.y); if (d > this.cap) { this.x *= this.cap / d; this.y *= this.cap / d; this.vx *= 0.7; this.vy *= 0.7; } }
 }
 /* ---------- geometry ---------- */
 import { V, I, grid, Path } from '../../lean.js';      // the game: shared by the four (tools/lean-cast.mjs)
 const PA = new Path(), PT = { x: 0, y: 0, tx: 0, ty: 0 };
 function ik(ax, ay, bx, by, l1, l2, s, o) {               // joint of two bones reaching from a to b; s picks the side it bends to
-  let dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1e-6; const m = l1 + l2 - 0.15, lo = Math.abs(l1 - l2) + 0.5; if (d > m) { bx = ax + dx / d * m; by = ay + dy / d * m; dx = bx - ax; dy = by - ay; d = m; } else if (d < lo) { dx *= lo / d; dy *= lo / d; bx = ax + dx; by = ay + dy; d = lo; }
+  let dx = bx - ax, dy = by - ay, d = hyp(dx, dy) || 1e-6; const m = l1 + l2 - 0.15, lo = Math.abs(l1 - l2) + 0.5; if (d > m) { bx = ax + dx / d * m; by = ay + dy / d * m; dx = bx - ax; dy = by - ay; d = m; } else if (d < lo) { dx *= lo / d; dy *= lo / d; bx = ax + dx; by = ay + dy; d = lo; }
   const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)) * s; o.jx = ax + dx / d * a - dy / d * h; o.jy = ay + dy / d * a + dx / d * h; o.x = bx; o.y = by; return o;
 }
 
 // a hand going from one place to another swings round its shoulder like a pendulum. Straight across, the wrist passed through the shoulder and the arm folded flat
 // the angle counts from straight down, so it always goes by way of the hip; the elbow gives a little on the way, half as much as straight across would ask
-const round = (a, r, x, y, o) => { r = (r + Math.hypot(x, y)) / 2; o.x = Math.sin(a) * r; o.y = Math.cos(a) * r; }, swing = (x0, y0, x1, y1, k, o) => round(mix(Math.atan2(x0, y0), Math.atan2(x1, y1), k), mix(Math.hypot(x0, y0), Math.hypot(x1, y1), k), mix(x0, x1, k), mix(y0, y1, k), o);
+const round = (a, r, x, y, o) => { r = (r + hyp(x, y)) / 2; o.x = Math.sin(a) * r; o.y = Math.cos(a) * r; }, swing = (x0, y0, x1, y1, k, o) => round(mix(Math.atan2(x0, y0), Math.atan2(x1, y1), k), mix(hyp(x0, y0), hyp(x1, y1), k), mix(x0, x1, k), mix(y0, y1, k), o);
 
 export async function createFigure(Q) {
   const pic = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL(f, import.meta.url); }), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
   const [M, img] = await Promise.all([js('../art/atlas.json'), pic('../art/atlas.webp')]), Z = new Odo(M, img);
   Z.loadWeapons = async R => { if (!Z.WM) { [Z.WM, Z.wimg] = await Promise.all([js('../art/weapons-test.json'), pic('../art/weapons-test.webp')]); } R.texture('weapons', Z.wimg); }; return Z;     // the game's present weapon drawings: only for checking the holds, only when asked for
 }
+const QUICK = { antic: 105, land: 44, hurt: 84, skid: 58, brake: 32, run: 44, rise: 42, apex: 26, fall: 26, idle: 23 };      // how quickly each pose comes in
+const VIEWS = ['mid', 'halfup', 'halfdown', 'up', 'down'], ALT = { front: { default: 'smile', focus: 'focus', pain: 'focus', joy: 'focus' }, quarter: { default: 'smile', focus: 'focus', pain: 'focus', joy: 'focus' }, up: { default: 'smile', joy: 'joy', focus: 'focus' }, down: { default: 'smile', focus: 'focus', startle: 'startle', blink: 'blink', joy: 'startle' }, mid: { default: 'smile' } };      // the views from the side; and which face stands in where one was not painted
 export class Odo {
   constructor(M, img) {
     this.M = M; this.img = img; this.S = M.S; this.t = 0; this.P = new Float64Array(N); this.pP = new Float64Array(N); this.tmp = new Float64Array(N); this.state = 'idle';
-    this.w = { idle: 1, run: 0, antic: 0, rise: 0, apex: 0, fall: 0, land: 0, brake: 0, skid: 0, hurt: 0 }; this.wv = {}; this.brakeT = 9; this.bank = this.pBank = 0; this.landRun = false; this.dip = this.dipV = this.nod = this.tall = 0; this.hv = { n: 'head_mid_smile', v: 'mid', g: 1, from: null, k: 1, d: 0.25 }; this.phase = 0; this.face = 1; this.pFace = 1; this.spin = 0; this.pSpin = 0; this.strikeK = 9; this.landT = 9; this.jumpT = 9; this.airT = 0; this.landV = 0; this.calm = false; this.wind = 1;
+    this.w = { idle: 1, run: 0, antic: 0, rise: 0, apex: 0, fall: 0, land: 0, brake: 0, skid: 0, hurt: 0, climb: 0 }; this.wv = { idle: 0, run: 0, antic: 0, rise: 0, apex: 0, fall: 0, land: 0, brake: 0, skid: 0, hurt: 0, climb: 0 }; this.brakeT = 9; this.bank = this.pBank = 0; this.landRun = false; this.dip = this.dipV = this.nod = this.tall = 0; this.hv = { n: 'head_mid_smile', v: 'mid', g: 1, from: null, k: 1, d: 0.25, pk: 1 }; this.phase = 0; this.face = 1; this.pFace = 1; this.spin = 0; this.pSpin = 0; this.strikeK = 9; this.landT = 9; this.jumpT = 9; this.airT = 0; this.landV = 0; this.calm = false; this.wind = 1;
     this.weapon = OWN_WEAPON; this.blink = 2.2; this.idleT = 0; this.parts = []; this.ang = this.pAng = Math.PI; this.angV = 0; this.give = 0; this.giveV = 0; this.pvx = 0; this.fx = []; this.foot = 0; this.J = { n: {}, f: {} }; this.yawn = this.doze = 0; this.climbK = this.pClimb = 0; this.carry = this.pCarry = 0; this.aim = 0; this.throwT = 9; this.ropeP = 0;
     // hair and cloth. Lengths in world units; rest angles for facing right, from straight down, minus is behind him
     const k = K; this.ch = {
@@ -143,7 +145,7 @@ export class Odo {
     R.texture(TX, this.img, true, true); if (this.wimg) R.texture('weapons', this.wimg); if (R.kind !== 'Canvas 2D') return;
     // Canvas 2D has no bent quads to spare: the arc of the strike is wrapped round once, here, and only turned while playing
     const p = this.M.parts.arc, W = 288, src = document.createElement('canvas'); src.width = p.W; src.height = p.H; const g = src.getContext('2d', { willReadFrequently: true }); g.drawImage(this.img, p.x, p.y, p.W, p.H, 0, 0, p.W, p.H); const a = g.getImageData(0, 0, p.W, p.H).data, c = document.createElement('canvas'); c.width = c.height = W; const q = c.getContext('2d'), o = q.createImageData(W, W), D = o.data;
-    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x + 0.5 - W / 2) * 108 / W, dy = (y + 0.5 - W / 2) * 108 / W, r = Math.hypot(dx, dy), v = (53 - r) / 35; if (v < 0 || v >= 1) continue; let t = Math.atan2(dx, -dy); if (t > 0) t -= TAU; const u = 1 + t / 2.3; if (u < 0) continue; const i = ((v * p.H | 0) * p.W + Math.min(p.W - 1, u * p.W | 0)) * 4, k = (y * W + x) * 4; for (let j = 0; j < 4; j++) D[k + j] = a[i + j]; }     // it ends at the weapon: straight up
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x + 0.5 - W / 2) * 108 / W, dy = (y + 0.5 - W / 2) * 108 / W, r = hyp(dx, dy), v = (53 - r) / 35; if (v < 0 || v >= 1) continue; let t = Math.atan2(dx, -dy); if (t > 0) t -= TAU; const u = 1 + t / 2.3; if (u < 0) continue; const i = ((v * p.H | 0) * p.W + Math.min(p.W - 1, u * p.W | 0)) * 4, k = (y * W + x) * 4; for (let j = 0; j < 4; j++) D[k + j] = a[i + j]; }     // it ends at the weapon: straight up
     q.putImageData(o, 0, 0); R.texture(ARC, c);
   }
   reset(S) { this.P.set(POSE.idle); this.pP.set(this.P); const f = S.f; this.x = f.x; this.y = f.y; this.ang = this.pAng = Math.PI; this.angV = 0; this.waves.length = 0; this.roots(this.P, f.x, f.y, f.dir, this.face = this.pFace = f.dir); for (const k in this.ch) { const c = this.ch[k]; c.setRest(f.dir); c.place(this.rt[k][0], this.rt[k][1]); } this.mop.place(...this.rt.mop); this.roll.place(...this.rt.roll); }
@@ -170,12 +172,12 @@ export class Odo {
     let s = 'idle'; if (f.stun > 0) s = 'hurt'; else if (f.onRope) s = 'idle'; else if (!f.grounded) s = this.jumpT < 0.05 ? 'antic' : f.vy < -170 ? 'rise' : f.vy < 190 ? 'apex' : 'fall'; else if (!this.landRun && this.landT < 0.05 + 0.07 * this.landV && v < 0.7) s = 'land'; else if (f.turning || (v > 0.3 && (Math.sign(f.vx) !== dir || this.face * dir < 0.75 && w.skid > 0.2))) s = 'skid'; else if (!f.moving && (v > 0.08 || this.brakeT < 0.075) && w.run + w.brake > 0.3) s = 'brake'; else if (v > 0.08) s = 'run';
     if (s === 'skid') this.phase = Math.floor(this.phase) + 0.02;                        // he pushes off out of the wide stance: the first step of the new run is a contact, legs already apart
     this.brakeT = s === 'brake' && v > 0.08 ? 0 : this.brakeT + dt;
-    this.state = s; const om = { antic: 105, land: 44, hurt: 84, skid: 58, brake: 32, run: 44, rise: 42, apex: 26, fall: 26, idle: 23 }[s]; let sum = 0;
+    this.state = s; const om = QUICK[s]; let sum = 0;
     // weights ease in and out on a critically damped spring: no pose ever arrives at full speed in its first tick
-    for (const k in w) { const g = k === s ? 1 : 0, x = w[k] - g, q = ((this.wv[k] || 0) + om * x) * dt, e = 1 / (1 + om * dt + 0.48 * (om * dt) ** 2 + 0.235 * (om * dt) ** 3); this.wv[k] = ((this.wv[k] || 0) - om * q) * e; w[k] = clamp(g + (x + q) * e); if (w[k] === 0 || w[k] === 1) this.wv[k] = 0; sum += w[k]; }
+    sum = ease(w, this.wv, s, om);
     if (sum < 1e-3) { w[s] = sum = 1; }
     const P = this.P, T = this.tmp, haul = HOLD[this.weapon].kind === 'haul'; P.fill(0);
-    let na = 0, nr = 0, ac = 0, as = 0; for (const k in w) { if (w[k] < 0.002) continue; if (k === 'run') { runPose(T, this.phase, haul); const g = mix(0.45, 1, clamp(v)); for (const i of [C.nfx, C.ffx]) T[i] *= g; } else { const Z = POSE[k]; for (let i = 0; i < N; i++) T[i] = Z[i]; if (!haul && OWN[k]) own(T, OWN[k]); } for (let i = 0; i < N; i++) P[i] += T[i] * w[k] / sum; na += Math.atan2(T[C.nhx], T[C.nhy]) * w[k]; nr += Math.hypot(T[C.nhx], T[C.nhy]) * w[k]; ac += Math.cos(T[C.st]) * w[k]; as += Math.sin(T[C.st]) * w[k]; }
+    let na = 0, nr = 0, ac = 0, as = 0; for (let j = 0; j < 11; j++) { const u = U[j]; if (u < 0.002) continue; const k = KEYS[j]; if (k === 'run') { runPose(T, this.phase, haul); const g = mix(0.45, 1, clamp(v)); T[C.nfx] *= g; T[C.ffx] *= g; } else { const Z = POSE[k]; for (let i = 0; i < N; i++) T[i] = Z[i]; if (!haul && OWN[k]) own(T, OWN[k]); } for (let i = 0; i < N; i++) P[i] += T[i] * u / sum; na += Math.atan2(T[C.nhx], T[C.nhy]) * u; nr += hyp(T[C.nhx], T[C.nhy]) * u; ac += Math.cos(T[C.st]) * u; as += Math.sin(T[C.st]) * u; }
     if (haul) { round(na / sum, nr / sum, P[C.nhx], P[C.nhy], PT); P[C.nhx] = PT.x; P[C.nhy] = PT.y; }      // the free arm goes round by the hip
     applyHold(P, HOLD[this.weapon], w, sum); const idle = w.idle / sum;
     // breathing: slow and deep, from the belly up
@@ -204,9 +206,9 @@ export class Odo {
     const d = Math.sign(this.face) || dir, gust = this.wind * (this.calm ? 0.35 : 1), g1 = Math.sin(this.t * 1.7) * 0.6 + Math.sin(this.t * 2.9 + 1) * 0.4; this.pBank = this.bank; this.bank = 0.28 * w.skid / sum; const ln = P[C.lean]; P[C.lean] += this.bank * dir * (this.face < 0 ? -1 : 1); this.roots(P, f.x, f.y, dir, this.face); P[C.lean] = ln;
     const air = { x: -d * 7 * gust * (0.6 + 0.6 * g1), y: 0 }, drop = f.grounded || f.onRope ? 0 : Math.max(0, f.vy), sail = { x: air.x - d * drop * 0.55, y: drop * 0.55 }, fly = { x: air.x - d * drop * 0.4, y: drop * 0.35 }, q = this.ch, br = i => gust * 0.016 * Math.sin(this.t * 2.0 - i * 0.7) * d, wave = i => gust * 0.05 * Math.sin(this.t * 2.6 - i * 1.05) * d;
     const face = Math.abs(this.face) > 0.8 ? [{ x: this.rt.face[0], y: this.rt.face[1], r: 18 * K }] : null;      // the curls may touch his cheek, never cross it
-    for (const k in q) { const c = q[k], lim = c.lim0 || (c.lim0 = c.limit), hair = k === 'braid' || k === 'lock'; c.limit = d > 0 ? lim : [-lim[1], -lim[0]]; c.setRest(d, hair ? br : wave); c.step(this.rt[k][0], this.rt[k][1], hair ? fly : k === 'bell' ? air : sail, k === 'braid' ? face : null); }
+    for (let i = 0, names = this.names || (this.names = Object.keys(q)); i < names.length; i++) { const k = names[i], c = q[k], lim = c.lim0 || (c.lim0 = c.limit), hair = k === 'braid' || k === 'lock'; c.limit = d > 0 ? lim : [-lim[1], -lim[0]]; c.setRest(d, hair ? br : wave); c.step(this.rt[k][0], this.rt[k][1], hair ? fly : k === 'bell' ? air : sail, k === 'braid' ? face : null); }
     this.mop.step(...this.rt.mop); this.roll.step(...this.rt.roll);
-    for (const e of this.fx) e.t += dt; this.fx = this.fx.filter(e => e.t < e.d); for (const e of this.waves) e.t += dt; this.waves = this.waves.filter(e => e.t < e.d);
+    if (this.fx.length) { for (const e of this.fx) e.t += dt; this.fx = this.fx.filter(e => e.t < e.d); } if (this.waves.length) { for (const e of this.waves) e.t += dt; this.waves = this.waves.filter(e => e.t < e.d); }
   }
   // left alone he yawns and stretches, and a while later nods off on the haft and jerks awake. Any order ends it at once
   sleepy(P, dt, still, idle) {
@@ -237,9 +239,9 @@ export class Odo {
   /* ---------- drawing ---------- */
   /* which painting of the head is shown. Between the main views there are painted in-betweens, never more than 0.17 rad apart, and each is warped towards its neighbour, so the change is one drawing to the next and not a jump. Decided at the fixed step */
   pickHead(P) {
-    const h = this.hv, hp = P[C.hp], q = Math.abs(this.face), g = Math.sign(this.face) || h.g, E = this.ex, has = n => this.M.parts[n], alt = { front: { default: 'smile', focus: 'focus', pain: 'focus', joy: 'focus' }, quarter: { default: 'smile', focus: 'focus', pain: 'focus', joy: 'focus' }, up: { default: 'smile', joy: 'joy', focus: 'focus' }, down: { default: 'smile', focus: 'focus', startle: 'startle', blink: 'blink', joy: 'startle' }, mid: { default: 'smile' } }; let v = 'mid', n;
-    const name = v => has(`head_${v}_${E}`) ? `head_${v}_${E}` : alt[v] ? `head_${v}_${alt[v][E] || alt[v].default}` : null;
-    if (q < 0.4) v = 'front'; else if (q < 0.82) v = 'quarter'; else if (E !== 'pain' && E !== 'scorn') { let bd = 9; for (const k of ['mid', 'halfup', 'halfdown', 'up', 'down']) { if (!name(k)) continue; const d = Math.abs(hp - PITCH[k]) - (k === h.v ? 0.025 : 0); if (d < bd) { bd = d; v = k; } } }     // the view he already has is a little stubborn, so a bob of the head never makes it flicker
+    const h = this.hv, hp = P[C.hp], q = Math.abs(this.face), g = Math.sign(this.face) || h.g, E = this.ex, heads = this.M.heads || (this.M.heads = {}), known = heads[E] || (heads[E] = {}); let v = 'mid', n;
+    const name = v => { const q = known[v]; return q !== undefined ? q : known[v] = this.M.parts[`head_${v}_${E}`] ? `head_${v}_${E}` : ALT[v] ? `head_${v}_${ALT[v][E] || ALT[v].default}` : null; };
+    if (q < 0.4) v = 'front'; else if (q < 0.82) v = 'quarter'; else if (E !== 'pain' && E !== 'scorn') { let bd = 9; for (let i = 0; i < 5; i++) { const k = VIEWS[i]; if (!name(k)) continue; const d = Math.abs(hp - PITCH[k]) - (k === h.v ? 0.025 : 0); if (d < bd) { bd = d; v = k; } } }     // the view he already has is a little stubborn, so a bob of the head never makes it flicker
     n = name(v); h.pk = h.k; h.k = Math.min(1, h.k + 0.5 * TICKS); if (n !== h.n || g !== h.g) { h.from = v === h.v && g === h.g && !/blink|pain|scorn/.test(n + h.n) ? { n: h.n, v, g } : null; h.pk = h.from ? 0 : 1; h.k = h.from ? 0.5 : 1; h.n = n; h.v = v; h.g = g; } if (h.pk >= 1) h.from = null;     // only a change of expression is mixed: there the two drawings differ in the eyes and mouth alone. Shut eyes just shut
   }
   draw(R, S, x, y, al, alV, UI) {
@@ -248,7 +250,7 @@ export class Odo {
     const box = [x - 88, y - 122, 176, 150], blinkInv = f.inv > 0 && f.stun <= 0 && Math.sin(this.t * 50) > 0 ? 0.55 : 1, look = { glow: 0.22, glowCol: GOLD, alpha: blinkInv }; if (mix(this.pClimb, this.climbK, alV) > 0.5 && f.onRope) { R.beginFigure(...box); this.climb(R, P, alV); this.placeBomb(alV); R.endFigure(look); this.effects(R, alV); return; }
     let face = mix(this.pFace, this.face, alV); const fr = this.hv.v === 'front' || this.hv.v === 'quarter'; { const q = Math.abs(face), g = Math.sign(face) || f.dir; this.HF = mix(0.86, 1, q); this.HY = -0.56 * (1 - q); face = g * mix(0.82, 1, q * q); this.FA = q > 0.999 ? 1 : clamp(Math.sin(q * 1.5708), 0.32, Math.abs(face)) / Math.abs(face); P[C.lean] += mix(this.pBank, this.bank, alV) * f.dir * g; } const spin = mix(this.pSpin, this.spin, alV), ang = mix(this.pAng, this.ang, alV);
     this.F = face; const s = this.s = this.skel(P), rt = this.roots(P, x, y, f.dir, mix(this.pFace, this.face, alV));     // seen from the front a body is as wide as from the side: only what points forward gets shorter. Hair and cloth hang from the true turn, so they slide round behind him instead of jumping across
-    const ch = {}; for (const k in this.ch) { const c = this.ch[k]; ch[k] = c.sample(alV, rt[k][0], rt[k][1]); }
+    const ch = this.hangs || (this.hangs = Object.fromEntries(Object.entries(this.ch).map(([k, c]) => [k, c.draw]))), names = this.names || (this.names = Object.keys(this.ch)); for (let i = 0; i < names.length; i++) { const k = names[i], r = rt[k]; this.ch[k].sample(alV, r[0], r[1]); }
     const H = HOLD[this.weapon], haul = H.kind === 'haul', qt = Math.abs(mix(this.pFace, this.face, alV)), turn = haul ? 1 - qt : 0;
     // joints. He is wider across the shoulders than Zahra; his arms are as long as hers, so every weapon fits
     const J = this.J, sh = (o, a) => { const c = Math.cos(s.ta), q = Math.sin(s.ta); o.sx = s.cx + a * c + 3.0 * q; o.sy = s.cy + a * q - 3.0 * c; };
@@ -256,8 +258,8 @@ export class Odo {
     if (this.FA < 1) for (const j of [J.n, J.f]) for (const k of ['x', 'jx']) j[k] = j.sx + (j[k] - j.sx) * this.FA; if (turn > 0) for (const k of ['sx', 'jx', 'x']) J.f[k] *= mix(1, 0.4, sst(0, 0.7, turn));
     this.miss = 0;
     if (H.hand2 && (this.strikeK >= END || H.kind === 'bow')) {   // the far hand goes to its place on the weapon; a two-handed weapon is brought to where both hands reach it
-      const a = P[C.st] + spin, dx = Math.sin(a) * H.hand2 / K * this.FA, dy = -Math.cos(a) * H.hand2 / K, fa = Math.atan2(J.n.y - J.n.jy, J.n.x - J.n.jx); let gx = J.n.x + Math.cos(fa) * 3.2, gy = J.n.y + Math.sin(fa) * 3.2, tx = gx + dx, ty = gy + dy; const rx = tx - J.f.sx, ry = ty - J.f.sy, d = Math.hypot(rx, ry), m = 20.4; if (d > m) { const px = rx / d * (d - m), py = ry / d * (d - m); ik(J.n.sx, J.n.sy, J.n.x - px, J.n.y - py, 9.6, 8.8, 1, J.n); const f2 = Math.atan2(J.n.y - J.n.jy, J.n.x - J.n.jx); gx = J.n.x + Math.cos(f2) * 3.2; gy = J.n.y + Math.sin(f2) * 3.2; tx = gx + dx; ty = gy + dy; }
-      for (let i = 0, wx = tx, wy = ty; i < 3; i++) { ik(J.f.sx, J.f.sy, wx, wy, 9.6, 8.8, 1, J.f); const f2 = Math.atan2(J.f.y - J.f.jy, J.f.x - J.f.jx), hx = J.f.x + Math.cos(f2) * 3.2, hy = J.f.y + Math.sin(f2) * 3.2; this.miss = Math.hypot(tx - hx, ty - hy) * K; wx += tx - hx; wy += ty - hy; }
+      const a = P[C.st] + spin, dx = Math.sin(a) * H.hand2 / K * this.FA, dy = -Math.cos(a) * H.hand2 / K, fa = Math.atan2(J.n.y - J.n.jy, J.n.x - J.n.jx); let gx = J.n.x + Math.cos(fa) * 3.2, gy = J.n.y + Math.sin(fa) * 3.2, tx = gx + dx, ty = gy + dy; const rx = tx - J.f.sx, ry = ty - J.f.sy, d = hyp(rx, ry), m = 20.4; if (d > m) { const px = rx / d * (d - m), py = ry / d * (d - m); ik(J.n.sx, J.n.sy, J.n.x - px, J.n.y - py, 9.6, 8.8, 1, J.n); const f2 = Math.atan2(J.n.y - J.n.jy, J.n.x - J.n.jx); gx = J.n.x + Math.cos(f2) * 3.2; gy = J.n.y + Math.sin(f2) * 3.2; tx = gx + dx; ty = gy + dy; }
+      for (let i = 0, wx = tx, wy = ty; i < 3; i++) { ik(J.f.sx, J.f.sy, wx, wy, 9.6, 8.8, 1, J.f); const f2 = Math.atan2(J.f.y - J.f.jy, J.f.x - J.f.jx), hx = J.f.x + Math.cos(f2) * 3.2, hy = J.f.y + Math.sin(f2) * 3.2; this.miss = hyp(tx - hx, ty - hy) * K; wx += tx - hx; wy += ty - hy; }
     }
     const L = this.L || (this.L = { n: {}, f: {} }); L.n.sx = s.px - 3.3 + P[C.hip]; L.f.sx = s.px + 3.3 - P[C.hip]; L.n.sy = L.f.sy = s.py + 0.4; ik(L.n.sx, L.n.sy, P[C.nfx], -5.4 + P[C.nfy], 17.1, 15.1, -1, L.n); ik(L.f.sx, L.f.sy, P[C.ffx], -5.4 + P[C.ffy], 17.1, 15.1, -1, L.f);
     const at = h => { const fa = Math.atan2(h.y - h.jy, h.x - h.jx); return [h.x + Math.cos(fa) * 3.4, h.y + Math.sin(fa) * 3.4]; }, gn = at(J.n), gf = at(J.f), air = this.w.rise + this.w.fall + this.w.hurt + this.w.apex > 0.5, a = haul ? ang : P[C.st] + spin, gx = haul ? gf[0] : gn[0], gy = haul ? gf[1] : gn[1]; this.grip = [gx, gy, a];
@@ -312,7 +314,7 @@ export class Odo {
   // the mop is warped by its own spring: nothing at the face, most of it at the back and the crown. It costs nothing, the head is a grid already
   headAt(P, s, h, alpha, lift, alV = 1) {
     const sm = this.R.view.s * K < 0.9 && this.M.parts['s_' + h.n], p = sm || this.M.parts[h.n], S = sm ? this.M.Ss : this.S, g = p.grid, dp = clamp(P[C.hp] - PITCH[h.v], -0.2, 0.2), dy = P[C.tw] * 0.35 + clamp(this.HY - (YAW[h.v] || 0), -0.2, 0.2), c = Math.cos(s.ha), q = Math.sin(s.ha), sy = Math.sin(dy), spi = Math.sin(dp), HF = this.HF * h.g, m = this.mop, soft = this.R.kind === 'Canvas 2D' ? 0.55 : 1, bx = mix(m.px, m.x, alV) * soft, by = mix(m.py, m.y, alV) * soft, cx = h.v === 'back' ? 0 : h.v === 'front' ? 1 : 5.5;
-    this.put(grid(g.nx - 1, g.ny - 1, (u, w, V, k) => { const tx = u * p.W, ty = w * p.H, z = g.z[Math.round(w * (g.ny - 1)) * g.nx + Math.round(u * (g.nx - 1))]; const X = (tx - p.ox) / S, Yy = (ty - p.oy) / S + 60, a = X + z * sy, b = Yy - z * spi, hx = a * c - b * q, wt = h.v === 'back' ? sst(-4, -34, Yy) : sst(10.5, 27, Math.hypot(X - cx, (Yy + 13) * 1.02)); V[k] = this.X + (s.hx * this.F + hx * HF) * s.kx + bx * wt; V[k + 1] = this.Y + (s.hy + a * q + b * c) * s.ky + by * wt * (1 + 0.25 * sst(0, -34, Yy)); this.uv(p, tx, ty, V, k); }), alpha < 1 ? { alpha } : undefined);
+    this.put(grid(g.nx - 1, g.ny - 1, (u, w, V, k) => { const tx = u * p.W, ty = w * p.H, z = g.z[Math.round(w * (g.ny - 1)) * g.nx + Math.round(u * (g.nx - 1))]; const X = (tx - p.ox) / S, Yy = (ty - p.oy) / S + 60, a = X + z * sy, b = Yy - z * spi, hx = a * c - b * q, wt = h.v === 'back' ? sst(-4, -34, Yy) : sst(10.5, 27, hyp(X - cx, (Yy + 13) * 1.02)); V[k] = this.X + (s.hx * this.F + hx * HF) * s.kx + bx * wt; V[k + 1] = this.Y + (s.hy + a * q + b * c) * s.ky + by * wt * (1 + 0.25 * sst(0, -34, Yy)); this.uv(p, tx, ty, V, k); }), alpha < 1 ? { alpha } : undefined);
   }
   // a stiff piece turned about one of its points (x0, y0 in the painting's own figure units)
   rigid(name, x, y, a, x0, y0, o) { const p = this.M.parts[name], c = Math.cos(a), q = Math.sin(a); this.put(grid(1, 1, (u, v, V, k) => { const tx = u * p.W, ty = v * p.H, dx = (tx - p.ox) / this.S - x0, dy = (ty - p.oy) / this.S - y0; this.W(x + dx * c - dy * q, y + dx * q + dy * c, V, k); this.uv(p, tx, ty, V, k); }), o); }
@@ -350,7 +352,7 @@ export class Odo {
       else { const r = 9 + e.r * o, n = grid(cv ? 8 : 18, 1, (u, v, V, kk) => { const a = u * TAU, q = r - v * 8; V[kk] = e.x + Math.cos(a) * q; V[kk + 1] = e.y + Math.sin(a) * q; this.uv(p, mix(0.1, 0.9, u) * p.W, v * p.H, V, kk); }); R.mesh(TX, V.subarray(0, n[0]), I.subarray(0, n[1]), n[1], { alpha: al }, cv ? 8 : 18, 1); } }
   }
   effects(R, al) { for (const e of this.fx) { const k = clamp((e.t + al / 60) / e.d), o = 1 - Math.pow(1 - k, 2.4); this.spr('glint', e.x, e.y, 40 * (0.5 + o * 0.7), { add: 1, alpha: 1 - k }); this.spr('dot', e.x, e.y, 50 * o + 10, { add: 1, alpha: (1 - k) * 0.6 }); } }
-  mesh(R) { const s = 0.35; for (const [v, ix] of this.parts) for (let i = 0; i < ix.length; i += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const A = ix[i + a] * 4, B = ix[i + b] * 4, dx = v[B] - v[A], dy = v[B + 1] - v[A + 1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * s, ny = dx / l * s; R.mesh('props', new Float32Array([v[A] + nx, v[A + 1] + ny, 0.07, 0.82, v[B] + nx, v[B + 1] + ny, 0.08, 0.82, v[A] - nx, v[A + 1] - ny, 0.07, 0.83, v[B] - nx, v[B + 1] - ny, 0.08, 0.83]), new Uint16Array([0, 1, 3, 0, 3, 2]), 6, { tint: [1, 0.4, 0.3], alpha: 0.7 }); } this.parts.length = 0; }
+  mesh(R) { const s = 0.35; for (const [v, ix] of this.parts) for (let i = 0; i < ix.length; i += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const A = ix[i + a] * 4, B = ix[i + b] * 4, dx = v[B] - v[A], dy = v[B + 1] - v[A + 1], l = hyp(dx, dy) || 1, nx = -dy / l * s, ny = dx / l * s; R.mesh('props', new Float32Array([v[A] + nx, v[A + 1] + ny, 0.07, 0.82, v[B] + nx, v[B + 1] + ny, 0.08, 0.82, v[A] - nx, v[A + 1] - ny, 0.07, 0.83, v[B] - nx, v[B + 1] - ny, 0.08, 0.83]), new Uint16Array([0, 1, 3, 0, 3, 2]), 6, { tint: [1, 0.4, 0.3], alpha: 0.7 }); } this.parts.length = 0; }
 }
 const PITCH = { front: 0.02, quarter: 0.03, up: 0.34, halfup: 0.19, mid: 0.04, halfdown: -0.13, down: -0.3, back: 0.1 }, YAW = { front: -0.52, quarter: -0.26 };
 const DROPB = { drop: [-0.2, 1.3] }, DROPF = { drop: [-0.3, 2.6] }, SHADE = { tint: [0.74, 0.73, 0.88] }, SHADE_A = { tint: [0.86, 0.85, 0.95] }, DROP = { drop: [-0.9, 1.7] }, DROPS = { drop: [-0.6, 1.5] };   // the far leg sits in shade, so the two sides never merge

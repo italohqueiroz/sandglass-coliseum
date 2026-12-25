@@ -24,7 +24,7 @@ function film(art, R, kind, eye, crack, scale) {
 
 export class Pen {
   constructor() { this.c = null; this.k = 1; this.al = -1; this.a = this.d = 1; this.b = this.f = this.x = this.y = 0; this.kept = new Map(); this.times = new Map(); this.films = new Map(); this.shown = 0; this.calls = 0; this.made = 0; }
-  async ink(art) { this.art = art; const full = half(art.img, 1), a = half(art.img, 0.5); this.lv = await Promise.all([full, a, half(a, 0.5)].map(freeze)); this.white = await freeze(art.white); this.zw = art.white.width / art.img.width; return this; }      // the shrunk copies stand in for mipmaps
+  async ink(art) { this.art = art; const full = half(art.img, 1), a = half(art.img, 0.5); this.lv = await Promise.all([full, a, half(a, 0.5)].map(freeze)); this.white = await freeze(art.white); this.zw = art.white.width / art.img.width; art.img = art.white = null; return this; }      // the shrunk copies stand in for mipmaps
   use(ctx) { const m = ctx.getTransform(); this.at(ctx, m.a, m.b, m.c, m.d, m.e, m.f); ctx.save(); return this; }
   at(ctx, a, b, f, d, x, y) { this.c = ctx; this.a = a; this.b = b; this.f = f; this.d = d; this.x = x; this.y = y; this.k = Math.sqrt(a * a + b * b); this.al = -1; }
   done() { this.c.restore(); }
@@ -42,7 +42,7 @@ export class Pen {
 }
 
 export class QuickGlass extends Glassback {
-  nap = 0; stride = 0; was = 0; restT = 0;
+  nap = 0; stride = 0; was = 0; restT = 0; sinceTurn = 0; n = 0; white = 0; fade = 1; nfx = 0; few = undefined; model = undefined; calm = undefined; gait = undefined; leak = undefined; soft = undefined; cold = undefined; flash = undefined; hurt = undefined; kind = undefined; eye = undefined; R = undefined; far = undefined; whole = undefined; shown = undefined; back = undefined; peekT = undefined; drop = undefined; leakN = undefined;      // what is only known later, named here: all of a kind have the same fields in the same order (cast/chain.js)
   // One that is shown as a film, with nothing new about it, only walks on: its springs are all at rest, so three of four steps need no more than the share of its stride (a phone; the fourth looks round for somebody near)
   step(S) {
     const M0 = S.m; if (this.restT > 0.2 && this.few && !this.model && !this.fx.length && this.nap < 3 && M0.hp === this.hp && M0.dir === this.was && M0.flash <= 0 && M0.atkCd <= 0 && M0.daze <= 0 && M0.chill <= 0 && M0.grow >= 1 && Math.abs(M0.kx) < 1 && !S.soft && Math.abs(M0.x - this.x) < 3) {

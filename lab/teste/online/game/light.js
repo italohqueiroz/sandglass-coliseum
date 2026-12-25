@@ -26,19 +26,19 @@ const LOOK = {
   ambUp: '#6a4a98', ambDn: '#2c1740', ambK: 0.20,
   shaft: '#c890cc', shaftK: 0.20,
   torch: '#ff9a4a', blast: '#ff8076', lamp: '#ffb066', jewel: '#ff4f93', gate: '#8c9cff', fuse: '#ff7a3c', teal: '#3fe6cf',
-  player: '#ffd3e2', playerK: 0.62, halo: '#ff86b8', haloK: 0.20,   // owner: the glow around your own nomad looked odd and made the rest seem darker
-  exposure: 1.08, bloom: 0.42, key: 0.34, vignette: 0.44, grain: 0.014,
+  player: '#ffd3e2', playerK: 0.62, halo: '#ff86b8', haloK: 0,   // owner: no glow, halo, trail or motes around your own nomad (0 switches all of them off)
+  exposure: 1.08, bloom: 0.42, key: 0.34, vignette: 0.58, grain: 0.014,
 };
 /* The light is the clock. LOOK above is the magenta hour, and every picture of the scenery is painted once under it; the hours recolour that picture, they never repaint it.
-   key, far: what the hour does to stone near and far (1 = as painted); fire: how strongly the fires count; veil: the night that lies over the cast, from the head down; tone: the four scorpions in the order of NIGHT, on top of it: darker where the light is their own colour */
+   key, far: what the hour does to stone near and far (1 = as painted); fire: how strongly the fires count; haze: the lit air between the ruins and the arena, which keeps the ruins behind and leaves the black to the plane you walk on; veil: the night that lies over the cast, from the head down; tone: the four scorpions in the order of NIGHT, on top of it: darker where the light is their own colour */
 const HOURS = [
-  { name: 'gold', pole: -3, gate: '#5474ff', sky: ['#1a0c12', '#3e1d1c', '#8a4620', '#c47e34', '#965a28', '#2a150c'], glow: ['#ffb45a', 0.19], key: [1.34, 0.79, 0.22], far: [1.16, 0.71, 0.22], shaft: ['#ffc878', 0.20], dust: ['#8a4c22', 0.54], fire: 0.62, air: [0.12, 0.07, 0.035], star: 0.10, sand: '#f4bd6c', wind: 0.55, stone: ['#ffc878', 0.72], shade: ['#6a3220', 0.60],
-    ramp: ['#130907', '#5c2e16', '#cf9440', '#fff1cc'], keyK: 0.52, keep: 0.75, exp: 0.88, bloom: 0.34, vig: 0.62, veil: [150, 78, 30, 0.26, 92, 36, 20, 0.52, 34, 12, 8, 1], rim: '#ffe0a0', tone: [1.45, 1.75, 2.10, 1.40, 0.55, 0.95, 1.0, 1.0, 1.1, 1.25, 1.2, 0.8] },
+  { name: 'gold', pole: -3, gate: '#5474ff', haze: 0.16, sky: ['#180a14', '#421823', '#8f3f24', '#cf803a', '#c07e3c', '#26100f'], glow: ['#ffb45a', 0.17], key: [1.34, 0.70, 0.30], far: [1.28, 0.80, 0.33], shaft: ['#ffc878', 0.20], dust: ['#8a4030', 0.50], fire: 0.62, air: [0.12, 0.07, 0.035], star: 0.10, sand: '#f4bd6c', wind: 0.55, stone: ['#ffc878', 0.72], shade: ['#6a3220', 0.60],
+    ramp: ['#14060e', '#6b3424', '#dd9748', '#fff1cc'], keyK: 0.54, keep: 0.75, exp: 0.82, bloom: 0.31, vig: 0.60, veil: [96, 44, 104, 0.28, 60, 22, 74, 0.54, 26, 8, 28, 1], rim: '#ffe0a0', tone: [1.45, 1.75, 2.10, 1.40, 0.55, 0.95, 1.0, 1.0, 1.1, 1.25, 1.2, 0.8] },
   { name: 'magenta', key: [1, 1, 1], far: [1, 1, 1], fire: 1, air: [0.075, 0.055, 0.10], star: 1, sand: '#f7cdd0', wind: 1, veil: [134, 44, 132, 0.30, 64, 14, 84, 0.58, 14, 4, 32, 1], rim: '#b9a4ee', tone: [1.2, 1.25, 0.95, 1.1, 1, 0.9, 1.1, 1.15, 1.1, 1.1, 1.1, 0.9] },
-  { name: 'night', pole: 3.2, gate: '#7c9cff', sky: ['#01030b', '#051029', '#0f2c58', '#3f7cb0', '#2c5c8c', '#06111f'], glow: ['#86bcf0', 0.20], key: [0.31, 0.82, 1.02], far: [0.30, 0.95, 1.06], shaft: ['#8cc4f4', 0.17], dust: ['#23507c', 0.55], fire: 1.35, air: [0.03, 0.06, 0.11], star: 1.5, sand: '#cfe6ff', wind: 1.3, stone: ['#a8d2ff', 0.60], shade: ['#17396a', 0.62],
-    ramp: ['#030813', '#123256', '#5c96c4', '#eef8ff'], keyK: 0.46, keep: 0.95, exp: 1.05, bloom: 0.46, vig: 0.70, veil: [96, 120, 170, 0.20, 30, 40, 84, 0.44, 4, 8, 26, 0.92], rim: '#d4ecff', tone: [1.15, 1.15, 0.95, 1.1, 1.0, 0.9, 1.1, 1.25, 1.1, 1.1, 1.1, 0.9] },
-  { name: 'last', pole: -3, gate: '#5a86ff', sky: ['#0c0205', '#350609', '#8e1812', '#dc4c24', '#a82c1a', '#1c0504'], glow: ['#ff6a30', 0.20], key: [1.70, 0.36, 0.20], far: [1.25, 0.28, 0.18], shaft: ['#ff8a58', 0.30], dust: ['#8a2412', 0.74], fire: 1.0, air: [0.13, 0.03, 0.02], star: 0, sand: '#ffb074', wind: 1.7, stone: ['#ff7a4a', 0.50], shade: ['#4a0c0c', 0.60],
-    ramp: ['#0c0304', '#5e1210', '#e2553a', '#ffe6cc'], keyK: 0.60, keep: 0.75, exp: 1.14, bloom: 0.42, vig: 0.62, veil: [120, 14, 10, 0.46, 60, 4, 8, 0.74, 16, 0, 4, 1], rim: '#ff8a5c', tone: [1.35, 1.75, 2.30, 0.50, 0.30, 0.62, 0.90, 0.95, 1.0, 1.2, 1.2, 0.8] },
+  { name: 'night', pole: 3.2, haze: 0.12, gate: '#7c9cff', sky: ['#01030b', '#051029', '#0f2c58', '#3f7cb0', '#2c5c8c', '#06111f'], glow: ['#86bcf0', 0.20], key: [0.31, 0.82, 1.02], far: [0.30, 0.95, 1.06], shaft: ['#8cc4f4', 0.17], dust: ['#23507c', 0.55], fire: 1.35, air: [0.03, 0.06, 0.11], star: 1.5, sand: '#cfe6ff', wind: 1.3, stone: ['#a8d2ff', 0.60], shade: ['#17396a', 0.62],
+    ramp: ['#030813', '#123256', '#5c96c4', '#eef8ff'], keyK: 0.46, keep: 0.95, exp: 1.05, bloom: 0.46, vig: 0.88, veil: [96, 120, 170, 0.20, 30, 40, 84, 0.44, 4, 8, 26, 0.92], rim: '#d4ecff', tone: [1.15, 1.15, 0.95, 1.1, 1.0, 0.9, 1.1, 1.25, 1.1, 1.1, 1.1, 0.9] },
+  { name: 'last', pole: -3, haze: 0.29, gate: '#5a86ff', sky: ['#0a0207', '#2c050d', '#841612', '#ee5a24', '#7e1c18', '#160306'], glow: ['#ff6a30', 0.20], key: [1.70, 0.36, 0.20], far: [0.95, 0.24, 0.20], shaft: ['#ff8a58', 0.30], dust: ['#8a2412', 0.74], fire: 1.0, air: [0.13, 0.03, 0.02], star: 0, sand: '#ffb074', wind: 1.7, stone: ['#ff7a4a', 0.50], shade: ['#4a0c0c', 0.60],
+    ramp: ['#0b0207', '#560f16', '#e85a34', '#ffe9cc'], keyK: 0.60, keep: 0.75, exp: 1.16, bloom: 0.42, vig: 0.52, veil: [120, 14, 10, 0.46, 60, 4, 8, 0.74, 16, 0, 4, 1], rim: '#ff8a5c', tone: [1.35, 1.75, 2.30, 0.45, 0.40, 1.10, 0.90, 0.95, 1.0, 1.2, 1.2, 0.8] },
 ];
 const hourAt = T => { const s = (a, b) => { const k = clamp((a - T) / (a - b), 0, 1); return k * k * (3 - 2 * k); }; return s(128, 112) + s(68, 52) + s(11, 9.7); };   // seconds left on the clock to a place in HOURS: 0 gold, 1 magenta, 2 night, 3 the last ten seconds
 const timeLeft = () => G.mode === 'play' || G.mode === 'end' ? clamp(G.time, 0, ROUND_TIME) : ROUND_TIME;   // off stage it is the golden hour a round begins with
@@ -48,8 +48,8 @@ const PHONE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) |
 const TIERS = {
   high:   { mp: PHONE ? 1.35 : 2.6, den: 2, blooms: 4, rim: 1, motes: 2, dpr: 2.5, act: 30, wild: 30, you: 60, hud: 20, back: 0.75, air: 30, live: 2 },
   medium: { mp: 0.9, den: 1.75, blooms: 3, rim: 1, motes: 2, dpr: 2.5, act: 30, wild: 15, you: 60, hud: 20, back: 0.6, air: 30, live: 2 },
-  low:    { mp: 0.5, den: 1.25, blooms: 3, rim: 1, motes: 1, dpr: 2, act: 30, wild: 15, you: 60, hud: 15, back: 0.5, air: 30, live: 1 },
-  mini:   { mp: 0.3, den: 1, blooms: 3, rim: 0, motes: 1, dpr: 2, act: 30, wild: 10, you: 30, hud: 10, back: 0.5, air: 20, live: 0 },   // the governor's last step before the game's own canvas
+  low:    { mp: 0.5, den: 1.25, blooms: 3, rim: 1, motes: 1, dpr: 2, act: 30, wild: 15, you: 60, hud: 12, back: 0.5, air: 30, live: 1 },
+  mini:   { mp: 0.3, den: 1, blooms: 3, rim: 0, motes: 1, dpr: 2, act: 30, wild: 10, you: 30, hud: 8.6, back: 0.5, air: 20, live: 0 },   // the governor's last step before the game's own canvas
 };
 const QQ = QS.get('q') || (QS.has('2d') ? '2d' : 'auto'), QN = parseFloat(QQ);   // ?q=auto|high|medium|low|2d, or a number: high at that share of two pixels per CSS pixel
 const L = { ok: false, on: true, LOOK, TIERS, PHONE, stats: { draws: 0, sprites: 0, fx: 0, lights: 0, texMB: 0, rtMB: 0, cast: [0, 0] }, q: QN > 0 && QQ !== '2d' ? QN : 0, hideHud: false, hideTags: false, castGL: false,
@@ -120,7 +120,7 @@ void main(){
   }
   float nl=length(n.xy); n=normalize(n);
   vec4 LL,L1; lights(LL,L1); LL*=p2.y; vec2 D=L1.xy*p2.y; float Y=dot(LL.rgb,vec3(.3,.59,.11))+1e-4; D/=Y+.002;
-  bool arena=p4.w>.5; float sh=1.,uao=1.,sink=1.; if(arena){ sh=1.-min(L1.z,1.); uao=1.-min(L1.w,1.); float g=vW.y-uGround; if(g>0.) sink=exp(-g/170.)*.62+.38; }
+  bool arena=p4.w>.5; float sh=1.,uao=1.,sink=1.; if(arena){ sh=1.-min(L1.z,1.); uao=1.-min(L1.w,1.); float g=vW.y-uGround; if(g>0.) sink=exp(-g/88.)*.84+.16; }
   if(p5.z>.5) uao=1.;
   float ndl=max(dot(n,uMoonDir),0.);
   float lum=dot(alb,vec3(.3,.59,.11)); alb=mix(vec3(lum),alb,p4.x>8.?1.:p5.y)*p3.rgb;
@@ -148,7 +148,7 @@ const PLA_IN = `in highp vec2 vUv; in highp vec2 vCss; flat in highp vec4 p2; fl
 const FAR_FS = HEADM + PLA_IN + `uniform sampler2D uT0,uL1,uSkyT;   // p2: alpha, fog, share of the arena's lights, ripple; p3: sway, the hour's tint (a lit window keeps its own colour)
 void main(){ vec4 a=texture(uT0,vUv)*p2.x; highp vec2 s=gl_FragCoord.xy/uRes; vec3 c=a.rgb*2.; c*=mix(p3.yzw,vec3(1.),clamp((c.r-1.7*c.b)*14.,0.,1.)); if(p2.z>0.) c+=c*texture(uL1,s).rgb*p2.z; if(p2.y>0.) c=mix(c,texture(uSkyT,s).rgb*a.a,p2.y); o=vec4(c,a.a); }`;
 const NEAR_FS = HEADM + PLA_IN + `uniform sampler2D uT0,uT1,uL0; uniform vec3 uKeyT,uFireT;   // the colour of the hour on what the moon lit, the strength of the fires on what they lit
-void main(){ vec4 a=texture(uT0,vUv),d=texture(uT1,vUv); o=vec4(a.rgb*mix(uKeyT,uFireT,d.a)+d.rgb*texture(uL0,gl_FragCoord.xy/uRes).rgb*2.,a.a); }`;
+void main(){ float soft=p2.x<1.?.7:0.; vec4 a=texture(uT0,vUv,soft),d=texture(uT1,vUv,soft); vec3 L=texture(uL0,gl_FragCoord.xy/uRes).rgb; o=vec4(a.rgb*mix(uKeyT,uFireT,d.a)*p2.x+d.rgb*L*2.+p3.yzw*a.a*(1.+L),a.a); }`;   // p2.x, p3.yzw: how much of the picture the air leaves, and the air itself, lit by whatever burns: only what stands behind the arena has any
 const FOG_FS = HEADM + NOISE_T + PLA_IN + `uniform sampler2D uL1; uniform highp float uTime;   // p2: colour, strength; p3: sway, seed, speed, share of light
 void main(){ float n=fbm(vec2(vCss.x*.006+p3.y+uTime*p3.z,vCss.y*.016+uTime*.012)),v=vUv.y,b=smoothstep(0.,.45,v)*(1.-smoothstep(.55,1.,v));
   float a=b*smoothstep(.28,.72,n)*p2.w; vec3 c=p2.rgb; if(p3.w>0.) c+=texture(uL1,gl_FragCoord.xy/uRes).rgb*p3.w; o=vec4(c*a,a); }`;
@@ -175,9 +175,9 @@ void main(){ vec2 p=(vUv*2.-1.)*1.05; p.y=-p.y; float r=length(p); vec3 n=vec3(p
   float moon=lit*(1.12-.40*sea)*(.86+.28*fbm(q*7.))+ray*lit*.35+.035*(1.-sea*.5); float sun=pow(max(1.-r*r,0.),.20)*(.90+.10*fbm(q*3.));
   float ring=exp(-pow((r-.955)*26.,2.))*(.55+.45*smoothstep(-.6,.9,dot(normalize(p),vec2(.8,.6))))+exp(-pow((r-.94)*44.,2.))*.6; o=vec4(moon*.62,sun*.7,ring*.7,1.-smoothstep(.965,.995,r)); }`;
 const ORB_FS = HEADM + PLA_IN + `uniform sampler2D uT0,uSkyT; uniform vec3 uSandC;   // p2: how much moon, sun, eclipse; how much cloud lies over it. p3.yzw: tint
-void main(){ vec4 a=texture(uT0,vUv),s=texture(uSkyT,gl_FragCoord.xy/uRes); vec3 c=p3.yzw*(a.r*1.6)*p2.x+uSandC*vec3(1.5,1.2,.9)*a.g*1.45*p2.y+uSandC*vec3(1.6,.8,.5)*a.b*2.4*p2.z; c=mix(c,s.rgb,min(s.a*p2.w,.85)*(1.-.6*p2.z)); o=vec4(c*a.a,a.a); }`;
+void main(){ vec4 a=texture(uT0,vUv),s=texture(uSkyT,gl_FragCoord.xy/uRes); vec3 c=p3.yzw*(a.r*1.6)*p2.x+uSandC*vec3(1.5,1.2,.9)*a.g*1.28*p2.y+uSandC*vec3(1.6,.8,.5)*a.b*2.4*p2.z; c=mix(c,s.rgb,min(s.a*p2.w,.85)*(1.-.6*p2.z)); o=vec4(c*a.a,a.a); }`;
 const MON_BAKE = HEAD + NOISE + `
-in vec2 vUv; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform float uAsp;   // the great hourglass, turned on a lathe. o0: light, shade, shine (roots), solid; o1: inside of the bulbs, cracks, glass, glass coverage
+in vec2 vUv; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform float uAsp;   // the great hourglass, turned on a lathe. o0: light, shade, shine (roots), solid; o1: inside of the bulbs, how cracked (1 = the middle of a crack), glass, glass coverage
 const vec3 L=vec3(.700,.520,.489); float d3,sp,am;
 float bulb(float y){ float t=abs(y-.5)/.366; if(t>=1.) return 0.; float s=t/.74; s=mix(min(s,1.),smoothstep(0.,1.,s),.62); return .028+.345*s-.085*smoothstep(.70,1.,t)*smoothstep(.70,1.,t); }
 float cap(float y){   // half width of the crown, from its tip down
@@ -185,13 +185,16 @@ float cap(float y){   // half width of the crown, from its tip down
   if(y<.090) return .452+.012*sqrt(max(0.,1.-pow((y-.084)/.006,2.))); if(y<.098) return .425; if(y<.120) return .474; if(y<.128) return .452; if(y<.137) return .412; return 0.; }
 float foot(float y){ if(y<.864) return 0.; if(y<.872) return .412; if(y<.880) return .452; if(y<.902) return .474; if(y<.910) return .435; if(y<.930) return .462+.018*sqrt(max(0.,1.-pow((y-.920)/.010,2.))); if(y<.965) return .485; return .512; }
 void shade(float nx,float sl,float gl,float ao){ vec3 n=normalize(vec3(nx,sl,sqrt(max(1.-nx*nx,.0004)))); d3=pow(max(dot(n,L),0.),1.5)*1.12*ao; float s=max(dot(reflect(-L,n),vec3(0,0,1)),0.); sp=pow(s,gl)*ao; am=(.40+.36*n.y)*ao*(.6+.4*n.z)+.10*pow(max(-nx,0.),3.); }
-void main(){ float x=vUv.x-.5,y=vUv.y,g=fbm(vUv*vec2(34.,60.)),ed=.006; vec3 lit=vec3(0); float A=0.; vec4 B=vec4(0,1,0,0);
+void main(){ float x=vUv.x-.5,y=vUv.y,g=fbm(vUv*vec2(34.,60.)),ed=.006,tx=fwidth(vUv.x); vec3 lit=vec3(0); float A=0.; vec4 B=vec4(0);
   // the two posts behind
   for(int k=0;k<2;k++){ float s=k==0?-1.:1.,q=(x-s*.235)/.013; if(abs(q)<1.&&y>.13&&y<.87){ shade(q,0.,12.,.5); lit=vec3(d3,am,0.)*.6; A=smoothstep(1.,.7,abs(q)); } }
   float R=bulb(y); if(R>0.){ float q=x/R,in1=1.-smoothstep(1.-ed/R,1.,abs(q)); float f=pow(min(abs(q),1.),3.2); B.r=1.-smoothstep(.93-ed/R,.93,abs(q)); B.b=f; B.a=in1; lit*=mix(1.,.45,in1);
     float t=abs(y-.5)/.366, w=smoothstep(.54,.60,q)*(1.-smoothstep(.70,.76,q))*smoothstep(.52,.62,t)*(1.-smoothstep(.80,.90,t)), w2=smoothstep(-.80,-.76,q)*(1.-smoothstep(-.74,-.70,q))*smoothstep(.62,.7,t)*(1.-smoothstep(.75,.85,t));
     lit.z=max(lit.z,w*(.42+.5*smoothstep(.55,.85,t))*step(.02,abs(t-.70))+w2*.30+in1*pow(min(abs(q),1.),16.)*(q>0.?.55:.22));
-    vec2 c=vec2(x/uAsp*uAsp,(y-.5)/uAsp)*1.; float far=length(c)*1.05, best=1.; for(int k=0;k<2;k++){ vec2 p=c*(k==0?4.6:9.5)+vec2(fbm(c*5.)*1.3,fbm(c*5.+9.)*1.3)+float(k)*17.; vec2 gq=floor(p),fr=fract(p); float a1=9.,a2=9.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 n=vec2(i,j),z=n+vec2(h21(gq+n),h21(gq+n+5.3))-fr; float e=dot(z,z); if(e<a1){ a2=a1; a1=e; } else if(e<a2) a2=e; } float edge=sqrt(a2)-sqrt(a1); if(edge<(k==0?.046:.036)*(1.5-far)) best=min(best,far+(k==0?0.:.30+.5*h21(gq+2.))+.10*h21(gq)); } B.g=clamp(best,0.,1.); }
+    vec2 c=vec2(x,(y-.5)/uAsp); float far=length(c)*1.05; for(int k=0;k<2;k++){ float sc=k==0?3.4:7.6,e=9.,b=9.; vec2 p=c*sc+vec2(fbm(c*7.),fbm(c*7.+9.))*(k==0?.42:.7)+float(k)*17.+3.1,gq=floor(p),fr=fract(p),mr=vec2(0),mg=vec2(0);
+      for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 n=vec2(i,j),z=n+vec2(h21(gq+n),h21(gq+n+5.3))-fr; float q2=dot(z,z); if(q2<e){ e=q2; mr=z; mg=n; } }
+      for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++){ vec2 n=mg+vec2(i,j),z=n+vec2(h21(gq+n),h21(gq+n+5.3))-fr,v=z-mr; if(dot(v,v)>1e-5) b=min(b,dot(.5*(mr+z),normalize(v))); }
+      float w2=max((k==0?.0118:.0074)*(1.45-far),tx*(k==0?1.7:1.5)); B.g=max(B.g,(k==0?1.:.5)*(1.-smoothstep(0.,w2,b/sc))); } }
   // the brass hoop at the waist, seen a little from above
   { float e=length(vec2(x/.418,(y-.5)/.0165)),w=.0042/.0165; float h=1.-smoothstep(w*.6,w,abs(e-1.)); if(h>0.&&(y>.5||R<=0.||abs(x)>R)){ shade(clamp(x/.43,-.98,.98),.5,14.,y>.5?1.:.5); lit=mix(lit,vec3(d3*1.1,am,sp*.8),h); A=max(A,h); } }
   // the two posts in front: a swelling shaft, with rings
@@ -201,16 +204,16 @@ void main(){ float x=vUv.x-.5,y=vUv.y,g=fbm(vUv*vec2(34.,60.)),ed=.006; vec3 lit
   float C=y<.5?cap(y):foot(y); if(C>0.&&abs(x)<C){ float e=.0012,C2=y<.5?cap(y+e):foot(y+e),C1=y<.5?cap(y-e):foot(y-e),sl=clamp((C2-C1)/(2.*e)*uAsp,-2.2,2.2); if(C2<=0.||C1<=0.) sl=C2<=0.?-1.2:1.2; float q=x/C,an=asin(clamp(q,-1.,1.)),cv=1.;
     bool band=y>.098&&y<.120||y>.880&&y<.902; if(band){ float m=y<.5?(y-.109)/.011:(y-.891)/.011,u=(fract(an*6.2)-.5)*2.; cv=1.-.42*smoothstep(.10,.0,abs(abs(m)*.9-abs(u)*.9)-.02)*step(abs(m),.86)*step(abs(u),.9); }   // sandglasses carved round the rim
     else if(y>.045&&y<.078) cv=1.-.30*smoothstep(.36,.5,abs(fract(an*5.5)-.5)); else if(y>.932) cv=1.-.34*smoothstep(.012,.0,abs(fract(an*3.5+(y>.965?.5:0.))-.5)-.0)-.3*smoothstep(.0025,.0,abs(y-.965));
-    shade(q,sl,18.,cv*(.80+.36*g)); float ao=y<.5?1.:smoothstep(.862,.872,y); lit=vec3(d3*ao,am*ao,sp*.55*ao); A=1.-smoothstep(1.-ed*.6/C,1.,abs(q)); B=vec4(0,1,0,0); }
+    shade(q,sl,18.,cv*(.80+.36*g)); float ao=y<.5?1.:smoothstep(.862,.872,y); lit=vec3(d3*ao,am*ao,sp*.55*ao); A=1.-smoothstep(1.-ed*.6/C,1.,abs(q)); B=vec4(0); }
   if(y>.137&&y<.20&&R>0.) lit*=mix(.45,1.,smoothstep(.137,.20,y)); o0=vec4(sqrt(clamp(lit,0.,1.)),A); o1=B; }`;
 const MON_FS = HEADM + NOISE_T + PLA_IN + `uniform sampler2D uT0,uT1,uSkyT; uniform highp float uTime; uniform vec3 uKeyC,uAmbC,uSandC;   // p2: alpha, fog, share of the round still to run, cracks (0..1)
-void main(){ vec4 A=texture(uT0,vUv),B=texture(uT1,vUv,-1.6); vec3 k=A.rgb*A.rgb; highp float x=vUv.x-.5,y=vUv.y; float u=p2.z,d=1.-u;
-  float yT=mix(.462,.205,pow(u,.60))+.030*exp(-x*x*70.)*(1.-.5*u),yB=mix(.856,.655,pow(d,.72))+(sqrt(x*x+.0010)-.0316)*.40+.004*sin(x*60.); bool up=y<.5; float z=up?y-yT:y-yB,s=smoothstep(-.0035,.0035,z)*B.r;
-  float gr=vn(vUv*vec2(260.,480.)); vec3 sc=uSandC*(.20+.42*smoothstep(-.32,.30,x+(up?0.:-.05))+.55*exp(-max(z,0.)*70.)*smoothstep(-.35,.25,x)+.10*(gr-.5));
-  float fall=up?0.:(1.-smoothstep(.0022,.0062,abs(x+.0016*sin(y*70.-uTime*9.))))*step(y,yB+.004)*step(.02,u+.001)*(.75+.5*vn(vec2(3.,y*46.-uTime*22.))); float dust=up?0.:exp(-pow((y-yB)*26.,2.)-x*x*130.)*.5*step(.004,u);
+void main(){ vec4 A=texture(uT0,vUv),B=texture(uT1,vUv); vec3 k=A.rgb*A.rgb; highp vec2 px=fwidth(vUv); highp float x=vUv.x-.5,y=vUv.y; float u=p2.z,d=1.-u;
+  float yT=mix(.462,.205,pow(u,.60))+.030*exp(-x*x*70.)*(1.-.5*u),yB=mix(.856,.655,pow(d,.72))+(sqrt(x*x+.0010)-.0316)*.40+.004*sin(x*60.); bool up=y<.5; float z=up?y-yT:y-yB,s=smoothstep(-px.y,px.y,z)*B.r;
+  float gr=vn(vUv*vec2(64.,110.)); vec3 sc=uSandC*(.20+.42*smoothstep(-.32,.30,x+(up?0.:-.05))+.55*exp(-max(z,0.)*70.)*smoothstep(-.35,.25,x)+.10*(gr-.5));
+  float fall=up?0.:(1.-smoothstep(.0022,max(.0062,px.x*1.3),abs(x+.0016*sin(y*70.-uTime*9.))))*step(y,yB+.004)*step(.02,u+.001)*(.75+.5*vn(vec2(3.,y*46.-uTime*22.))); float dust=up?0.:exp(-pow((y-yB)*26.,2.)-x*x*130.)*.5*step(.004,u);
   float al=B.a*(.20+.38*B.b); vec3 c=(uAmbC*(.30+.55*B.b)+uKeyC*B.b*(.10+.42*smoothstep(-.1,.4,x)))*al; c=mix(c,sc,s*.94); al=mix(al,1.,s*.94); c+=uSandC*(fall*1.5+dust*.55)*B.r;
   c=mix(c,uKeyC*k.r+uAmbC*k.g,A.a); al=mix(al,1.,A.a); c+=uKeyC*k.b*(A.a>.5?.75:.60);
-  if(p2.w>0.){ float w=p2.w*1.25,cr=smoothstep(w,w-.10,B.g)*step(B.g,.985)*B.a; c+=vec3(2.1,.95,.36)*cr*(1.+1.2*smoothstep(w-.16,w,B.g))+uSandC*vec3(1.,.55,.3)*B.a*p2.w*(.05+.34*B.b+.22*exp(-abs(y-.5)*9.)); }
+  if(p2.w>0.){ float g=B.g,w=p2.w*1.25,at=length(vec2(x,(y-.5)*1.923))*1.18,cr=g*smoothstep(w,w-.12,at+(1.-g)*.22)*B.a; c+=vec3(1.75,.80,.30)*cr*(1.+.8*smoothstep(w-.16,w,at))+uSandC*vec3(1.,.55,.3)*B.a*p2.w*(.05+.34*B.b+.22*exp(-abs(y-.5)*9.)); }
   vec3 sky=texture(uSkyT,gl_FragCoord.xy/uRes).rgb; float f=p2.y+(.95-p2.y)*smoothstep(.70,1.02,y)*.72; c=mix(c,sky*al,f); o=vec4(c,al)*p2.x; }`;
 const DUNE_BAKE = HEAD + NOISE + `
 in vec2 vUv; out vec4 o; uniform vec2 uSize; uniform vec4 uD; uniform vec3 uLitC,uDimC;   // one range of dunes that repeats sideways. uD: how high (px), seed, how many, how wide
@@ -243,7 +246,7 @@ void main(){ int k=int(vS.y+.5); float r=length(vP),a; vec3 c=vC.rgb; highp floa
   ` + FX_OUT;
 const FXN_FS = HEADM + NOISE_T + FX_IN + `uniform highp float uTime;
 void main(){ int k=int(vS.y+.5); float r=length(vP),a; vec3 c=vC.rgb;
-  if(k==4){ float n=fbm(vP*1.7+vS.z*7.); a=smoothstep(1.,.15,r+(n-.5)*.9)*.75; c*=.72+.7*n-.25*vP.y; }                                        // dust and smoke
+  if(k==4){ float n=fbm(vP*1.7+vS.z*7.); a=smoothstep(1.,.15,r+(n-.5)*.9)*.75*smoothstep(1.,.74,r); c*=.72+.7*n-.25*vP.y; }                                        // dust and smoke
   else if(k==6){ vec2 q=vP; float d=r, an=atan(q.y,q.x); float t=clamp((an+1.25)/2.5,0.,1.); float w=.30*sin(t*3.14159)*mix(.35,1.,t); float e=.92-d; a=smoothstep(0.,.05,e)*smoothstep(w,w*.12,e)*step(abs(an),1.25)*(.35+.65*t); }   // the arc of a blow
   else if(k==7){ highp vec2 q=vP; q.y=.62-q.y*.95; float n=vn(vec2(q.x*2.4+vS.z*9.,q.y*2.2+uTime*-5.2))+.5*vn(vec2(q.x*5.,q.y*4.6+uTime*-9.+vS.z)); q.x+=(n-.72)*.42*smoothstep(-.1,1.3,q.y); float w=.40*sqrt(max(1.-q.y/1.42,0.))*smoothstep(-.32,.12,q.y); float d=abs(q.x)/max(w,.001); a=smoothstep(1.,.25,d)*step(-.32,q.y); float h=smoothstep(.95,.0,d+q.y*.42); c=mix(vC.rgb,vec3(1.,.82,.45)*max(vC.r,max(vC.g,vC.b)),h); a*=.65+h*1.3; }   // flame
   else { highp float an=atan(vP.y,vP.x),sw=an*2.+log(r+.08)*5.*sign(vS.z)-uTime*1.9*sign(vS.z); float n=fbm(vec2(cos(sw),sin(sw))*1.3+r*3.+uTime*.12); float arm=pow(.5+.5*sin(sw+n*2.4),2.2); a=(1.-smoothstep(.86,1.,r))*(.10+arm*n*1.7*smoothstep(1.05,.2,r)+exp(-r*r*9.)*1.15+exp(-pow((r-.93)*14.,2.))*.35)*abs(vS.z); }   // mirage pane
@@ -558,7 +561,7 @@ function small(k) {   // ropes, pennants, props and gates: a few pictures, every
   BEHIND.length = BEFORE.length = RUINED.length = 0; const add = (kind, x, y, w, h, o, back, more) => JOBS.push({ kind, x, y, w, h, o, back, cw: Math.ceil(w * k), ch: Math.ceil(h * k), art: art[kind], ...more });
   const art = { rope: () => bake(20, 178, k, 0, () => envDrawRope(172), { noEm: true }), pen0: () => bake(20, 26, k * 1.2, 0, () => pennant(0), { noEm: true }), pen1: () => bake(20, 26, k * 1.2, 0, () => pennant(1), { noEm: true }), gate: () => bake(72, 100, k, 0, () => { ctx.translate(36, 90); envDrawGate(); }) };
   for (const q of ['cactus', 'pot', 'lamp', 'rubble']) art[q] = () => bake(60, 70, k * 1.2, q === 'rubble' ? 1 : 0, () => { ctx.translate(30, 63); envDrawPropArt(q); });
-  for (const n in RUINS) { const q = RUINS[n]; art['ru_' + n] = () => bake(q.w, q.h, k * 0.8, 1, () => q.draw(), { noEm: true, seed: q.w }); }
+  for (const n in RUINS) { const q = RUINS[n]; art['ru_' + n] = () => bake(q.w, q.h, k * 0.8, n === 'ring' ? 0 : 1, () => q.draw(), { noEm: true, seed: q.w }); }
   const ruin = (n, x, y, more) => { const q = RUINS[n]; JOBS.push({ kind: 'ru_' + n, x: x - q.w / 2, y, w: q.w, h: q.h, back: 2, more, ...{ more: { ...more, cuts: CUTS[n] && CUTS[n].map(([a, b, c, d]) => [a / q.w, b / q.h, c / q.w, d / q.h]) } }, o: n === 'drape' ? { recv: 0, arena: 0, moon: 0.5, noao: 1, sat: 0.7, rim: 1.2, r: 0.16, g: 0.10, b: 0.22 } : { recv: 0, arena: 0, moon: 0.62, noao: 1, sat: 0.5, rim: 1.5, r: 0.115, g: 0.082, b: 0.19 }, cw: Math.ceil(q.w * k * 0.8), ch: Math.ceil(q.h * k * 0.8), art: art['ru_' + n] }); };
   for (const [x, y] of HANG) ruin('drape', x, y + 640 + 110, { s: spring('drape', x, y + 930), gale: 5, ripple: 1 }); for (const [n, x] of STANDS) ruin(n, x, GROUND - RUINS[n].h + 160);
   art.lantern = () => bake(24, 44, k * 1.2, 0, () => { ctx.translate(12 - P[5].w * LANTERN[0], -36); ctx.beginPath(); ctx.rect(P[5].w * LANTERN[0] - 12, 45, 24, 36); ctx.clip(); envDrawTier(P[5]); }); for (const f of LANTERN) add('lantern', P[5].x + P[5].w * f - 12, P[5].y + 36, 24, 44, { ...STONE, noao: 1 }, 0, { more: { s: spring('lantern', P[5].x + P[5].w * f, P[5].y + 66), gale: 0.9 } });
@@ -625,16 +628,17 @@ function cell(wx, wy, l, r, t, b, draw) {   // paints one actor; returns where i
   draw(); c.restore(); cast.x += w + 12; cast.row = Math.max(cast.row, h); cast.used = Math.max(cast.used, y + h);
   return { x: wx - l, y: wy - t, w: w / k, h: h / k, u0: x / 2048, v0: y / cast.H, u1: (x + w) / 2048, v1: (y + h) / cast.H };
 }
+const bent = (c, m) => { const b = c && struck(m); return b && b.k ? { x: m.x + (c.x - m.x) * b.sx, y: m.y + (c.y - m.y) * b.sy, w: c.w * b.sx, h: c.h * b.sy, u0: c.u0, v0: c.v0, u1: c.u1, v1: c.v1 } : c; };   // FEEL
 const put = (c, o) => { if (c) spr(tex.cast, X(c.x), Y(c.y), c.w * SCALE, c.h * SCALE, o, c.u0, c.v0, c.u1, c.v1); };
-const REACH = { whip: 176, staff: 92, hammer: 96, hook: 100, rod: 92, bow: 80 };
+const REACH = { whip: 176, staff: 92, hammer: 96, hook: 100, rod: 132, fan: 94, bow: 80 };
 const CAST = { mon: [], pick: [], bomb: [], fight: [], fly: [], snare: [], shot: [], gemf: [] };
 function paintCast() {
   const main = ctx, g0 = glow, s0 = shadow, half = W / SCALE / 2; for (const k in CAST) CAST[k].length = 0;
   cellOpen(); missed.length = 0; ctx = cast.x2; glow = noop; shadow = noop; drawPart = 1;   // light, halos and contact shadows are made on the GPU
   const seen = (x, m) => Math.abs(x - G.cam.x) < half + m;
   try {
-    for (const f of G.fighters) { if (!seen(f.x, 110)) continue; const r = (f.swingT > 0 && REACH[f.weapon.id]) || 84; CAST.fight.push({ f, c: cell(f.x, f.y, r, r, 124, 16, () => drawFighter(f)) }); }
-    for (const m of G.monsters) { if (!seen(m.x, 60)) continue; const r = m.r * 1.5 + 26; CAST.mon.push({ m, c: cell(m.x, m.y, r, r, m.r * 2 + 34, 14, () => drawMonster(m)) }); }
+    for (const f of G.fighters) { if (!seen(f.x, 110)) continue; const r = (f.swingT > 0 && REACH[f.weapon.id]) || 84; CAST.fight.push({ f, c: cell(f.x, f.y, r, r, f.bomb ? 134 : 124, f.swingT > 0 ? 40 : f.grounded ? 16 : 30, () => drawFighter(f)) }); }
+    for (const m of beastCast()) { if (!seen(m.x, 60)) continue; const r = m.r * 1.5 + 26; CAST.mon.push({ m, c: cell(m.x, m.y, ...beastCell(m, r, m.r * 2 + 34, 14), () => drawMonster(m)) }); }   // BEASTS
     for (const b of G.bombs) if (seen(b.x, 50)) CAST.bomb.push({ b, c: cell(b.x, b.y, 48, 48, b.tele > 0 ? 142 : 62, 14, () => bombLit(b)) });
     for (const b of G.flying) CAST.fly.push({ b, c: cell(b.x, b.y, 28, 28, 28, 28, () => bombArt(b.x, b.y, 11.5, 2, b.spin)) });
     for (const s of G.snares) CAST.snare.push({ s, c: cell(s.x, s.y, 54, 54, 22, 22, () => fxDrawSnare(s)) });
@@ -689,7 +693,7 @@ function living(t) {
   S.duck = Math.max(0, S.duck - dt * 0.8); S.cheer = Math.max(0, S.cheer - dt * 0.7); const end = clamp((10.5 - timeLeft()) / 1, 0, 1) * (G.mode === 'play' ? 1 : 0); for (let i = 0; i < 3; i++) { const hop = Math.abs(Math.sin(t * (5.2 + i * 0.7) + i * 2)), want = CALM ? 0 : Math.min(1, S.duck * 1.6) * 13 - Math.max(S.cheer, end) * (3 + 6 * hop) * (1 - Math.min(1, S.duck * 1.6)) + Math.sin(t * 0.7 + i * 2.1) * 0.7; CROWD[i] += (want - CROWD[i]) * Math.min(1, dt * 14); }
   if (S.live > 0) S.live -= dt; if (S.live > 0) for (const p of S.puffs) if (p.t < p.life) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k) p.vy += 620 * dt; else { p.vx *= 1 - 3.4 * dt; p.vy *= 1 - 2 * dt; } }
   // the fronds in the top corners draw back from whoever is up there
-  if (plenty && tick % 3 === 0) { const q = Math.min(1, W / 520) * 1.08; for (let i = 0; i < 2; i++) { const near = (x, y) => { const sx = X(x), sy = Y(y); return sy < 236 * q + 16 && (i ? sx > W - 200 * q : sx < 200 * q) && sy > -20; }; let hide = false; for (const f of men) if (near(f.x, f.y - 90)) hide = true; for (const m of G.monsters) if (near(m.x, m.y - 30)) hide = true; for (const b of G.bombs) if (near(b.x, b.y - 40)) hide = true; for (const b of G.flying) if (near(b.x, b.y)) hide = true; VEILED[i] += ((hide ? 0 : 1) - VEILED[i]) * Math.min(1, dt * 15); } }
+  if (plenty && W > 520 && tick % 3 === 0) { const q = Math.min(1, W / 520) * 1.08; for (let i = 0; i < 2; i++) { const near = (x, y) => { const sx = X(x), sy = Y(y); return sy < 236 * q + 16 && (i ? sx > W - 200 * q : sx < 200 * q) && sy > -20; }; let hide = false; for (const f of men) if (near(f.x, f.y - 90)) hide = true; for (const m of G.monsters) if (near(m.x, m.y - 30)) hide = true; for (const b of G.bombs) if (near(b.x, b.y - 40)) hide = true; for (const b of G.flying) if (near(b.x, b.y)) hide = true; VEILED[i] += ((hide ? 0 : 1) - VEILED[i]) * Math.min(1, dt * 15); } }
 }
 function breath() { if (LIVE.live > 0) for (const p of LIVE.puffs) if (!p.k && p.t < p.life) { const u = p.t / p.life; wf(p.x, p.y - u * 4, p.r * (0.7 + 1.5 * u) * 1.5, p.r * (0.7 + 1.1 * u), D2.grit, 0.40 * (1 - u) * (1 - u), 0, S_DUST, p.r + p.x * 0.01, 0); } }   // the dust of footsteps and landings
 function shed(t) {   // grains, and sand on the wind
@@ -700,9 +704,9 @@ function shed(t) {   // grains, and sand on the wind
 const FLOCK = [[-1, 448, 567], [1, 476, 576], [1, 24, 567], [-1, 1192, 567], [-1, 543, 730], [1, 566, 713]].map(([d, x, y], i) => ({ d, x, y, i, gone: -99, back: -99, to: 0 }));
 function startle(b, x, t) { if (t < b.back) return; b.to = Math.sign(b.x - x || 1) * (240 + b.i * 60); b.gone = t + 0.05 + b.i * 0.045; b.back = b.gone + 9 + b.i * 1.3; }
 function birds(t, rx, ry) {
-  if (!TIERS[L.tier].live) return; for (const b of FLOCK) { if (b.gone > t + 20) b.gone = b.back = -99; const out = (t - b.gone) / 2.6, home = (b.back - t) / 2.4; let x = b.x, y = b.y, fly = 0; if (out >= 0 && t < b.back) { const u = Math.min(1, Math.min(out, home)); if (u >= 1) continue; const e = u * u * (3 - 2 * u); x += b.to * e; y -= 330 * Math.pow(u, 0.8); fly = 1; } else for (const f of G.fighters) if (Math.abs(f.x - x - rx) < 46 && Math.abs(f.y - y - ry) < 70) startle(b, f.x, t);
-    x += rx; y += ry; if (Math.abs(x - G.cam.x) > W / SCALE / 2 + 20) continue; const c = INKY, dir = fly ? Math.sign(b.to) * (home < out ? -1 : 1) : b.d; if (fly) { const w = 0.30 + Math.sin(t * 19 + b.i * 2) * 0.72; wf(x, y, 8, 4.2, c, 1, dir * -0.30, S_SHADE, 0, 0); wf(x + dir * 6, y - 2, 3.6, 3, c, 1, 0, S_SHADE, 0, 0); for (const s of [-1, 1]) { const cw = Math.cos(w), sw = Math.sin(w); wf(x + s * 5 * cw, y - 1 - 5 * sw, 6.4, 5.4, c, 1, -s * w, S_BEAM, 0, 0); wf(x + s * (10 * cw + 3), y - 1 - 10 * sw + 0.6, 4.6, 3.2, c, 1, -s * (w - 0.7), S_BEAM, 0, 0); } }
-    else { const peck = Math.max(0, Math.sin(t * 0.9 + b.i * 1.9) * 6 - 5) * 0.9, bob = Math.sin(t * 2 + b.i) * 0.3; wf(x, y - 5.5 + bob, 9.5, 7, c, 1, dir * -0.5, S_SHADE, 0, 0); wf(x, y - 5.5 + bob, 6.5, 4.6, c, 1, dir * -0.5, S_SHADE, 0, 0); wf(x + dir * (4.6 + peck), y - 10.6 + peck * 5 + bob, 5, 5, c, 1, 0, S_SHADE, 0, 0); wf(x + dir * (8.4 + peck), y - 10.2 + peck * 6 + bob, 3, 1.5, c, 1, dir * 0.2, S_BEAM, 0, 0); wf(x - dir * 8, y - 2.4 + bob, 6, 2.6, c, 1, dir * -0.35, S_BEAM, 0, 0); } }
+  if (!TIERS[L.tier].live) return; for (const b of FLOCK) { if (b.gone > t + 20) b.gone = b.back = -99; const out = (t - b.gone) / 2.6, home = (b.back - t) / 2.4; let x = b.x, y = b.y, fly = 0; if (out >= 0 && t < b.back) { const u = Math.min(1, Math.min(out, home)); if (u >= 1) continue; const e = u * u * (3 - 2 * u); x += b.to * e; y -= 330 * Math.pow(u, 0.8); fly = 1; } else if (Math.abs(x + rx - G.cam.x) > W / SCALE / 2 + 20) continue; else for (const f of G.fighters) if (Math.abs(f.x - x - rx) < 46 && Math.abs(f.y - y - ry) < 70) startle(b, f.x, t);
+    x += rx; y += ry; if (Math.abs(x - G.cam.x) > W / SCALE / 2 + 20) continue; const c = fly ? INKY : D2.bird, c2 = D2.beak, dir = fly ? Math.sign(b.to) * (home < out ? -1 : 1) : b.d; if (fly) { const w = 0.30 + Math.sin(t * 19 + b.i * 2) * 0.72; wf(x, y, 9.5, 4.6, c, 1, dir * -0.22, S_SHADE, 0, 0); wf(x + dir * 6.4, y - 1.6, 5, 3.6, c, 1, 0, S_SHADE, 0, 0); for (let s = -1; s < 2; s += 2) { const cw = Math.cos(w), sw = Math.sin(w), o = w - 0.62; wf(x + s * 6 * cw, y - 1 - 6 * sw, 10.5, 5, c, 1.7, -s * w, S_SHADE, 0, 0); wf(x + s * (11 * cw + 6 * Math.cos(o)), y - 1 - 11 * sw - 6 * Math.sin(o), 11, 3.6, c, 1.7, -s * o, S_SHADE, 0, 0); } }   // an arm and a hand to each wing, soft, so they join into one tapering blade
+    else { const peck = Math.max(0, Math.sin(t * 0.9 + b.i * 1.9) * 6 - 5) * 0.9, bob = Math.sin(t * 2 + b.i) * 0.3; wf(x, y - 5.5 + bob, 9.5, 7, c, 1, dir * -0.5, S_SHADE, 0, 0); wf(x, y - 5.5 + bob, 6.5, 4.6, c, 1, dir * -0.5, S_SHADE, 0, 0); wf(x + dir * (4.6 + peck), y - 10.6 + peck * 5 + bob, 5, 5, c, 1, 0, S_SHADE, 0, 0); wf(x + dir * (8.4 + peck), y - 10.2 + peck * 6 + bob, 3, 1.5, c2, 1, dir * 0.2, S_BEAM, 0, 0); wf(x - dir * 8, y - 2.4 + bob, 6, 2.6, c2, 1, dir * -0.35, S_BEAM, 0, 0); } }
 }
 
 /* ---------- one frame ---------- */
@@ -714,15 +718,17 @@ const D0 = {}, D2 = {}, RAW = [];   // D0: the look the scenery is painted under
 function parseLook() {
   D0.moon = mulc(lin(LOOK.moon), LOOK.moonK); D0.up = mulc(lin(LOOK.ambUp), LOOK.ambK * 2.2); D0.dn = mulc(lin(LOOK.ambDn), LOOK.ambK * 2.2); const m = LOOK.moonDir, l = Math.hypot(...m); D0.dir = D2.dir = m.map(v => v / l);
   for (const k of ['torch', 'blast', 'lamp', 'jewel', 'fuse', 'teal', 'player', 'halo']) D2[k] = lin(LOOK[k]);
-  const own = { pole: 0, gate: LOOK.gate, stone: ['#c4a4e6', 0.66], shade: ['#4c2f7c', 0.62], sky: LOOK.sky, glow: [LOOK.moonGlow, LOOK.moonGlowK], shaft: [LOOK.shaft, LOOK.shaftK], dust: ['#7a3f78', 0.62], ramp: ['#0a0618', '#3a1c52', '#a5608e', '#ffe6e0'], keyK: LOOK.key, keep: 0.55, exp: LOOK.exposure, bloom: LOOK.bloom, vig: LOOK.vignette }, rgb = h => scorpionsHex(h).map(v => v / 255);
-  RAW.length = 0; for (const h of HOURS) { const q = { ...own, ...h }; RAW.push({ sky: q.sky.flatMap(lin), moonGlow: mulc(lin(q.glow[0]), q.glow[1]), key: q.key, far: q.far, shaft: lin(q.shaft[0]), shaftK: [q.shaft[1]], dust: mulc(lin(q.dust[0]), q.dust[1]), air: q.air, sand: lin(q.sand), ramp: q.ramp.flatMap(rgb), rim: scorpionsHex(q.rim), veil: q.veil, tone: q.tone, one: [q.fire, q.star, q.wind, q.keyK, q.exp, q.bloom, q.vig, q.keep, q.pole], gate: lin(q.gate), solid: [...lin(q.stone[0]).map(v => v * q.stone[1]), ...lin(q.shade[0]).map(v => v * q.shade[1])] }); }
+  const own = { pole: 0, haze: 0.23, gate: LOOK.gate, stone: ['#c4a4e6', 0.66], shade: ['#4c2f7c', 0.62], sky: LOOK.sky, glow: [LOOK.moonGlow, LOOK.moonGlowK], shaft: [LOOK.shaft, LOOK.shaftK], dust: ['#7a3f78', 0.62], ramp: ['#0a0618', '#3a1c52', '#a5608e', '#ffe6e0'], keyK: LOOK.key, keep: 0.55, exp: LOOK.exposure, bloom: LOOK.bloom, vig: LOOK.vignette }, rgb = h => scorpionsHex(h).map(v => v / 255);
+  RAW.length = 0; for (const h of HOURS) { const q = { ...own, ...h }; RAW.push({ sky: q.sky.flatMap(lin), moonGlow: mulc(lin(q.glow[0]), q.glow[1]), key: q.key, far: q.far, shaft: lin(q.shaft[0]), shaftK: [q.shaft[1]], dust: mulc(lin(q.dust[0]), q.dust[1]), air: q.air, sand: lin(q.sand), ramp: q.ramp.flatMap(rgb), rim: scorpionsHex(q.rim), veil: q.veil, tone: q.tone, one: [q.fire, q.star, q.wind, q.keyK, q.exp, q.bloom, q.vig, q.keep, q.pole, q.haze], gate: lin(q.gate), solid: [...lin(q.stone[0]).map(v => v * q.stone[1]), ...lin(q.shade[0]).map(v => v * q.shade[1])] }); }
   D2.step = -1; hour();
 }
 L.parseLook = parseLook; L.HOURS = HOURS;
+const VIVID = ['sky', 'moonGlow', 'key', 'far', 'shaft', 'dust', 'air', 'sand', 'ramp', 'solid'], VIVIDK = 0.92;
 function hour() {   // what time is it? The look moves in small steps, and only while one hour turns into the next: between them nothing is sent anywhere
   const p = L.hourLock === undefined ? hourAt(timeLeft()) : L.hourLock, n = Math.round(p * 48); D2.at = p; if (n === D2.step) return; D2.step = n; era++; const i = Math.min(2, Math.floor(n / 48)), f = n / 48 - i, A = RAW[i], B = RAW[i + 1];
   for (const k in A) { const a = A[k], b = B[k], o = D2[k] && D2[k].length === a.length ? D2[k] : (D2[k] = new Float32Array(a.length)); for (let j = 0; j < a.length; j++) o[j] = a[j] + (b[j] - a[j]) * f; }
-  [D2.fireK, D2.starK, D2.windK, D2.keyK, D2.expK, D2.bloomK, D2.vigK, D2.keep, D2.pole] = D2.one; if (i === 0) D2.expK *= 1 + 0.24 * Math.sin(Math.PI * f); D2.keyC = D2.solid.subarray(0, 3); D2.ambC = D2.solid.subarray(3, 6); D2.fore = Array.from(D2.dust, v => v * 1.1); D2.cinder = [1, 0.22, 0.05]; D2.grit = Array.from(D2.sand, (v, i) => 0.10 + v * 1.5 * (i === 1 ? 0.92 : 1)); D2.mist1 = D2.sky.subarray(9, 12); D2.mist2 = D2.sky.subarray(12, 15); { const g = v => 1.12 + (v - 1) * 0.18; for (const k of ['moon', 'up', 'dn']) D2[k] = D0[k].map((v, j) => v * g(D2.key[j])); }   // the cast on its sheet takes only a breath of the hour: whoever took all of it would sink into the picture
+  if (f > 0) for (const k of VIVID) { const a = A[k], b = B[k], o = D2[k], sat = (v, j) => { const m = Math.max(v[j], v[j + 1], v[j + 2]); return m > 0 ? 1 - Math.min(v[j], v[j + 1], v[j + 2]) / m : 0; }; for (let j = 0; j < a.length; j += 3) { const M = Math.max(o[j], o[j + 1], o[j + 2]), m = Math.min(o[j], o[j + 1], o[j + 2]), l = o[j] * 0.2126 + o[j + 1] * 0.7152 + o[j + 2] * 0.0722, S = (sat(a, j) + (sat(b, j) - sat(a, j)) * f) * VIVIDK, d = M - m - S * (M - l); if (M - m >= S * M || d <= 0) continue; const g = Math.min(2.4, S * l / d); for (let q = 0; q < 3; q++) o[j + q] = Math.max(0, l + (o[j + q] - l) * g); } }   // halfway between gold and purple a straight mix is a grey mauve: it keeps the light of the mix and the strength of colour of its two ends
+  [D2.fireK, D2.starK, D2.windK, D2.keyK, D2.expK, D2.bloomK, D2.vigK, D2.keep, D2.pole, D2.hazeK] = D2.one; if (i === 0) { const q = Math.sin(Math.PI * f); D2.expK *= 1 + 0.42 * q; D2.tone[3] *= 1 - 0.55 * q; D2.tone[4] *= 1 - 0.5 * q; D2.tone[5] *= 1 - 0.3 * q; } /* at the rose hour the Ember Scorpion goes to dark garnet, or it sinks into the wall */ D2.keyC = D2.solid.subarray(0, 3); D2.ambC = D2.solid.subarray(3, 6); D2.fore = Array.from(D2.dust, v => v * 1.1); D2.cinder = [1, 0.22, 0.05]; D2.grit = Array.from(D2.sand, (v, i) => 0.10 + v * 1.5 * (i === 1 ? 0.92 : 1)); D2.mist1 = D2.sky.subarray(9, 12); D2.mist2 = D2.sky.subarray(12, 15); D2.haze = Array.from(D2.mist2, v => v * D2.hazeK); D2.bird = D2.haze.map(v => v * 0.45); D2.beak = D2.haze.map((v, i) => 0.45 * v / D2.air[i]); { const g = v => 1.12 + (v - 1) * 0.18; for (const k of ['moon', 'up', 'dn']) D2[k] = D0[k].map((v, j) => v * g(D2.key[j])); }   // the cast on its sheet takes only a breath of the hour: whoever took all of it would sink into the picture
   D2.rimS = 'rgb(' + [...D2.rim].map(Math.round).join() + ')'; D2.coarse = Math.round(p * 12);
 }
 const slabs = new Float32Array(20); P.filter(p => !p.ground).forEach((p, i) => slabs.set([p.x, p.x + p.w, p.y, 0], i * 4));
@@ -745,7 +751,7 @@ function stillLights() {
 const STILL = new Float32Array(LF * 40);   // the same list, kept for the cast, which is lit on the 2D layer
 function collectLights(t) {
   ln = 0; const pl = G.player; heapJewels();
-  if (pl) light(pl.x, pl.y - 34, 54, 220, D2.player, 0.30 * (pl.burrowT > 0 ? 0.5 : 1));   // the glow that belongs to you comes first: the list is capped
+  if (pl) light(pl.x, pl.y - 34, 54, 220, D2.player, 0);   // owner: no glow around your own nomad. The entry stays, at nothing: lightAt() skips the first one
   for (const x of [11, WW - 11]) for (const y of [380, 680]) light(x, y - 18, 46, 310, D2.torch, 0.10 + flick(t, y) * 0.10);   // the steady part of a fire is in the pictures already (stillLights): only its flicker is new every frame
   for (const p of PROPS) if (p.kind === 'lamp') light(p.x, p.y - 34 * p.s, 40, 200, D2.lamp, 0.07 + flick(t, p.ph) * 0.07);
   for (let i = 0; i < 2; i++) { const f = LANTERN[i], s = deckLamps()[i], a = Math.abs(s.a); light(P[5].x + P[5].w * f + s.a * 3, P[5].y + 62, 34, 200, D2.lamp, 0.08 + flick(t, f * 9) * 0.08 + Math.min(0.30, a * 0.03)); }
@@ -755,7 +761,7 @@ function collectLights(t) {
   for (const s of G.snares) light(s.x, s.y, 26, 130, D2.teal, 0.8);
   for (const s of G.shots) if (s.kind === 'rang') light(s.x, s.y, 24, 110, D2.lamp, 0.6);
   for (const b of G.bolts) light((b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2, 40, 240, D2.lamp, 1.2 * b.life / 0.22);
-  for (const m of G.monsters) { if (m.type === 'imp') light(m.x, m.y - 26, 22, 80, D2.fuse, 0.32); if (m.type === 'scarab') light(m.x, m.y - 18, 26, 130, D2.lamp, 0.8); if (m.type === 'golem') light(m.x, m.y - 24, 20, 70, D2.gate, 0.22); }
+  for (const m of G.monsters) { if (m.type === 'beetle') continue; const q = beastLight(m, m.type === 'imp' ? 26 : m.type === 'scarab' ? 18 : 24); if (m.type === 'imp') light(q.x, q.y, 22, 80, D2.fuse, 0.32 * q.k); if (m.type === 'scarab') light(q.x, q.y, 26, 130, D2.lamp, 0.8 * q.k); if (m.type === 'golem') light(q.x, q.y, 20, 70, beastOf(m) ? D2.lamp : D2.gate, 0.22 * q.k); }   // BEASTS
   for (const f of G.fighters) {
     if (f.bomb && f.burrowT <= 0) light(f.x + 8, f.y - 96, 28, 140, D2.fuse, 0.8 + 0.2 * Math.sin(t * 31));
     if (f.swingT > 0) light(f.x + f.dir * 42, f.y - 30, 34, 170, f === pl ? D2.player : glc3(f.color), (f === pl ? 1.5 : 0.8) * f.swingT / f.swingDur);
@@ -784,9 +790,11 @@ function orbit(px, dy) {   // the sun goes down behind the dunes in the first mi
 function drawBack(t) {
   const px = G.cam.x, BS = base(), dy = (G.cam.y - 700) * BS, ws = BS / 0.72; HUE = D2.far;
   L.hz = H * 0.47 - dy * 0.15; orbit(px, dy);
-  if (D2.starK > 0.02) for (let i = TIERS[L.tier].live ? 0 : 16; i < STARS.length; i++) { const s = STARS[i]; const y = s.v * L.hz; fxq(s.u * W, y, 2.1 * s.s, 2.1 * s.s, STAR, D2.starK * s.k * (0.6 + 0.4 * Math.sin(t * s.sp + s.ph)) * (1 - s.v * 1.3), 0, S_GLOW, 0, 1); }
+  if (D2.starK > 0.12) for (let i = TIERS[L.tier].live > 1 ? 0 : 16; i < STARS.length; i++) { const s = STARS[i]; const y = s.v * L.hz; fxq(s.u * W, y, 2.1 * s.s, 2.1 * s.s, STAR, D2.starK * s.k * (0.6 + 0.4 * Math.sin(t * s.sp + s.ph)) * (1 - s.v * 1.3), 0, S_GLOW, 0, 1); }
   const O = L.orb, or = O.r * Math.min(1.25, Math.max(0.8, H / 844)); if (O.sun > 0.02) fxq(L.moonX, L.moonY, or * 3.4, or * 3.4, D2.sand, 0.24 * O.sun, 0, S_GLOW, 0, 1); const B = beat(), Z = storm(t); if (O.ring > 0.02) fxq(L.moonX, L.moonY, or * (3.6 + B * 1.4), or * (3.6 + B * 1.4), D2.cinder, (0.36 + 0.40 * B) * O.ring, 0, S_GLOW, 0, 1);
-  if (Z > 0.01) { const i = Math.floor(t / 9), u = 0.12 + 0.76 * ((i * 0.618) % 1); fxq(W * u, L.hz * 0.92, W * 0.62, H * 0.13, D2.shaft, Z * 1.25, 0, S_GLOW, 0, 1); let x = W * u, y = L.hz * 0.50; for (let j = 0; j < 9; j++) { const h = Math.sin(i * 91.7 + j * 37.3) * 43758.5, dx = (h - Math.floor(h) - 0.5) * 26, l = L.hz * 0.050, len = Math.hypot(dx, l) / 2, a = Math.atan2(l, dx), k = Z * (0.35 + 0.65 * j / 8); fxq(x + dx / 2, y + l / 2, len * 1.32, 9, D2.shaft, k * 0.5, a, S_BEAM, 0, 1); fxq(x + dx / 2, y + l / 2, len * 1.22, 1.7, D2.shaft, k * 2.0, a, S_BEAM, 0, 1); if (j === 3 || j === 5) fxq(x + dx + 9 * Math.sign(dx || 1), y + l * 1.4, 13, 1.3, D2.shaft, k * 1.1, dx < 0 ? 2.3 : 0.85, S_BEAM, 0, 1); x += dx; y += l; } }
+  if (Z > 0.01) { const i = Math.floor(t / 9), u = 0.12 + 0.76 * ((i * 0.618) % 1), y0 = L.hz * 0.46, tall = L.hz * 0.49, dice = q => { const v = Math.sin(i * 91.7 + q * 37.3) * 43758.5; return v - Math.floor(v); }, piece = (x1, y1, x2, y2, h, k) => fxq((x1 + x2) / 2, (y1 + y2) / 2, Math.hypot(x2 - x1, y2 - y1) * 0.54 + 0.3, h, D2.shaft, k, Math.atan2(y2 - y1, x2 - x1), S_BEAM, 0, 1);
+    fxq(W * u, L.hz * 0.92, W * 0.62, H * 0.13, D2.shaft, Z * 1.25, 0, S_GLOW, 0, 1); const lean = (dice(40) - 0.5) * 5; let x = W * u, y = y0; for (let j = 0; j < 12; j++) { const nx = x + lean + (j % 2 ? 1 : -1) * (2 + 11 * dice(j)), ny = y0 + tall * (j + 1 + (j < 11 ? (dice(j + 20) - 0.5) * 0.9 : 0)) / 12; piece(x, y, nx, ny, 3.4 + 1.2 * j / 11, Z * Math.min(1, 0.2 + j * 0.2) * 1.9);
+      if (j === 4 || j === 7) { const s = j === 4 ? -1 : 1, fx = nx + s * (9 + 7 * dice(j + 30)), fy = ny + tall * 0.10; piece(nx, ny, fx, fy, 2.8, Z * 1.0); piece(fx, fy, fx + s * 4, fy + tall * 0.11, 2.4, Z * 0.55); } x = nx; y = ny; } }
   pic('orb', tex.orb, L.moonX - or * 1.05, L.moonY - or * 1.05, or * 2.1, or * 2.1, O.moon, O.sun, O.ring, 0.75, 0, 0.35 + 0.95 * D2.keyC[0], 0.35 + 0.95 * D2.keyC[1], 0.35 + 0.95 * D2.keyC[2]);
   const [mw, mh] = L.mon, mx = W * 0.5 + (WW / 2 - px) * 0.06 * BS - mw / 2, mby = H * 0.418 - dy * 0.06, left = timeLeft();
   pic('mon', tex.mon, mx, mby - mh, mw, mh, 1, 0.22, left / ROUND_TIME, clamp((10.4 - left) / 9, 0, 1) * (0.92 + 0.10 * B), 0, 0, 0, 0); if (B > 0.02) fxq(mx + mw / 2, mby - mh * 0.5, mw * 0.9, mh * 0.62, D2.cinder, 0.24 * B, 0, S_GLOW, 0, 1);
@@ -808,18 +816,20 @@ function drawBack(t) {
 }
 const STAR = [0.9, 0.82, 1], SAND = [0.95, 0.62, 0.62], DUNES = [[0.08, 0, 0.372, 40, 0.08, 0.60, 120], [0.13, 300, 0.402, 34, 0.13, 0.40, 105], [0.19, 90, 0.440, 26, 0.19, 0.22, 84]];   // slide, start, height on the screen, amplitude, slide up and down, mist, width of a dune
 function shaftCard(x, y, w, h, c, a, lean, seed) { if (x + w < 0 || x + lean > W) return; const keep = pn; pic('shaft', null, Math.min(x, W), y, w, h, c[0], c[1], c[2], a, lean, seed, 0, 0); if (pn > keep) plaA[keep * PF] = x; }   // it leans to the left: judged by its foot, not by its box
-const WHOLE = [[0, 0, 1, 1]];
+const WHOLE = [[0, 0, 1, 1]], AIRY = 0.62;
+const slices = q => (q.cuts || WHOLE).map(([a, b, c, d]) => { const U = q.u1 - q.u0, V = q.v1 - q.v0; return { x: q.x + a * q.w, w: (c - a) * q.w, y0: q.y + b * q.h, y1: q.y + d * q.h, u0: q.u0 + U * a, u1: q.u0 + U * c, v0: q.v0 + V * b, dv: V / q.h }; });
 function ruins(rx, ry, swing) {   // what is under the sand is not drawn
-  for (const q of RUINED) for (const [a, b, c, d0] of q.cuts || WHOLE) { const d = Math.min(d0, (GROUND + 8 - q.y - ry) / q.h); if (d <= b) continue; const U = q.u1 - q.u0, V = q.v1 - q.v0; pic('near', tex.arena, X(q.x + rx + a * q.w), Y(q.y + ry + b * q.h), (c - a) * q.w * SCALE, (d - b) * q.h * SCALE, 1, 0, 0, q.ripple ? 2.6 * SCALE * D2.windK : 0, swing(q), 0, 0, 0, q.u0 + U * a, q.v0 + V * b, q.u0 + U * c, q.v0 + V * d); }
+  const h = D2.haze, foot = GROUND + 8 - ry; for (let i = 0; i < RUINED.length; i++) { const q = RUINED[i]; if (Math.abs(q.x + rx + q.w / 2 - G.cam.x) > (W / SCALE + q.w) / 2 + 30) continue; const cuts = q.parts || (q.parts = slices(q)), way = swing(q), rip = q.ripple ? 2.6 * SCALE * D2.windK : 0;
+    for (let j = 0; j < cuts.length; j++) { const c = cuts[j], y1 = c.y1 < foot ? c.y1 : foot; if (y1 > c.y0) pic('near', tex.arena, X(c.x + rx), Y(c.y0 + ry), c.w * SCALE, (y1 - c.y0) * SCALE, AIRY, 0, 0, rip, way, h[0], h[1], h[2], c.u0, c.v0, c.u1, c.v0 + (y1 - c.y0) * c.dv); } }
 }
 function drawArena(t) {
-  const half = W / SCALE / 2 + 60, vis = (x, m) => Math.abs(x - G.cam.x) < half + m, swing = q => q.s ? (q.s.a + (q.s.held ? 0 : breeze(q.s, t) * (q.gale || 0) * D2.windK)) * SCALE : 0, items = l => { for (const q of l) stand(q, 0, swing(q)); };
+  const half = W / SCALE / 2 + 60, vis = (x, m) => Math.abs(x - G.cam.x) < half + m, swing = q => q.s ? (q.s.a + (q.s.held ? 0 : breeze(q.s, t) * (q.gale || 0) * D2.windK)) * SCALE : 0, x0 = G.cam.x - half, x1 = G.cam.x + half, items = l => { for (let i = 0; i < l.length; i++) { const q = l[i]; if (q.x < x1 && q.x + q.w > x0) stand(q, 0, swing(q)); } };   // whatever is off the screen does not even swing
   const dk = P[5], rx = (G.cam.x - WW / 2) * (1 - DEEP), ry = (G.cam.y - 745) * (1 - DEEP);
   for (const g of GATES) if (vis(g.x, 60)) wf(g.x, g.y - GATE.cy, 84, 104, INKY, 0.92, 0, S_SHADE, 0, 0);   // a gate stands in a recess: the shade behind it is what draws its hoop, so it need not shine as brightly as you do. Before all the stone, so that the stone is one batch
   ruins(rx, ry, swing); stand(SPOT.pil0); stand(SPOT.pil1); deckChains().forEach((s, i) => stand(SPOT.chain, i * (dk.w - 23), 0, 0, s.a * SCALE)); items(BEHIND); for (const p of P) if (!p.ground) stand(SPOT['tier' + p.i]); stand(SPOT.floor);
   items(BEFORE); birds(t, rx, ry); breath();
   const pl = G.player, cool = G.mode === 'play' && pl && pl.gateCd > 0;
-  if (TIERS[L.tier].motes > 1) for (const g of GRAINS) { if (!vis(g.x, 0)) continue; const k = Math.pow(0.5 + 0.5 * Math.sin(t * 1.7 + g.ph + G.cam.x * 0.05), 8); if (k < 0.06) continue; const d = pl ? (g.x - pl.x) * (g.x - pl.x) / 16000 : 9; wf(g.x, g.y, 1.7, 1.7, D2.moon, k * (0.5 + 1.6 * Math.exp(-d)) * Math.exp(-(g.y - GROUND) / 60), 0, S_GLOW, 0, 1); }   // grains of the floor that catch the light
+  if (TIERS[L.tier].motes > 1) for (const g of GRAINS) { if (!vis(g.x, 0)) continue; const k = Math.pow(0.5 + 0.5 * Math.sin(t * 1.7 + g.ph + G.cam.x * 0.05), 8); if (k < 0.06) continue; const d = LOOK.haloK > 0 && pl ? (g.x - pl.x) * (g.x - pl.x) / 16000 : 9; wf(g.x, g.y, 1.7, 1.7, D2.moon, k * (0.5 + 1.6 * Math.exp(-d)) * Math.exp(-(g.y - GROUND) / 60), 0, S_GLOW, 0, 1); }   // grains of the floor that catch the light
   for (const g of GATES) { if (!vis(g.x, 60)) continue; let use2 = 0; for (const e of G.gateFx) if (e.i === g.i) use2 = Math.max(use2, 1 - (t - e.t) / 0.45); const k = cool ? 0.28 : 1; wf(g.x, g.y - GATE.cy, GATE.rx, GATE.ry, D2.gate, (L.castGL ? 0.46 : 0.34) * k + use2 * 1.7, 0, S_PANE, g.dir * 0.9, 1); wf(g.x, g.y - GATE.cy, 74, 84, D2.gate, 0.10 * k + use2 * 0.3, 0, S_GLOW, 0, 1); }
   // fire
   const fire = (x, y, s, ph, k) => { wf(x, y - s * 1.0, s * 1.5, s * 2.0, D2.torch, 1.45 * k, clamp(gustAt(x, y) * 1.5, -1, 1) + Math.sin(t * 2.3 + ph) * 0.06 * D2.windK, S_FLAME, ph % 5, 1); wf(x, y - s, s * 7, s * 7, D2.torch, (0.12 + flick(t, ph) * 0.015) * k, 0, S_GLOW, 0, 1); };
@@ -830,7 +840,7 @@ function drawArena(t) {
   // sand that never stops running
   for (const s of envTRICKLES) { const on = s.main ? 0.8 : clamp(Math.sin(t * 0.4 + s.x) * 3 - 0.9, 0, 1); if (on <= 0 || !vis(s.x, 0)) continue; const len = s.y1 - s.y0, n = Math.round(len / 40); wf(s.x, s.y0 + len / 2, len / 2, 2.2, SAND, 0.10 * on, Math.PI / 2, S_BEAM, 0, 1); for (let j = 0; j < n; j++) { const q = (t * 0.8 + j / n + s.x * 0.01) % 1; wf(s.x + Math.sin(j * 7.3) * 0.7, s.y0 + q * q * (len - 8), 5 + q * 7, 1.6, SAND, (0.55 - q * 0.2) * on, Math.PI / 2, S_BEAM, 0, 1); } wf(s.x, s.y1 - 2, 20, 5, SAND, 0.14 * on, 0, S_GLOW, 0, 1); }
 }
-const INKY = [0.01, 0.0, 0.02], JEWEL = { sz: 0, y: 0, i: 0, a: 1 }, GEMS = { cv: null, n: 0, u: 0 };   // GEMS: sixteen turns of one stone, painted once
+const SMOKE = [0, 0, 0], INKY = [0.01, 0.0, 0.02], JEWEL = { sz: 0, y: 0, i: 0, a: 1 }, GEMS = { cv: null, n: 0, u: 0 };   // GEMS: sixteen turns of one stone, painted once
 function turn(p) {   // where a loose jewel is in its spin
   const f = p.life < JEWEL_FADE ? clamp(p.life / JEWEL_FADE, 0, 1) : 1; JEWEL.a = f < 1 ? (0.4 + 0.6 * f) * (Math.sin(p.life * (10 + (1 - f) * 22)) > 0 ? 1 : 0.3) : 1; JEWEL.sz = (9.5 + Math.min(3, (p.v || 1) - 1) * 1.5) / 9.5 * GEMS.u;
   JEWEL.y = p.y - 14 + (p.grounded ? Math.sin(p.bob) * 3 : 0); JEWEL.i = Math.floor((((p.bob * TAU / 6 / Math.PI) % 1) + 1) % 1 * 16) & 15; return JEWEL;
@@ -841,28 +851,28 @@ function drawCast(t) {   // everything the GPU adds round the cast; the bodies t
   for (const m of G.monsters) foot(m.x, m.y, m.r * 1.5); for (const b of G.bombs) if (b.tele <= 0 && b.grounded) foot(b.x, b.y, 11); for (const p of G.pickups) if (p.grounded) foot(p.x, p.y, 8);
   for (const h of heaps.values()) wf(h.x / h.n, h.y / h.n - 14, 26 + Math.min(h.n, 8) * 3, 26 + Math.min(h.n, 8), D2.jewel, 0.11 * Math.min(1.7, Math.sqrt(h.k)), 0, S_GLOW, 0, 1);
   for (const f of G.fighters) if (f.grounded && f.burrowT <= 0) foot(f.x, f.y, 16);
-  if (pl) { const cy = pl.y - 34, br = 0.94 + 0.06 * Math.sin(t * 2.6), low = pl.burrowT > 0 ? 0.4 : pl.inv > 0 && pl.stun <= 0 && Math.floor(t * 18) % 2 ? 0.5 : 1;   // (dimmer on the frames the painter blinks you out) your halo goes behind everybody: whoever stands next to you is drawn against it, not washed by it
+  if (pl && LOOK.haloK > 0) { const cy = pl.y - 34, br = 0.94 + 0.06 * Math.sin(t * 2.6), low = pl.burrowT > 0 ? 0.4 : pl.inv > 0 && pl.stun <= 0 && Math.floor(t * 18) % 2 ? 0.5 : 1;   // (dimmer on the frames the painter blinks you out) your halo goes behind everybody: whoever stands next to you is drawn against it, not washed by it
     wf(pl.x, cy, 56, 62, D2.player, LOOK.haloK * 0.80 * br * low, 0, S_GLOW, 0, 1);
   }
   const haze = (x, y, rx, ry, k) => { if (Math.abs(x - G.cam.x) < half + 40) wf(x, y, rx, ry, D2.shaft, k, 0, S_GLOW, 0, 1); };   // a breath of lit mist behind the dark actors, so their outline always has something to stand against
   for (const m of G.monsters) if (m.type === 'golem' || m.type === 'beetle') haze(m.x, m.y - m.r, m.r * 2.6 + 14, m.r * 2 + 12, m.type === 'golem' ? 0.16 : 0.07); for (const f of G.fighters) if (f !== pl && f.burrowT <= 0) haze(f.x, f.y - 32, 66, 62, 0.13); for (const b of G.bombs) if (b.tele <= 0) haze(b.x, b.y - 14, 34, 32, 0.15);
   for (const m of G.monsters) if (m.type === 'scarab' && Math.abs(m.x - G.cam.x) < half + 60) {   // the rare one is gold: by day it glints, at night it is a light that runs
-    const n = clamp(1.7 - Math.abs(D2.at - 2) * 1.3, 0.22, 1); wf(m.x, m.y - 15, 74, 56, D2.lamp, 0.62 * n, 0, S_GLOW, 0, 1); wf(m.x, m.y - 15, 34, 28, D2.lamp, 0.9 * n, 0, S_GLOW, 0, 1);
+    const n = clamp(1.7 - Math.abs(D2.at - 2) * 1.3, 0.22, 1) * beastLight(m, 18).k /* BEASTS */; wf(m.x, m.y - 15, 74, 56, D2.lamp, 0.62 * n, 0, S_GLOW, 0, 1); wf(m.x, m.y - 15, 34, 28, D2.lamp, 0.9 * n, 0, S_GLOW, 0, 1);
     for (let j = 0; j < 7; j++) { const q = (t * 1.7 + j * 0.143) % 1; wf(m.x - m.dir * (12 + q * 70), m.y - 10 - Math.sin(j * 2.3 + q * 4) * 9 - q * 7, 3.4 * (1 - q * 0.6), 3.4 * (1 - q * 0.6), D2.torch, (1 - q) * 3.2 * n, 0, S_GLOW, 0, 1); }
   }
   for (const m of G.monsters) if (weakFor(pl, m)) wf(m.x, m.y - m.r, m.r * 1.5 + 26, m.r * 1.5 + 26, D2.teal, 0.10, 0, S_GLOW, 0, 1);
-  if (onGPU) for (const q of CAST.mon) { const m = q.m; put(q.c, { recv: m.type === 'golem' ? 0.8 : 1.15, moon: m.type === 'golem' ? 0.5 : 0.75, sat: 0.95, r: m.type === 'golem' ? 0.72 : 1, b: m.type === 'golem' ? 1.1 : 1, rim: m.type === 'golem' ? 1.7 : 1.2, relief: 0.8, noao: 1, emis: (m.type === 'golem' ? 0.05 : 0.13) + (m.flash > 0.06 ? 0.8 : 0), glow: m.type === 'imp' ? 0.16 : m.type === 'scarab' ? 0.3 : m.type === 'golem' ? 0.2 : 0.03 }); }
+  if (onGPU) for (const q of CAST.mon) { const m = q.m; put(bent(q.c, m), { recv: m.type === 'golem' ? 0.8 : 1.15, moon: m.type === 'golem' ? 0.5 : 0.75, sat: 0.95, r: m.type === 'golem' ? 0.72 : 1, b: m.type === 'golem' ? 1.1 : 1, rim: m.type === 'golem' ? 1.7 : 1.2, relief: 0.8, noao: 1, emis: (m.type === 'golem' ? 0.05 : 0.13) + (m.flash > 0.06 ? 0.8 : 0), glow: m.type === 'imp' ? 0.16 : m.type === 'scarab' ? 0.3 : m.type === 'golem' ? 0.2 : 0.03, ...beastLook(m) /* BEASTS */ }); }
   if (onGPU) for (const p of CAST.pick) { const q = turn(p); back(tex.gems, X(p.x - q.sz / 2), Y(q.y - q.sz / 2), q.sz * SCALE, q.sz * SCALE, 0, 0.1, 0, q.i / 16, 0, (q.i + 1) / 16, 1, q.a); }
   if (onGPU) { for (const q of CAST.bomb) put(q.c, { recv: 1.1, emis: 0.10, sat: 1, rim: 1.0, glow: 0.45, noao: 1 });
     if (under.on) spr(tex.under, 0, 0, W, H, { emis: 0.9, recv: 0.25, a: 0.85 });
     for (const q of CAST.fight) if (q.f !== pl) put(q.c, { recv: 0.75, moon: 0.7, emis: 0.17, sat: 1.0, rim: 1.4, glow: 0.05, noao: 1, relief: 0.8 }); }
   // you: a trail of light, a halo in the haze, then the body lit from inside
   if (pl) {
-    const last = trail[0]; if (last && (last.t > t || Math.hypot(last.x - pl.x, last.y - pl.y) > 70)) trail.length = 0;   // a teleport or a new round starts a new trail
+    if (LOOK.haloK > 0) { const last = trail[0]; if (last && (last.t > t || Math.hypot(last.x - pl.x, last.y - pl.y) > 70)) trail.length = 0;   // a teleport or a new round starts a new trail
     if (!trail[0] || trail[0].t !== t) trail.unshift({ x: pl.x, y: pl.y, t }); while (trail.length && t - trail[trail.length - 1].t > 0.34) trail.pop(); if (trail.length > 48) trail.length = 48;
-    for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], b = trail[i], d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 0.6) continue; const q = 1 - (t - b.t) / 0.34, an = Math.atan2(a.y - b.y, a.x - b.x); wf((a.x + b.x) / 2, (a.y + b.y) / 2 - 24, d * 0.75, 17 * q, D2.halo, 0.30 * q * q, an, S_BEAM, 0, 1); }
+    for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], b = trail[i], d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 0.6) continue; const q = 1 - (t - b.t) / 0.34, an = Math.atan2(a.y - b.y, a.x - b.x); wf((a.x + b.x) / 2, (a.y + b.y) / 2 - 24, d * 0.75, 17 * q, D2.halo, 0.30 * q * q, an, S_BEAM, 0, 1); } }
     if (onGPU) { const pq = CAST.fight.find(q => q.f === pl); if (pq) put(pq.c, { recv: 0.12, moon: 0.5, emis: LOOK.playerK * 0.62, sat: 1.2, rim: 1.0, glow: 0.04, noao: 1, relief: 0.7 }); }
-    if (pl.burrowT <= 0) for (let i = 0; i < 9; i++) { const q = (t * (0.5 + (i % 3) * 0.13) + i * 0.377) % 1, an = i * 2.4 + t * 0.9, r = 20 - q * 8; wf(pl.x + Math.cos(an) * r - pl.dir * (pl.moving ? q * 16 : 0), pl.y - q * 74, 2.6 * (1 - q * 0.5), 2.6 * (1 - q * 0.5), D2.halo, Math.sin(q * Math.PI) * 2.6, 0, S_GLOW, 0, 1); }   // rose sand that rises from your feet
+    if (LOOK.haloK > 0 && pl.burrowT <= 0) for (let i = 0; i < 9; i++) { const q = (t * (0.5 + (i % 3) * 0.13) + i * 0.377) % 1, an = i * 2.4 + t * 0.9, r = 20 - q * 8; wf(pl.x + Math.cos(an) * r - pl.dir * (pl.moving ? q * 16 : 0), pl.y - q * 74, 2.6 * (1 - q * 0.5), 2.6 * (1 - q * 0.5), D2.halo, Math.sin(q * Math.PI) * 2.6, 0, S_GLOW, 0, 1); }   // rose sand that rises from your feet
   }
   if (onGPU) { for (const q of CAST.fly) put(q.c, { recv: 0.35, emis: 0.16, sat: 1, rim: 1.2, glow: 0.45, noao: 1 }); for (const q of CAST.snare) put(q.c, { recv: 0.5, emis: 0.9, sat: 1, rim: 0.4, glow: 1, noao: 1 });
     for (const q of CAST.shot) put(q.c, { recv: 0.6, emis: 0.8, sat: 1, rim: 0.4, glow: 0.5, noao: 1 }); for (const q of CAST.gemf) put(q.c, { recv: 0.4, emis: 0.9, sat: 1, rim: 0.3, glow: 0.8, noao: 1 }); }
@@ -905,10 +915,10 @@ function sheet(T) {   // the next sheet of the ring, empty, as big as this scree
 function place(c, S) { if (S.x + c.w + 2 > S.w) { S.x = 0; S.y += S.row; S.row = 0; } if (S.y + c.h + 2 > S.h || c.w + 2 > S.w) return false; c.X = S.x; c.Y = S.y; c.S = S; S.x += c.w + 2; S.row = Math.max(S.row, c.h + 2); return true; }
 function cellsRest() { for (const [who, c] of CELLS) if (tick - c.seen > 40) CELLS.delete(who); }
 // T: his troupe, who, his place, how far he reaches (left, right, up, down), what he looks like now (sig: a change does not wait for his turn), every: seconds between paintings, his painter, how many curves that takes, his share of night, the colour of his rim
-function stage(T, who, x, y, l, r, t, b, sig, every, draw, cost, shade, rim) {
+function stage(T, who, x, y, l, r, t, b, sig, every, draw, cost, shade, rim, lane) {
   const k = near() * DPR, L0 = Math.ceil(l * k), T0 = Math.ceil(t * k), w = L0 + Math.ceil(r * k), h = T0 + Math.ceil(b * k); let c = CELLS.get(who);
-  if (!c) { let i = 0; for (let j = 1; j < T.parts; j++) if (partOf(T, j).n < partOf(T, i).n) i = j; CELLS.set(who, c = { T, i, at: -9, sig: -1, w: 0, h: 0, L0: 0, T0: 0, X: 0, Y: 0, S: null, ok: false }); }   // a newcomer joins the part with the fewest
-  if (c.i >= T.parts) c.i %= T.parts; c.quick = every < T.parts / 30 - 0.004; c.seen = tick; c.x = x; c.y = y; c.t = t; c.draw = draw; c.cost = cost; c.shade = shade; c.stale = false; c.next = [sig, w, h, L0, T0, rim]; const now = c.sig !== sig || c.w !== w || c.h !== h || c.rim !== rim || !c.S;
+  if (!c) { let i = 0; for (let j = 1; j < T.parts; j++) if (partOf(T, j).n < partOf(T, i).n) i = j; CELLS.set(who, c = { T, who, i, at: -9, sig: -1, w: 0, h: 0, L0: 0, T0: 0, X: 0, Y: 0, S: null, ok: false, one: false }); }   // a newcomer joins the part with the fewest
+  if (lane !== undefined) c.i = lane; if (c.i >= T.parts) c.i %= T.parts; c.quick = every < T.parts / 30 - 0.004; c.seen = tick; c.x = x; c.y = y; c.t = t; c.draw = draw; c.cost = cost; c.shade = shade; c.stale = false; c.next = [sig, w, h, L0, T0, rim]; const now = c.sig !== sig || c.w !== w || c.h !== h || c.rim !== rim || !c.S;
   for (const g of c.quick ? T.part : [partOf(T, c.i)]) { if (g.i >= T.parts) continue; g.n++; g.cost += cost; g.every = Math.min(g.every, c.quick ? T.parts / 30 : every); if (now) g.want = c.S ? Math.max(g.want, 1) : 9; } STAGE.push(c); return c;   // whoever is quick is painted with every part of his troupe
 }
 const curtain = () => { STAGE.length = 0; for (const T of ALL) for (const g of T.part) { g.n = g.cost = g.want = 0; g.every = 1; g.go = false; } };
@@ -921,17 +931,23 @@ function rehearse() {   // whose turn is it? The one who has waited longest, cou
   for (const g of parts) {
     if (!g.go) continue; const T = g.T, k = near() * DPR; g.at = now; if (T === MEN) L.stats.men = true; const S = sheet(T), q = S.a, mine = STAGE.filter(c => c.T === T && (c.i === g.i || c.quick || c.S === S || !c.S)).sort((a, b) => b.next[2] - a.next[2]); let rims = false;   // c.S === S: nobody may be left on a sheet that is wiped
     for (const c of CELLS.values()) if (c.S === S && !mine.includes(c)) c.S = null;   // and whoever is off the screen just now has lost his picture: he is painted at once when he comes back
-    for (const c of mine) { c.stale = true; [c.sig, c.w, c.h, c.L0, c.T0, c.rim] = c.next; c.S = null; c.ok = place(c, S); if (!c.ok) { L.stats.restarts = (L.stats.restarts || 0) + 1; continue; } L.stats.painted++; load += c.cost; if (c.rim) rims = true;
+    for (const c of mine) { c.stale = true; [c.sig, c.w, c.h, c.L0, c.T0, c.rim] = c.next; c.S = null; c.one = false; c.ok = place(c, S); if (!c.ok) { L.stats.restarts = (L.stats.restarts || 0) + 1; continue; } L.stats.painted++; load += c.cost; if (c.rim) rims = true;
       q.save(); q.beginPath(); q.rect(c.X, c.Y, c.w, c.h); q.clip(); q.setTransform(k, 0, 0, k, c.X + c.L0 - c.x * k, c.Y + c.T0 - c.y * k); q.lineJoin = q.lineCap = 'round'; ctx = q; try { q.save(); c.draw(); q.restore(); if (c.shade) c.shade(q); } finally { ctx = main; q.restore(); } }
     if (!rims) continue; if (!S.r) S.r = blankSheet(S.w, S.h); const e = S.r, d = Math.round(0.8 * DPR); e.setTransform(1, 0, 0, 1, 0, 0);
-    for (const c of mine) { if (!c.ok || !c.rim) continue; const m = lightAt(c.x, c.y - c.t * 0.4); e.globalAlpha = 1; e.drawImage(q.canvas, c.X, c.Y, c.w - d, c.h - d, c.X + d, c.Y, c.w - d, c.h - d); e.globalCompositeOperation = 'source-atop'; e.fillStyle = D2.rimS; e.fillRect(c.X, c.Y, c.w, c.h); if (m > 0.15) { e.globalAlpha = Math.min(0.9, m * 1.2); e.fillStyle = tintNow(); e.fillRect(c.X, c.Y, c.w, c.h); } e.globalCompositeOperation = 'source-over'; }
+    for (const c of mine) { if (!c.ok || !c.rim) continue; c.one = L.tier === 'low'; const m = lightAt(c.x, c.y - c.t * 0.4), up = c.one ? d : 0; e.globalAlpha = 1; e.drawImage(q.canvas, c.X, c.Y + up, c.w - d, c.h - d, c.X + d, c.Y, c.w - d, c.h - d); e.globalCompositeOperation = 'source-atop'; e.fillStyle = D2.rimS; e.fillRect(c.X, c.Y, c.w, c.h); if (m > 0.15) { e.globalAlpha = Math.min(0.9, m * 1.2); e.fillStyle = tintNow(); e.fillRect(c.X, c.Y, c.w, c.h); } e.globalCompositeOperation = 'source-over'; if (c.one) { e.globalAlpha = 1; e.drawImage(q.canvas, c.X, c.Y, c.w, c.h, c.X, c.Y, c.w, c.h); } }      // one: on low the body is laid over its rim here, once a painting, and the two go to the screen as one copy instead of two on every frame. The same picture
   }
   L.stats.load = load;
 }
+function press(c, b) {   // FEEL: a beast that has just been struck, squashed about its feet. The cell stays as it is, only the copy is bent
+  const z = SCALE / near(), x = (ox + c.x * SCALE) * DPR - c.L0 * z * b.sx, y = (oy + c.y * SCALE) * DPR - c.T0 * z * b.sy, w = c.w * z * b.sx, h = c.h * z * b.sy; ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (c.one) ctx.drawImage(c.S.r.canvas, c.X, c.Y, c.w, c.h, x, y, w, h); else { if (c.rim) ctx.drawImage(c.S.r.canvas, c.X, c.Y, c.w, c.h, x, y - 0.8 * z * DPR, w, h); ctx.drawImage(c.S.a.canvas, c.X, c.Y, c.w, c.h, x, y, w, h); } settle(ctx);
+}
+const struck = m => typeof IMPACT !== 'undefined' && IMPACT && IMPACT.live ? IMPACT.body(m) : null;
 function enter(c) {   // on whole pixels: a copy between pixels would be a blurred one
-  if (!c.ok) { ctx.save(); c.draw(); ctx.restore(); return; } if (zooms()) { const z = SCALE / near(), d = 0.8 * SCALE / near(), x = (ox + c.x * SCALE) * DPR - c.L0 * z, y = (oy + c.y * SCALE) * DPR - c.T0 * z; ctx.setTransform(1, 0, 0, 1, 0, 0); if (c.rim) ctx.drawImage(c.S.r.canvas, c.X, c.Y, c.w, c.h, x, y - d * DPR, c.w * z, c.h * z); ctx.drawImage(c.S.a.canvas, c.X, c.Y, c.w, c.h, x, y, c.w * z, c.h * z); settle(ctx); return; }
+  if (c.T === WILD && c.ok) { const b = struck(c.who); if (b && b.k) { press(c, b); return; } }   // FEEL
+  if (!c.ok) { ctx.save(); c.draw(); ctx.restore(); return; } if (zooms()) { const z = SCALE / near(), d = 0.8 * SCALE / near(), x = (ox + c.x * SCALE) * DPR - c.L0 * z, y = (oy + c.y * SCALE) * DPR - c.T0 * z; ctx.setTransform(1, 0, 0, 1, 0, 0); if (c.one) { ctx.drawImage(c.S.r.canvas, c.X, c.Y, c.w, c.h, x, y, c.w * z, c.h * z); settle(ctx); return; } if (c.rim) ctx.drawImage(c.S.r.canvas, c.X, c.Y, c.w, c.h, x, y - d * DPR, c.w * z, c.h * z); ctx.drawImage(c.S.a.canvas, c.X, c.Y, c.w, c.h, x, y, c.w * z, c.h * z); settle(ctx); return; }
   const x = Math.round((ox + c.x * SCALE) * DPR) - c.L0, y = Math.round((oy + c.y * SCALE) * DPR) - c.T0, d = Math.round(0.8 * DPR); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (c.rim) ctx.drawImage(c.S.r.canvas, c.X, c.Y, c.w, c.h, x, y - d, c.w, c.h); ctx.drawImage(c.S.a.canvas, c.X, c.Y, c.w, c.h, x, y, c.w, c.h); settle(ctx);
+  if (c.one) { ctx.drawImage(c.S.r.canvas, c.X, c.Y, c.w, c.h, x, y, c.w, c.h); settle(ctx); return; } if (c.rim) ctx.drawImage(c.S.r.canvas, c.X, c.Y, c.w, c.h, x, y - d, c.w, c.h); ctx.drawImage(c.S.a.canvas, c.X, c.Y, c.w, c.h, x, y, c.w, c.h); settle(ctx);
 }
 const bombLit = b => { if (!(b.tele > 0)) { ctx.fillStyle = '#ffe2b0'; ctx.beginPath(); ctx.arc(b.x, b.y - 12 + (b.grounded ? Math.sin(b.bob) * 1.6 : 0), 14.4, 0, TAU); ctx.fill(); } bombDrawLying(b); };   // a bomb wears a pale edge all round, on every tier: it has to be seen in front of a dark ruin as well as in front of the sun
 const HOOP = { cv: null, k: 0 };
@@ -944,14 +960,15 @@ function hoops() {   // the gates' brass hoops, on the sharp layer: painted once
 }
 const TAGS = []; let inkKey = 0;
 function castOver() {
-  const T = TIERS[L.tier], moon = T.rim ? MOONRIM : '', pl = G.player, half = W / SCALE / 2, seen = (x, m) => Math.abs(x - G.cam.x) < half + m, g0 = glow, s0 = shadow; const wild = GOV.test ? TIERS[GOV.test.to].wild : T.wild; WILD.parts = Math.max(1, Math.round(30 / wild));   // while the room for a richer tier is measured, scorpions are painted as often as it would paint them
+  const T = TIERS[L.tier], moon = T.rim ? MOONRIM : '', pl = G.player, half = W / SCALE / 2, seen = (x, m) => Math.abs(x - G.cam.x) < half + m, thrifty = L.tier === 'low' || L.tier === 'mini', high = H / SCALE / 2 + 24, shows = (x, y, l, up, down) => !thrifty || Math.abs(x - G.cam.x) < half + l + 12 && y + down > G.cam.y - high && y - up < G.cam.y + high, g0 = glow, s0 = shadow; const wild = GOV.test ? TIERS[GOV.test.to].wild : T.wild; WILD.parts = Math.max(1, Math.round(30 / wild));   // while the room for a richer tier is measured, scorpions are painted as often as it would paint them
   if (tick % 30 === 0) cellsRest(); curtain(); TAGS.length = 0; if (inkKey !== near() * DPR) { inkKey = near() * DPR; CELLS.clear(); for (const q of ALL) q.ring.length = 0; }
   const mon = [], bom = [], men = []; let me = null;
-  for (const m of G.monsters) if (seen(m.x, 60)) {   // whoever bites, flashes, climbs out of the sand or runs like the gilded one is painted 30 times a second on every tier; the walk of the others is a cycle of seven to eleven pictures on the lighter ones
-    const r = m.r * 1.5 + 28, weak = weakFor(pl, m), quick = m.type === 'scarab' || m.flash > 0 || m.grow < 1 || m.def.aggro && m.atkCd > 1.4 || Math.abs(m.kx) > 20;
-    mon.push(stage(WILD, m, m.x, m.y, r, r, m.r * 2 + 34, m.r * 0.5 + 28, bits(m.dir > 0, weak, m.daze > 0, m.chill > 0, m.idle, m.flash > 0.06), quick ? 1 / 30 : 1 / wild, () => drawMonster(m), 70, m.flash > 0.06 ? null : q => dusk(q, m.x - m.r * 2.6, m.y - m.r * 2.7, m.r * 5.2, m.r * 2.7 + 6, 0.20), moon)); }
+  for (const m of beastCast() /* BEASTS */) if (seen(m.x, 60)) {   // whoever bites, flashes, climbs out of the sand or runs like the gilded one is painted 30 times a second on every tier; the walk of the others is a cycle of seven to eleven pictures on the lighter ones
+    const r = m.r * 1.5 + 28, weak = weakFor(pl, m), quick = m.type === 'scarab' || m.flash > 0 || m.grow < 1 || m.def.aggro && m.atkCd > 1.4 || Math.abs(m.kx) > 20 || beastBusy(m);   // BEASTS
+    const cell = beastCell(m, r, m.r * 2 + 34, m.r * 0.5 + 28); if (!shows(m.x, m.y, cell[0], cell[2], cell[3])) continue;      // shows: on the light tiers nobody is painted whose cell lies wholly off the screen
+    mon.push(stage(WILD, m, m.x, m.y, ...cell, bits(m.dir > 0, weak, m.daze > 0, m.chill > 0, m.idle, m.flash > 0.06), quick ? 1 / 30 : 1 / wild, () => drawMonster(m), beastCost(m), m.flash > 0.06 ? null : q => dusk(q, ...beastVeil(m)), moon, beastLane(m, WILD.parts))); }
   for (const b of G.bombs) if (seen(b.x, 50)) bom.push(stage(WILD, b, b.x, b.y, 52, 52, b.tele > 0 ? 146 : 62, 20, b.tele > 0 ? 1 : 0, 1 / wild, () => bombLit(b), 26, b.tele > 0 ? null : q => dusk(q, b.x - 17, b.y - 34, 34, 38, 0.12), moon));
-  for (const f of G.fighters) if (f !== pl && seen(f.x, 110)) men.push(nomad(f, moon, 1 / T.act)); if (pl && T.you < 60) me = stage(SELF, pl, pl.x, pl.y, ...reach(pl), looks(pl), 1 / T.you, () => drawFighter(pl), 88, null, '');
+  for (const f of G.fighters) if (f !== pl && seen(f.x, 110)) { const cell = reach(f); if (shows(f.x, f.y, cell[0], cell[2], cell[3])) men.push(nomad(f, moon, 1 / T.act)); } if (pl && T.you < 60) me = stage(SELF, pl, pl.x, pl.y, ...reach(pl), looks(pl), 1 / T.you, () => drawFighter(pl), 88, null, '');
   if (!L.hideTags) { for (const f of G.fighters) if (f !== pl && seen(f.x, 140)) tag(f); if (pl) tag(pl); }   // yours last: nobody's name covers it
   glow = noop; shadow = noop; scorpionsTones = nightTones; drawPart = 1;
   try {
@@ -961,7 +978,7 @@ function castOver() {
     for (const b of G.flying) bombArt(b.x, b.y, 11.5, 2, b.spin); for (const q of G.snares) fxDrawSnare(q); for (const q of G.shots) fxDrawShot(q); for (const p of G.parts) if (p.gem && !(p.delay > 0)) fxDrawFlyGem(p);
   } finally { glow = g0; shadow = s0; scorpionsTones = tones0; drawPart = 0; }
 }
-const reach = f => { const r = (f.swingT > 0 && (REACH[f.weapon.id] || 84) + 20) || 84; return [r, r, 128, f.swingT > 0 ? 52 : 34]; }, looks = f => bits(f.dir > 0, f.grounded, f.stun > 0, f.bomb, f.burrowT > 0, f.ghostT > 0, f.chill > 0, f.onRope, f.inv > 0 && Math.floor(G.clock * 18) % 2);
+const reach = f => { const r = (f.swingT > 0 && (REACH[f.weapon.id] || 84) + 20) || 84; return [r, r, f.bomb ? 134 : 128, f.swingT > 0 ? 52 : 34]; }, looks = f => bits(f.dir > 0, f.grounded, f.stun > 0, f.bomb, f.burrowT > 0, f.ghostT > 0, f.chill > 0, f.onRope, f.inv > 0 && Math.floor(G.clock * 18) % 2, f.swingT > 0, f.aimT > 0, feelWhite(f));   // FEEL
 const nomad = (f, rim, every) => stage(MEN, f, f.x, f.y, ...reach(f), looks(f), f.swingT > 0 || f.aimT > 0 ? 1 / 30 : every, () => drawFighter(f), 88, q => dusk(q, f.x - 58, f.y - 92, 116, 100, 0.36), rim);   // a rival
 function tag(f) {   // a name tag: a rival's is shaped again only when what it says changes, yours fifteen times a second for the little arrow that bobs over it
   const m = nomadsFx.get(f), row = nomadsTagRow.get(f) || 0, me = f === G.player; if (!m || G.mode !== 'play' || f.burrowT > 0 || f.x < 120 || f.x > WW - 120) { TAGS.push(f); return; }   // against the arena wall the tag stops and its nomad does not
@@ -1018,7 +1035,7 @@ function drawEnergy(t) {
       case 'star': wf(p.x, p.y, p.r * 1.7 * Math.sqrt(a), p.r * 1.7 * Math.sqrt(a), c, 2.4 * far * Math.min(1, a * 3), p.rot, S_STAR, 26, 1); break;
       case 'ring': { if (p.color === '#241426') break; const R = p.r + (p.r1 - p.r) * fxOutCubic(q); wf(p.x, p.y, R + p.lw, (R + p.lw) * (p.flat ? 0.3 : 1), hot ? c : D2.shaft, a * a * (hot ? (p.r1 > 60 ? (p.color === '#fff4dc' ? 0.35 : 0.95) : 1.6 * far) : 0.6), 0, S_RING, clamp(p.lw * (0.3 + 0.7 * a) / (R + p.lw), 0.02, 0.4), 1); break; }
       case 'in': case 'chip': { const sp2 = Math.hypot(p.vx, p.vy), an = p.k === 'in' || p.tumble || sp2 < 40 ? p.rot : Math.atan2(p.vy, p.vx), r = p.r * (0.55 + 0.45 * Math.sqrt(a)); if (hot) { wf(p.x, p.y, r * (1.5 + Math.min(2.6, sp2 / 130)), r * 0.95, c, 2.0 * Math.min(1, a * 3), an, S_BEAM, 0.8, 1); } else wf(p.x, p.y, r * 1.35, r, c, Math.min(1, a * 3.2), an, S_CHIP, 0, 0); break; }
-      default: { const R = p.r * (0.6 + 0.9 * fxOutCubic(q)); if (hot) wf(p.x, p.y, R * 1.8, R * 1.8, c, 0.8 * a, 0, S_GLOW, 0, 1); else wf(p.x, p.y, R * 1.55, R * 1.55, c, (p.still ? 0.42 : 0.62) * a * (2 - a), p.rot, S_DUST, p.rot, 0); }
+      default: { const R = p.r * (0.6 + 0.9 * fxOutCubic(q)); if (hot) wf(p.x, p.y, R * 1.8, R * 1.8, c, 0.8 * a, 0, S_GLOW, 0, 1); else { for (let j = 0; j < 3; j++) SMOKE[j] = c[j] * 0.5 + D2.grit[j] * 0.42; wf(p.x, p.y, R * 1.55, R * 1.55, SMOKE, (p.still ? 0.42 : 0.62) * a * (2 - a), p.rot, S_DUST, p.rot, 0); } }   // smoke takes half its colour from the sand in the air of the hour: as painted it was a brown stain on a blue night
     }
   }
   shed(t); if (D2.at > 2.05) { const n = TIERS[L.tier].live ? 22 : 10, k = Math.min(1, (D2.at - 2) * 1.4); for (let i = 0; i < n; i++) { const u = (t * (0.16 + (i * 7 % 5) * 0.03) + i * 0.618) % 1, x = ((i * 0.381966) % 1) * W + Math.sin(t * 1.1 + i * 2.3) * 14, y = Y(GROUND) * (1 - u) + 10, r = 1.6 + (i % 3) * 0.7; fxq(x, y, r, r, D2.torch, 3.2 * k * Math.sin(u * Math.PI) * (0.6 + 0.4 * Math.sin(t * 9 + i)), 0, S_GLOW, 0, 1); } }   // at the end the air is full of cinders
@@ -1027,8 +1044,8 @@ function drawEnergy(t) {
 }
 function drawFore(t) {   // slides faster than the arena and always stays under the walking line, so it can never cover anyone
   const fw = 760 * SCALE * 1.45, fh = 190 * SCALE * 1.45, y = Math.max(H - fh * 0.86 - (G.cam.y - 745) * SCALE * 0.4, Y(GROUND) + 40 * SCALE), s = G.cam.x * 1.42 * SCALE; HUE = D2.fore; if (y < H) back(tex.fore, 0, y, W, fh, 0, 0, 0, s / fw, 0.003, (s + W) / fw, 0.4195);
-  // the top corners: awnings, nearer than the arena. They draw back from whoever comes close
-  const q = Math.min(1, W / 520) * 1.08, cw = 230 * q, ch = 250 * q, vw = Math.min(WW, W / SCALE) / 2, lx = -8 - Math.max(0, G.cam.x - vw) * 0.40 * SCALE, rx = W + 8 - cw + Math.max(0, WW - vw - G.cam.x) * 0.40 * SCALE; HUE = ONE; if (TIERS[L.tier].live) for (let i = 0; i < 2; i++) { const x = i ? rx : lx, a = VEILED[i]; if (a > 0.02 && x < W && x + cw > 0) back(tex.fore, x, -14 - (G.cam.y - 700) * SCALE * 0.10 * (H < W ? 1 : 0), cw, ch, 0, 0, Math.sin(t * 0.8 + i * 2) * 3, (i ? 250 : 20) / 760, 198 / 450, (i ? 20 : 250) / 760, 448 / 450, a * 0.94); }
+  // the top corners: palm fronds, nearer than the arena. They draw back from whoever comes close. Not on an upright phone: there the panels lie over them, and all that showed was a few black tips
+  const q = Math.min(1, W / 520) * 1.08, cw = 230 * q, ch = 250 * q, vw = Math.min(WW, W / SCALE) / 2, lx = -8 - Math.max(0, G.cam.x - vw) * 0.40 * SCALE, rx = W + 8 - cw + Math.max(0, WW - vw - G.cam.x) * 0.40 * SCALE; HUE = ONE; if (TIERS[L.tier].live && W > 520) for (let i = 0; i < 2; i++) { const x = i ? rx : lx, a = VEILED[i]; if (a > 0.02 && x < W && x + cw > 0) back(tex.fore, x, -14 - (G.cam.y - 700) * SCALE * 0.10 * (H < W ? 1 : 0), cw, ch, 0, 0, Math.sin(t * 0.8 + i * 2) * 3, (i ? 250 : 20) / 760, 198 / 450, (i ? 20 : 250) / 760, 448 / 450, a * 0.94); }
   HUE = ONE;
 }
 const VEILED = [1, 1];
@@ -1041,7 +1058,7 @@ function post(t) {
   say(p, 'uBloom', D2.bloomK * 3.7 / sum); say(p, 'uTime', t % 1000); if (p.era !== era) { p.era = era; say(p, 'uExp', D2.expK); say(p, 'uKey', D2.keyK); say(p, 'uVig', D2.vigK); say(p, 'uKeep', D2.keep); say(p, 'uPole', D2.pole); say(p, 'uGrain', LOOK.grain); gl.uniform3fv(p.u.uRamp, D2.ramp); }   // fewer levels of glow carry the same light
   tri();
 }
-function shakeNow() { const sk = G.shake ? G.shake * 0.5 : 0; return [sk ? Math.sin(G.clock * 71) * sk + Math.sin(G.clock * 113 + 1.3) * sk * 0.35 : 0, sk ? Math.cos(G.clock * 59 + 0.7) * sk * 0.75 : 0]; }
+function shakeNow() { if (typeof IMPACT !== 'undefined' && IMPACT) return [IMPACT.camera.x * SCALE, IMPACT.camera.y * SCALE]; /* FEEL */ const sk = G.shake ? G.shake * 0.5 : 0; return [sk ? Math.sin(G.clock * 71) * sk + Math.sin(G.clock * 113 + 1.3) * sk * 0.35 : 0, sk ? Math.cos(G.clock * 59 + 0.7) * sk * 0.75 : 0]; }
 let skyAt = -9, skyX = 0, skyY = 0;
 /* Sky, moon, hourglass, dunes, mist, the arcade and its shafts of light are two thirds of all the pixels of a frame, and the slowest things in it. They are a picture of
    their own, a share of the size (it all stands in mist, so it only looks farther away), painted anew 20 to 30 times a second. On the frames in between it slides by what the
@@ -1051,7 +1068,7 @@ function world() {
   const t = G.clock, st = L.stats; if (key !== basis()) build(); if (rkey !== rtKey()) targets(); tick++;
   hour(); st.draws = 0; nomadsTagRows(); const [sx, sy] = CALM ? [0, 0] : shakeNow(); ox = W / 2 + sx - G.cam.x * SCALE; oy = H / 2 + sy - G.cam.y * SCALE; fxWatch(); gearWatch();   // the same draw-side bookkeeping as drawWorld(), once and in the same order
   const c0 = performance.now(); if (L.castGL) { paintCast(); paintUnder(); } else { CAST.pick.length = 0; const m = W / SCALE / 2 + 30; for (const p of G.pickups) if (Math.abs(p.x - G.cam.x) < m) CAST.pick.push(p); } st.castMs = performance.now() - c0;
-  if (TIERS[L.tier].live || tick & 1) living(t); collectLights(t); st.lights = ln; pn = sn = fn = fm = cn = cut = 0;
+  if (TIERS[L.tier].live > 1 || tick & 1) living(t); collectLights(t); st.lights = ln; pn = sn = fn = fm = cn = cut = 0;
   BACK.due = t < BACK.at || t - BACK.at > 1 / TIERS[L.tier].air - 0.004 || Math.abs(G.cam.x - BACK.x) + Math.abs(G.cam.y - BACK.y) > 24; if (BACK.due) { BACK.at = t; BACK.x = G.cam.x; BACK.y = G.cam.y; drawBack(t); } cut = cn;
   drawArena(t); drawBlasts(); drawCast(t); drawEnergy(t); drawFore(t);
   const tq = L.time && !L.time.busy && gl.getExtension('EXT_disjoint_timer_query_webgl2'); let qy = null; if (tq) { qy = gl.createQuery(); gl.beginQuery(tq.TIME_ELAPSED_EXT, qy); }
@@ -1078,7 +1095,7 @@ function overlay() {   // the cast, then what must stay crisp and unlit: aim, he
   if (!L.castGL) { castOver(); frontLight(); }
   if (G.mode === 'play' && !(G.intro > 0)) bombDrawAim(pl);
   for (const b of G.flying) if (b.land) { const k = 0.75 + 0.25 * Math.sin(t * 22); ctx.globalAlpha = 0.8; ctx.setLineDash([8, 6]); ctx.lineCap = 'butt'; ctx.beginPath(); ctx.ellipse(b.lx, b.ly + 1, b.R * 0.96, b.R * 0.2, 0, 0, TAU); ctx.lineWidth = 2.4; ctx.strokeStyle = '#ff8a5c'; ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.globalAlpha = 0.9 * k; ctx.fillStyle = '#ff5a3c'; ctx.beginPath(); ctx.ellipse(b.lx, b.ly + 1, 9 * k, 3 * k, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
-  drawPart = 2; try { for (const m of G.monsters) drawMonster(m); if (!L.hideTags) { if (L.castGL) { for (const f of G.fighters) if (f !== pl) drawFighter(f); } else for (const f of TAGS) { if (f.draw) { if (!f.stale) f.lift[0].lift = f.lift[1]; enter(f); } else drawFighter(f); } if (pl && L.castGL) drawFighter(pl); } } finally { drawPart = 0; }
+  drawPart = 2; try { const sight = W / SCALE / 2 + 60; for (const m of G.monsters) if (Math.abs(m.x - G.cam.x) < sight) drawMonster(m); if (!L.hideTags) { if (L.castGL) { for (const f of G.fighters) if (f !== pl) drawFighter(f); } else for (const f of TAGS) { if (f.draw) { if (!f.stale) f.lift[0].lift = f.lift[1]; enter(f); } else drawFighter(f); } if (pl && L.castGL) drawFighter(pl); } } finally { drawPart = 0; }
   if (missed.length) { drawPart = 1; try { for (const f of missed) { ctx.save(); f(); ctx.restore(); } } finally { drawPart = 0; } }
   for (const p of CAST.pick) { const v = p.v || 1, sz = 9.5 + Math.min(3, v - 1) * 1.5, gy = p.y - 14 + (p.grounded ? Math.sin(p.bob) * 3 : 0);
     if (p.life < JEWEL_FADE) { ctx.globalAlpha = 1; ctx.lineCap = 'butt'; ctx.lineWidth = 2.4; ctx.strokeStyle = '#ff5a3c'; ctx.beginPath(); ctx.arc(p.x, gy, sz + 8, -TAU / 4, -TAU / 4 + TAU * clamp(p.life / JEWEL_FADE, 0, 1)); ctx.stroke(); ctx.lineCap = 'round'; }

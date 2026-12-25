@@ -1,14 +1,13 @@
 // Odo in the game. js/ and art/ are copies of lab/cast/odo (five lines of js/odo.js differ, see lab/integrate/odo/tools/sync-odo.mjs); this file adds what the arena asks for and the lab's sandbox does not:
 // the snare, a dash, giving ground, frost, being dug in, a bomb and a throw while a weapon is in his near hand, whatever he carries slung on his back up a rope, and a strike for each of the eleven weapons that are not his mallet.
 // Rope, bomb, wind-up and throw with the mallet are the lab's own. The pose is never edited there: the finished channels are bent in pickHead(), the one place the figure passes them on before hair and cloth are hung from them.
-import { DT, turn } from '../lean.js';      // the game: the clock of the figures
+import { DT, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
 import { Odo, HOLD, K, WIDE, RUN, createFigure } from './js/odo.js';      // K: figure units (100 tall) to the arena's
 import { C2Renderer } from './js/render.js';
-import { quill, still } from '../quill.js';
+import { quill, still } from '../quill.js'; import { lithe, limbs } from '../lithe.js';
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const px = 0, py = 1, lean = 2, curl = 3, hr = 6, hp = 7, nfx = 8, nfy = 9, nfr = 10, ffx = 11, ffy = 12, ffr = 13, nhx = 14, nhy = 15, fhx = 16, fhy = 17, st = 18, tw = 20;     // the channels of js/odo.js
-const spring = (o, k, goal, om) => { const v = k + 'V', w = om * DT, e = 1 / (1 + w + 0.48 * w * w + 0.235 * w * w * w), x = o[k] - goal, t = (o[v] + om * x) * DT; o[v] = (o[v] - om * t) * e; o[k] = goal + (x + t) * e; };      // arrives without overshooting, whatever its speed
 
 // how far a hand goes out along the weapon while it swings, the body's part in it, and for the weapons that thrust instead, how far the arm shoots out. He is slower and heavier than Zahra: less arm, more belly
 const SWING = {
@@ -23,8 +22,10 @@ for (const id of ['staff', 'pick']) HOLD[id + '1'] = { ...HOLD[id], kind: 'one',
 // where a weapon hangs on his back up a rope, seen from behind: grip, from the shoulder, and its angle (his mallet has the lab's own place). The heads show under the mop, over the coat
 const SLUNG = { staff: [1, -8, 2.7], pick: [0, 0, 2.62], daggers: [6, 4, 2.55], whip: [8, 12, 2.3], hook: [0, -2, 2.62], bow: [2, -4, 2.45], rang: [8, 14, 1.2], mace: [1, -2, 2.62], sickle: [6, 4, 2.7], rod: [0, 0, 2.62], fan: [4, 8, 2.75] };
 
-class Nomad extends Odo {
-  constructor(M, img, env) { super(M, img); this.env = env; this.split = true; this.dash = this.dashV = this.back = this.backV = 0; this.wasBack = false; this.sk = this.tossT = this.netT = 9; this.alt = 0; this.side = null; this.free = false; this.real = this.weapon; this.slung = false; }
+class Nomad extends lithe(Odo, { tex: 'odo', torso: 4, stiff: 0.45, mop: true }) {
+  constructor(M, img, env) { super(M, img); this.env = env; this.split = true; this.dash = this.dashV = this.back = this.backV = 0; this.wasBack = false; this.sk = this.tossT = this.netT = 9; this.alt = 0; this.side = null; this.free = false; this.real = this.weapon; this.slung = false;
+    this.x = this.y = this.px = this.py = this.deck = this.ox = this.oy = this.HF = this.HY = this.FA = this.X = this.Y = this.F = this.miss = this.floor = 0; this.hangs = this.names = this.f = this.ropeY = this.ang0 = this.rung = this.rt = this.R = this.s = this.UI = this.L = this.grip = this.shown = this.bombAt = this.force = this.ex = this.beat = this.dP = this.cP = this.done = this.hid = this.tipV = this.dev = this.ab = undefined;      // what is only known later, named here: every figure of a kind then has the same fields in the same order (see chain.js)
+  }
   // nothing of what went on before, wherever that was
   reset(S) {
     const f = S.f; this.f = f; this.fx.length = 0; this.strikeK = this.throwT = this.landT = this.jumpT = this.brakeT = this.sk = this.tossT = this.netT = 9; this.spin = this.pSpin = this.bank = this.pBank = this.give = this.giveV = this.dip = this.dipV = this.nod = this.tall = this.dash = this.dashV = this.back = this.backV = 0;
@@ -37,10 +38,10 @@ class Nomad extends Odo {
     super.event(e, S); if (e.k === 'hurt') this.fx.pop(); if (e.k === 'teleport') this.waves.pop();      // the arena has flashes of its own for these
   }
   step(S) {
-    const f = S.f, rope = !!f.onRope; this.f = f; this.real = this.weapon; spring(this, 'dash', f.dashT > 0 ? 1 : 0, 70); this.tossT += DT; this.netT += DT; this.sk += DT / Math.max(0.1, f.swingDur || 0.18); if (this.sk < END || f.dashT > 0) this.idleT = 0;
+    const f = S.f, rope = !!f.onRope; this.f = f; this.real = this.weapon; glide(this.dash, this.dashV, f.dashT > 0 ? 1 : 0, 70); this.dash = GO.x; this.dashV = GO.v; this.tossT += DT; this.netT += DT; this.sk += DT / Math.max(0.1, f.swingDur || 0.18); if (this.sk < END || f.dashT > 0) this.idleT = 0;
     this.force = f.stun > 0 ? null : this.sk < 1.2 || this.tossT < 0.25 || this.netT < 0.2 || this.dash > 0.4 ? 'focus' : null;
     // rivals often give ground with their eyes on whoever they back away from. The lab would hold the wide stance of a turn while the floor slides by: here his stride runs backwards instead, and he leans away
-    const vx = f.vx, back = f.grounded && !rope && f.stun <= 0 && !f.turning && vx * f.dir < -40; spring(this, 'back', back ? 1 : 0, 30); if (back !== this.wasBack) { this.pvx = -this.pvx; this.wasBack = back; } if (back) { f.vx = -vx; this.phase -= 2 * Math.abs(vx) * DT / (RUN.len * K * WIDE); if (this.phase < 1) this.phase += 8; }
+    const vx = f.vx, back = f.grounded && !rope && f.stun <= 0 && !f.turning && vx * f.dir < -40; glide(this.back, this.backV, back ? 1 : 0, 30); this.back = GO.x; this.backV = GO.v; if (back !== this.wasBack) { this.pvx = -this.pvx; this.wasBack = back; } if (back) { f.vx = -vx; this.phase -= 2 * Math.abs(vx) * DT / (RUN.len * K * WIDE); if (this.phase < 1) this.phase += 8; }
     super.step(S); f.vx = vx;
   }
   swingMallet(goal, slam, s, ...a) { super.swingMallet(this.dash > 0.05 ? 4.5 : this.back > 0.3 ? 2.15 : s === 'fall' ? 7.3 : goal, slam, s, ...a); }      // falling he hangs under it, but aslant: straight up its head was behind his name tag. In a dash it streams out behind him; giving ground he holds it out between himself and whoever is coming
@@ -135,9 +136,9 @@ class Nomad extends Odo {
 const TIP = new Uint16Array([0, 1, 3, 0, 3, 2]);
 
 export async function load(env) {
-  const Z = await createFigure(), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); Z.upload(R);
+  const Z = await createFigure(), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); alike(Z.M); Z.upload(R);
   // the painting at full size is only for a figure five times as large as the arena ever shows one: let the browser have those 16 MB back. On a phone the half-size copies are never reached either
-  const T = R.tex.odo; if (T && T.lv && T.lv.length > 2) { T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
+  const T = R.tex.odo; if (T && T.lv && T.lv.length > 2) { limbs(R, 'odo', Z.M, env); T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
   await still(R);
   Z.img = null;      // the painting itself, 16 MB unpacked: nobody asks for it again
   const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); await face.decode().catch(() => {});      // his head and shoulders, painted large by the figure itself (lab/integrate/odo/tools/face.mjs), for the podium

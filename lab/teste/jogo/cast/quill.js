@@ -3,7 +3,8 @@
 import { coarse } from './lean.js';
 import { whole } from './pen.js';
 export const quill = Base => class extends Base {
-  quad(...a) { const c = this.c, had = Object.hasOwn(c, 'drawImage'); if (!had) c.drawImage = whole; try { super.quad(...a); } finally { if (!had) delete c.drawImage; } }      // whole texels here too (see mesh)
+  quad(...a) { const c = this.c, had = Object.hasOwn(c, 'drawImage'); if (!had) c.drawImage = whole; try { super.quad(...a); } finally { if (!had) delete c.drawImage; if (this.lithe) this.plain(c); } }      // whole texels here too (see mesh)
+  plain(c) { c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }      // the strokes of lithe.js take the canvas as they find it: a faint ribbon laid before them (a ghost carries its own) must not leave them faint as well
   coarse() { coarse(this.off.s < 3); }      // the figures leave every second row of a long piece out themselves then: it is never worked out
   mesh(name, V, I, n, o, nx = 1, ny = 1) {
     const T = this.tex[name], cast = o && o.cast; if (!T || !n || o && o.add && nx * ny > 1 || cast && this.off.s < 2.4) return;      // at a phone's size nobody can tell whether the shadows between parts are there
@@ -29,6 +30,7 @@ export const quill = Base => class extends Base {
       }
       j0 = j1;
     }
+    if (this.lithe) this.plain(c);
   }
 };
 // The textures as finished pictures. A canvas may change at any time, so a browser takes a fresh look at it for every single stroke that copies from it; a bitmap it looks at once

@@ -26,7 +26,7 @@ export class Ink {
   // min: the largest size used. 1 on a phone: the full atlas is never opened there (7.7 MB as a picture), half of it is more than a phone can show
   async load(art) {
     if (new Ember(art, { x: 0, y: 0, dir: 1, hp: 1, maxHp: 1, kx: 0, atkCd: 0, grow: 1 }).cur.length !== ORDER.length * F) throw new Error('ember.js has other parts than quick.js');
-    const M = art.M, S = M.S, P = M.parts, h = half(art.img), q0 = half(h.canvas); this.art = art; this.S = S; this.min = 1; this.full = art.img; this.puffs = 0;
+    const M = art.M, S = M.S, P = M.parts, h = half(art.img), q0 = half(h.canvas); this.art = art; this.S = S; this.min = 1; this.full = art.img; this.url = art.img.src; this.puffs = 0;
     // trunk and plates at rest, put together at the size a phone uses, under the small atlas
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const T = ['trunk', 'plate2', 'plate1', 'plate0']; for (const n of T) { const p = P[n + '_h']; x0 = Math.min(x0, -p.ox); y0 = Math.min(y0, -p.oy); x1 = Math.max(x1, p.W - p.ox); y1 = Math.max(y1, p.H - p.oy); }
     const W = Math.ceil((x1 - x0) / 4) + 2, H = Math.ceil((y1 - y0) / 4) + 2, top = q0.canvas.height + 2, q = sheet(q0.canvas.width, top + H * 2 + 2); q.drawImage(q0.canvas, 0, 0);
@@ -39,6 +39,9 @@ export class Ink {
       this.at[n] = { own: own.includes(n), leg: !!leg, cc: c * c, nn: s * s, cn: c * s, z, r }; }
     [this.half, this.small, this.ice, this.white, this.own, ...this.pale] = await Promise.all([h, q, over(q, 'multiply', ICE), over(q, 'source-in', '#fff'), e, ...PALE.map(k => over(q, 'source-atop', '#fff', k))].map(freeze)); return this;
   }
+  // the painting at full size, 7 MB unpacked, is for computers. On the light tiers it is let go, and fetched again should a richer one ever be reached
+  spare() { this.full = this.art.img = null; this.asked = false; }
+  whole() { if (this.full) return true; if (!this.wait) { this.wait = true; const i = new Image(); i.onload = () => { this.full = i; this.wait = false; }; i.onerror = () => { this.wait = false; }; i.src = this.url; } return false; }
   big() { if (!this.asked) { this.asked = true; if (typeof createImageBitmap === 'function') createImageBitmap(this.full).then(b => { this.full = b; }, () => {}); } return this.full; }
   image(l, icy) { return icy ? l === 2 ? this.ice : this.iceHalf || (this.iceHalf = over({ canvas: this.half }, 'multiply', ICE).canvas) : l === 2 ? this.small : l === 1 ? this.half : this.big(); }
 }
@@ -67,7 +70,7 @@ const NS = 20, NL = 8, NC = 14, PS = new Float64Array(NS + NL * 2 + NC + 6 + 2),
 let LAST = -9;                                           // when the last spark or puff rose, by the game's own clock
 export class QuickEmber extends Ember {
   // few: on a phone; thin: on its lightest tier. Both only thin out what flies about
-  constructor(art, m, few, thin, clock) { super(art, m); this.clock = clock; this.few = few; this.thin = thin; this.springs = Object.values(this.s); this.nearLegs = this.legs.slice(0, 4); if (this.springs.length !== NS || this.legs.length !== NL || this.chain.pts.length !== NC) throw new Error('ember.js has another rig than quick.js'); this.was = new Float64Array(PS.length); this.fresh = false; this.windWas = 0; this.snap(); }
+  constructor(art, m, few, thin, clock) { super(art, m); this.clock = clock; this.few = few; this.thin = thin; this.springs = Object.values(this.s); this.nearLegs = this.legs.slice(0, 4); if (this.springs.length !== NS || this.legs.length !== NL || this.chain.pts.length !== NC) throw new Error('ember.js has another rig than quick.js'); this.was = new Float64Array(PS.length); this.fresh = false; this.windWas = 0; this.waited = false; this.calm = this.limpNow = this.soft = this.shapeAt = this.shapeSide = this.gt = this.heat0 = this.body = this.end0 = this.byPart = this.keep = this.px = this.drop = undefined; this.snap(); }
   // the state of its rig, everything pose() reads that moves from step to step, into o
   read(o) { let i = 0; for (const s of this.springs) o[i++] = s.x; for (const l of this.legs) { o[i++] = l.wx - this.x; o[i++] = l.lift; } const p = this.chain.pts, a = this.chain.a; for (let j = 0; j < NC; j++) o[i++] = p[j] - (j & 1 ? 0 : p[0]); for (let j = 0; j < 6; j++) o[i++] = a[j]; o[i++] = this.grow; o[i] = this.face; }
   write(o) { let i = 0; for (const s of this.springs) s.x = o[i++]; for (const l of this.legs) { l.wx = o[i++] + this.x; l.lift = o[i++]; } const p = this.chain.pts, a = this.chain.a; const x = p[0]; for (let j = 0; j < NC; j++) p[j] = o[i++] + (j & 1 ? 0 : x); for (let j = 0; j < 6; j++) a[j] = o[i++]; this.grow = o[i++]; this.face = o[i]; }
@@ -120,6 +123,7 @@ export class QuickEmber extends Ember {
   lies(p) { return Math.abs(p.x) < 1.3; }                 // a plate so close to its place that the difference is under half a pixel
 
   /* what flies about */
+  drift() { if (!this.waited) super.drift(); }      // steps made up for later: what flies has flown already (beast.js, drift)
   add(p) { if (this.thin && (p.k === 'grain' || p.k === 'dust')) return; if (this.few && p.k === 'grain') { if (this.drop = !this.drop) return; p.r *= 1.25; } super.add(p); }
   burst(k, x, y, n, v) { super.burst(k, x, y, this.few ? Math.ceil(n * 0.6) : n, v); }
   // on a phone half the sparks and smoke of the lab: there one of them fills the screen, here there may be eight. And however many there are, all together they let go of one every tenth of a second at most: what flies is drawn on every single frame

@@ -5,7 +5,7 @@ const BODY = { body: true };                                 // chips, sand and 
 export async function load(env) {
   const art = await loadArt(); await turn(); const R = await new Pen().ink(art); let n = 0, wait = 0;
   class Figure {
-    constructor() { this.g = new QuickGlass(art, { seed: n++ % 97 }); this.g.few = env.phone(); }
+    constructor() { this.waited = false; this.g = new QuickGlass(art, { seed: n++ % 97 }); this.g.few = env.phone(); }
     get busy() { const g = this.g; if (g.end) return g.end.k === 'caught' || g.end.t < 0.4; return g.bumpT < 0.2 || Math.abs(g.face) < 0.99 || g.hurtT < 0.14; }      // the bump and the turn: a blow, a shove and a birth the game sees by itself. Everything else reads as well fifteen times a second, and this is the most numerous of all
     get gone() { return this.g.gone; }
     get loose() { return this.g.fx.length > 0; }           // glass and sand in the air: they move on every picture

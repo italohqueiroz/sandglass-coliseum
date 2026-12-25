@@ -1,14 +1,13 @@
 // Kessa in the game. js/ and art/ are copies of lab/cast/kessa (three lines of js/kessa.js differ, see lab/integrate/kessa/tools/sync-kessa.mjs); this file adds what the lab's sandbox has no need for and the arena does:
 // a strike of its own for each of the eleven weapons that are not her knives, whatever she carries on her back while both hands are busy, the snare, a dash, frost, being dug in, giving ground.
 // The rope, the bomb, the throw and the one-two of her own knives are the lab's. It never edits the lab's pose: it bends the finished channels in pickHead(), the one place the figure passes them on before crest and sash are hung from them.
-import { DT, turn } from '../lean.js';      // the game: the clock of the figures
+import { DT, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
 import { Kessa, HOLD, K, RUN, createFigure } from './js/kessa.js';      // K: figure units (100 tall) to the arena's
 import { C2Renderer } from './js/render.js';
-import { quill, still } from '../quill.js';
+import { quill, still } from '../quill.js'; import { lithe, limbs } from '../lithe.js';
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const px = 0, py = 1, lean = 2, curl = 3, hr = 6, hp = 7, nfx = 8, nfy = 9, nfr = 10, ffx = 11, ffy = 12, ffr = 13, nhx = 14, nhy = 15, fhx = 16, fhy = 17, st = 18, tw = 20, sb = 21;     // the channels of js/kessa.js
-const spring = (o, k, goal, om) => { const v = k + 'V', w = om * DT, e = 1 / (1 + w + 0.48 * w * w + 0.235 * w * w * w), x = o[k] - goal, t = (o[v] + om * x) * DT; o[v] = (o[v] - om * t) * e; o[k] = goal + (x + t) * e; };      // arrives without overshooting, whatever its speed
 const near = (from, to, k) => mix(from, to + Math.round((from - to) / TAU) * TAU, k);      // the short way round
 
 // how far a hand goes out along the weapon while it swings, the body's part in it, and for the weapons that thrust instead, how far the arm shoots out
@@ -18,10 +17,11 @@ const SWING = {
 };
 const END = 1.55, COPY = '#b48cff', DUST = 'rgb(206,186,255)';
 
-class Nomad extends Kessa {
+class Nomad extends lithe(Kessa, { tex: 'kessa', torso: 5, stiff: 1 }) {
   constructor(M, img, env, SH) {
     super(M, img); this.env = env; this.SH = SH; this.split = true; this.maxGhosts = 0;      // the lab's copies are pictures of the layer she is put together on, and in a cell of light.js there is none: see copy()
     this.real = 'daggers'; this.sk = 9; this.netT = 9; this.dash = this.dashV = this.back = this.backV = 0; this.wasBack = false; this.busy = this.hung = this.done = false; this.kn = 0; this.cutOf = null; this.left = [];
+    this.x = this.y = this.px = this.py = this.fy = this.pk = this.ox = this.oy = this.HF = this.HY = this.FA = this.X = this.Y = this.F = 0; this.hangs = this.names = this.f = this.rt = this.chain = this.force = this.ex = this.floor = this.dP = this.R = this.s = this.UI = this.L = this.grip = this.shown = this.bombAt = this.mute = this.dev = this.ab = undefined;      // what is only known later, named here: every figure of a kind then has the same fields in the same order (see chain.js)
   }
   reset(S) {
     const f = S.f, w0 = f.onRope ? 'climb' : 'idle'; this.real = this.weapon; super.reset(S);      // nothing of what went on before, wherever that was
@@ -35,11 +35,11 @@ class Nomad extends Kessa {
   }
   step(S) {
     const f = S.f, rope = !!f.onRope; this.real = this.weapon; this.f = f; for (const q of this.left) q.t += DT; while (this.left.length && this.left[0].t >= this.left[0].d) this.left.shift();
-    spring(this, 'dash', f.dashT > 0 ? 1 : 0, 70); this.netT += DT; this.sk += DT / Math.max(0.1, f.swingDur || 0.18);
+    glide(this.dash, this.dashV, f.dashT > 0 ? 1 : 0, 70); this.dash = GO.x; this.dashV = GO.v; this.netT += DT; this.sk += DT / Math.max(0.1, f.swingDur || 0.18);
     if (HOLD[this.real].kind !== 'twin' && (rope || this.w.climb > 0.3)) this.weapon = 'mace';      // both hands are busy: a two-handed hold would keep them on the shaft of a weapon that hangs on her back
     const hit = f.stun <= 0 && this.sk < 1.2; this.force = hit || f.stun <= 0 && this.netT < 0.2 ? 'focus' : null;
     // rivals often give ground with their eyes on whoever they back away from. The lab knows no such thing and would hold the wide stance of a turn while the floor slides by: here her stride runs backwards instead, and she leans away
-    const vx = f.vx, back = f.grounded && !rope && f.stun <= 0 && !f.turning && vx * f.dir < -40; spring(this, 'back', back ? 1 : 0, 30); if (back !== this.wasBack) { this.pvx = -this.pvx; this.wasBack = back; } if (back) { f.vx = -vx; this.phase -= 2 * Math.abs(vx) * DT / (RUN.len * K); if (this.phase < 1) this.phase += 8; }
+    const vx = f.vx, back = f.grounded && !rope && f.stun <= 0 && !f.turning && vx * f.dir < -40; glide(this.back, this.backV, back ? 1 : 0, 30); this.back = GO.x; this.backV = GO.v; if (back !== this.wasBack) { this.pvx = -this.pvx; this.wasBack = back; } if (back) { f.vx = -vx; this.phase -= 2 * Math.abs(vx) * DT / (RUN.len * K); if (this.phase < 1) this.phase += 8; }
     super.step(S); f.vx = vx; this.weapon = this.real; if (this.force) this.ears += 0.068;      // a face that is told what to do leaves the crest standing: striking, it lies flat as with her knives
   }
   pickHead(P) { this.bend(P); super.pickHead(P); }
@@ -124,9 +124,9 @@ async function shadows(make, R) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.8; c.fillStyle = COPY; c.fillRect(0, 0, cv.width, h); return { im: typeof createImageBitmap === 'function' ? await createImageBitmap(cv).catch(() => cv) : cv, w, h, uw, uh, ox, oy };
 }
 export async function load(env) {
-  const Z = await createFigure(), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); Z.upload(R);
+  const Z = await createFigure(), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); alike(Z.M); Z.upload(R);
   // the painting at full size is only for a figure five times as large as the arena ever shows one: let the browser have those 16 MB back. On a phone the half-size copies are never reached either
-  const T = R.tex.kessa; if (T && T.lv && T.lv.length > 2) { T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
+  const T = R.tex.kessa; if (T && T.lv && T.lv.length > 2) { limbs(R, 'kessa', Z.M, env); T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
   await still(R); const SH = await shadows(() => new Nomad(Z.M, Z.img, env), R).catch(() => null);
   Z.img = null;      // the painting itself, 16 MB unpacked: nobody asks for it again
   const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); await face.decode().catch(() => {});      // head and shoulders of the portrait (lab/cast/kessa/art/kessa-portrait.webp), for the podium

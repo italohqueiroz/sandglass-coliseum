@@ -1,6 +1,6 @@
 // Zahra in play: painted parts on a bending skeleton. Reads the simulation, never writes to it.
 // Made from lab/zahra/js/zahra.js by tools/open-zahra.py, so that the others of the cast can stand on it: the texture has a name of its own (this.tx), the helpers are exported, three measures became arguments. Zahra herself draws pixel for pixel as before (tools/same.mjs).
-import { DT, TICKS, part, rest } from '../../lean.js';      // the game: the clock of the figures
+import { DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
 import { Chain } from '../../chain.js';
 const K = 0.88, TAU = Math.PI * 2;   /* the game: his size beside the others (sync-you.mjs) */                       // figure units (100 tall) to world units
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -49,11 +49,11 @@ const RUN = { len: 74,
   st:   [1.68, 1.7, 1.54, 1.28,  1.06, 1.06, 1.24, 1.5],
   fhx:  [15.5, 14, 6, -5,         -13.5, -13, -5, 8],
   fhy:  [1.5, 4.5, 11, 13,        8, 9.5, 13.2, 9] };
-const loop = (L, t) => { const n = L.length, f = (t - Math.floor(t)) * n, i = f | 0, k = f - i, g = j => L[(i + j + n) % n], a = g(-1), b = g(0), c = g(1), d = g(2), q = (p0, p1, p2, p3) => 0.5 * (2 * p1 + (p2 - p0) * k + (2 * p0 - 5 * p1 + 4 * p2 - p3) * k * k + (3 * p1 - p0 - 3 * p2 + p3) * k * k * k); return Array.isArray(b) ? b.map((_, m) => q(a[m], b[m], c[m], d[m])) : q(a, b, c, d); };
 function runPose(o, ph, plant) {
-  const n = loop(RUN.near, ph), f = loop(RUN.far, ph + 0.5), q = k => loop(RUN[k], ph);
-  const v = [q('px'), q('py'), q('lean'), q('curl'), 2.4, q('hy'), q('hr'), 0.02, n[0], Math.min(0, n[1]), n[2], f[0], Math.min(0, f[1]), f[2], ...(plant ? [q('ax'), q('ay'), q('bx'), q('by'), q('bs')] : [q('nhx'), q('nhy'), q('fhx'), q('fhy'), q('st')]), 1, q('tw'), plant ? 1 : 0, plant ? 2 : 0, q('hip')];
-  for (let i = 0; i < N; i++) o[i] = v[i];
+  wheel(ph + 0.5); o[11] = at(RUN.far, 0); o[12] = Math.min(0, at(RUN.far, 1)); o[13] = at(RUN.far, 2); wheel(ph); o[8] = at(RUN.near, 0); o[9] = Math.min(0, at(RUN.near, 1)); o[10] = at(RUN.near, 2);
+  o[0] = on(RUN.px); o[1] = on(RUN.py); o[2] = on(RUN.lean); o[3] = on(RUN.curl); o[4] = 2.4; o[5] = on(RUN.hy); o[6] = on(RUN.hr); o[7] = 0.02;
+  if (plant) { o[14] = on(RUN.ax); o[15] = on(RUN.ay); o[16] = on(RUN.bx); o[17] = on(RUN.by); o[18] = on(RUN.bs); } else { o[14] = on(RUN.nhx); o[15] = on(RUN.nhy); o[16] = on(RUN.fhx); o[17] = on(RUN.fhy); o[18] = on(RUN.st); }
+  o[19] = 1; o[20] = on(RUN.tw); o[21] = plant ? 1 : 0; o[22] = plant ? 2 : 0; o[23] = on(RUN.hip);
 }
 // the strike: a wind-up that is already moving on the first frame, one whole turn of the staff, a held follow-through. k runs 0..END, 1 is when the game's swing ends. END stays under 1.67, where the next strike may begin
 // The staff winds up in the hand that carries it: she leans away and throws it up tall in front of her, clear of head and body, and the near hand comes to meet it. They trade it as it comes down level, when both are on the shaft
@@ -101,13 +101,13 @@ function applyHold(P, H, w, sum) {
 import { V, I, grid, Path } from '../../lean.js';      // the game: shared by the four (tools/lean-cast.mjs)
 const PA = new Path(), PT = { x: 0, y: 0, tx: 0, ty: 0 };
 function ik(ax, ay, bx, by, l1, l2, s, o) {               // joint of two bones reaching from a to b; s picks the side it bends to
-  let dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1e-6; const m = l1 + l2 - 0.15, lo = Math.abs(l1 - l2) + 0.5; if (d > m) { bx = ax + dx / d * m; by = ay + dy / d * m; dx = bx - ax; dy = by - ay; d = m; } else if (d < lo) { dx *= lo / d; dy *= lo / d; bx = ax + dx; by = ay + dy; d = lo; }
+  let dx = bx - ax, dy = by - ay, d = hyp(dx, dy) || 1e-6; const m = l1 + l2 - 0.15, lo = Math.abs(l1 - l2) + 0.5; if (d > m) { bx = ax + dx / d * m; by = ay + dy / d * m; dx = bx - ax; dy = by - ay; d = m; } else if (d < lo) { dx *= lo / d; dy *= lo / d; bx = ax + dx; by = ay + dy; d = lo; }
   const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)) * s; o.jx = ax + dx / d * a - dy / d * h; o.jy = ay + dy / d * a + dx / d * h; o.x = bx; o.y = by; return o;
 }
 
 // a hand going from one place to another swings round its shoulder like a pendulum. Straight across, the wrist passed through the shoulder and the arm folded flat
 // the angle counts from straight down, so it always goes by way of the hip; the elbow gives a little on the way, half as much as straight across would ask
-const round = (a, r, x, y, o) => { r = (r + Math.hypot(x, y)) / 2; o.x = Math.sin(a) * r; o.y = Math.cos(a) * r; }, swing = (x0, y0, x1, y1, k, o) => round(mix(Math.atan2(x0, y0), Math.atan2(x1, y1), k), mix(Math.hypot(x0, y0), Math.hypot(x1, y1), k), mix(x0, x1, k), mix(y0, y1, k), o);
+const round = (a, r, x, y, o) => { r = (r + hyp(x, y)) / 2; o.x = Math.sin(a) * r; o.y = Math.cos(a) * r; }, swing = (x0, y0, x1, y1, k, o) => round(mix(Math.atan2(x0, y0), Math.atan2(x1, y1), k), mix(hyp(x0, y0), hyp(x1, y1), k), mix(x0, x1, k), mix(y0, y1, k), o);
 
 // art: the folder of this figure's atlas, seen from this file
 export async function loadFigure(Fig, art, tx) {
@@ -115,11 +115,14 @@ export async function loadFigure(Fig, art, tx) {
   const [M, img] = await Promise.all([js(art + 'atlas.json'), pic(art + 'atlas.webp')]), Z = new Fig(M, img, tx);
   Z.loadWeapons = async R => { if (!Z.WM) { [Z.WM, Z.wimg] = await Promise.all([js('../art/weapons-test.json'), pic('../art/weapons-test.webp')]); } R.texture('weapons', Z.wimg); }; return Z;     // the game's present weapon drawings: only for checking the holds, only when asked for
 }
+const QUICK = { antic: 105, land: 46, hurt: 84, skid: 60, brake: 34, run: 46, rise: 44, apex: 27, fall: 27, idle: 25 };      // how quickly each pose comes in
+const PLANT = [C.hold, C.slide, C.fhx, C.fhy, C.st];
+const VIEWS = ['mid', 'halfup', 'halfdown', 'up', 'down'], ALT = { front: { default: 'smile', focus: 'focus', pain: 'focus' }, quarter: { default: 'smile', focus: 'focus', pain: 'focus' }, up: { default: 'smile', joy: 'joy', focus: 'focus', pain: 'focus' }, down: { default: 'smile', focus: 'focus', startle: 'startle', blink: 'blink', joy: 'startle' }, mid: { default: 'smile' } };      // the views from the side; and which face stands in where one was not painted
 export class Zahra {
   constructor(M, img, tx = 'zahra') {
     this.tx = tx;
     this.M = M; this.img = img; this.S = M.S; this.t = 0; this.P = new Float64Array(N); this.pP = new Float64Array(N); this.tmp = new Float64Array(N); this.state = 'idle';
-    this.w = { idle: 1, run: 0, antic: 0, rise: 0, apex: 0, fall: 0, land: 0, brake: 0, skid: 0, hurt: 0 }; this.wv = {}; this.brakeT = 9; this.bank = this.pBank = 0; this.landRun = false; this.dip = this.dipV = this.nod = this.tall = 0; this.hv = { n: 'head_mid_smile', v: 'mid', g: 1, from: null, k: 1, d: 0.25 }; this.phase = 0; this.face = 1; this.pFace = 1; this.spin = 0; this.pSpin = 0; this.strikeK = 9; this.landT = 9; this.jumpT = 9; this.airT = 0; this.landV = 0; this.calm = false; this.wind = 1;
+    this.w = { idle: 1, run: 0, antic: 0, rise: 0, apex: 0, fall: 0, land: 0, brake: 0, skid: 0, hurt: 0, climb: 0 }; this.wv = { idle: 0, run: 0, antic: 0, rise: 0, apex: 0, fall: 0, land: 0, brake: 0, skid: 0, hurt: 0, climb: 0 }; this.brakeT = 9; this.bank = this.pBank = 0; this.landRun = false; this.dip = this.dipV = this.nod = this.tall = 0; this.hv = { n: 'head_mid_smile', v: 'mid', g: 1, from: null, k: 1, d: 0.25, pk: 1 }; this.phase = 0; this.face = 1; this.pFace = 1; this.spin = 0; this.pSpin = 0; this.strikeK = 9; this.landT = 9; this.jumpT = 9; this.airT = 0; this.landV = 0; this.calm = false; this.wind = 1;
     this.weapon = 'staff'; this.blink = 2.2; this.mood = 0; this.idleT = 0; this.gl = 0; this.parts = [];
     // hair and cloth. Lengths in world units; rest angles for facing right, from straight down, minus is behind her
     const k = K; this.ch = {
@@ -132,13 +135,13 @@ export class Zahra {
       flap: new Chain({ n: 3, len: 24 * k, freq: [6, 4.4], damp: 0.34, drag: 1.1, inertia: 0.02, couple: 0.5, rest: [0, 0, 0], limit: [-0.9, 0.9] }),
       lock: new Chain({ n: 4, len: 40 * k, freq: [7, 5], damp: 0.28, drag: 0.8, inertia: 0.02, couple: 0.45, rest: [0, 0, 0, 0], limit: [-1.3, 0.8] }),
     };
-    this.trail = [0, 1].map(i => ({ th: i * 2.4, p: [], h: null })); this.give = 0; this.giveV = 0; this.pvx = 0; this.fx = []; this.J = { n: {}, f: {} };
+    this.trail = [0, 1].map(i => ({ th: i * 2.4, p: [], h: null, al: 0, old: 0 })); this.give = 0; this.giveV = 0; this.pvx = 0; this.fx = []; this.J = { n: {}, f: {} };
   }
   upload(R) {
     R.texture(this.tx, this.img); if (this.wimg) R.texture('weapons', this.wimg); if (R.kind !== 'Canvas 2D') return;
     // Canvas 2D has no bent quads to spare: the arc of the strike is wrapped round once, here, and only turned while playing
     const p = this.M.parts.arc, W = 288, src = document.createElement('canvas'); src.width = p.W; src.height = p.H; const g = src.getContext('2d', { willReadFrequently: true }); g.drawImage(this.img, p.x, p.y, p.W, p.H, 0, 0, p.W, p.H); const a = g.getImageData(0, 0, p.W, p.H).data, c = document.createElement('canvas'); c.width = c.height = W; const q = c.getContext('2d'), o = q.createImageData(W, W), D = o.data;
-    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x + 0.5 - W / 2) * 108 / W, dy = (y + 0.5 - W / 2) * 108 / W, r = Math.hypot(dx, dy), v = (53 - r) / 35; if (v < 0 || v >= 1) continue; let t = Math.atan2(dx, -dy); if (t > 0) t -= TAU; const u = 1 + t / 2.3; if (u < 0) continue; const i = ((v * p.H | 0) * p.W + Math.min(p.W - 1, u * p.W | 0)) * 4, k = (y * W + x) * 4; for (let j = 0; j < 4; j++) D[k + j] = a[i + j]; }     // it ends at the staff: straight up
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x + 0.5 - W / 2) * 108 / W, dy = (y + 0.5 - W / 2) * 108 / W, r = hyp(dx, dy), v = (53 - r) / 35; if (v < 0 || v >= 1) continue; let t = Math.atan2(dx, -dy); if (t > 0) t -= TAU; const u = 1 + t / 2.3; if (u < 0) continue; const i = ((v * p.H | 0) * p.W + Math.min(p.W - 1, u * p.W | 0)) * 4, k = (y * W + x) * 4; for (let j = 0; j < 4; j++) D[k + j] = a[i + j]; }     // it ends at the staff: straight up
     q.putImageData(o, 0, 0); R.texture(this.tx + '.arc', c);
   }
   reset(S) { this.P.set(POSE.idle); this.pP.set(this.P); const f = S.f; this.x = f.x; this.y = f.y; this.roots(this.P, f.x, f.y, f.dir, this.face = this.pFace = f.dir); for (const k in this.ch) { const c = this.ch[k]; c.setRest(f.dir); c.place(this.rt[k][0], this.rt[k][1]); } }
@@ -162,15 +165,15 @@ export class Zahra {
     let s = 'idle'; if (f.stun > 0) s = 'hurt'; else if (!f.grounded) s = this.jumpT < 0.05 ? 'antic' : f.vy < -170 ? 'rise' : f.vy < 190 ? 'apex' : 'fall'; else if (!this.landRun && this.landT < 0.05 + 0.07 * this.landV && v < 0.7) s = 'land'; else if (f.turning || (v > 0.3 && (Math.sign(f.vx) !== dir || this.face * dir < 0.75 && w.skid > 0.2))) s = 'skid'; else if (!f.moving && (v > 0.08 || this.brakeT < 0.075) && w.run + w.brake > 0.3) s = 'brake'; else if (v > 0.08) s = 'run';
     if (s === 'skid') this.phase = Math.floor(this.phase) + 0.02;                        // she pushes off out of the wide stance: the first step of the new run is a contact, legs already apart
     this.brakeT = s === 'brake' && v > 0.08 ? 0 : this.brakeT + dt;
-    this.state = s; const om = { antic: 105, land: 46, hurt: 84, skid: 60, brake: 34, run: 46, rise: 44, apex: 27, fall: 27, idle: 25 }[s]; let sum = 0;
+    this.state = s; const om = QUICK[s]; let sum = 0;
     // weights ease in and out on a critically damped spring: no pose ever arrives at full speed in its first tick
-    for (const k in w) { const g = k === s ? 1 : 0, x = w[k] - g, q = ((this.wv[k] || 0) + om * x) * dt, e = 1 / (1 + om * dt + 0.48 * (om * dt) ** 2 + 0.235 * (om * dt) ** 3); this.wv[k] = ((this.wv[k] || 0) - om * q) * e; w[k] = clamp(g + (x + q) * e); if (w[k] === 0 || w[k] === 1) this.wv[k] = 0; sum += w[k]; }
+    sum = ease(w, this.wv, s, om);
     if (sum < 1e-3) { w[s] = sum = 1; }
     const P = this.P, T = this.tmp, plant = HOLD[this.weapon].kind === 'plant'; P.fill(0);
-    let na = 0, nr = 0; for (const k in w) { if (w[k] < 0.002) continue; if (k === 'run') { runPose(T, this.phase, plant); const g = mix(0.45, 1, clamp(v)); for (const i of [C.nfx, C.ffx]) T[i] *= g; } else { const Z = POSE[k]; for (let i = 0; i < N; i++) T[i] = Z[i]; if (!plant && OWN[k]) own(T, OWN[k]); } for (let i = 0; i < N; i++) P[i] += T[i] * w[k] / sum; na += Math.atan2(T[C.nhx], T[C.nhy]) * w[k]; nr += Math.hypot(T[C.nhx], T[C.nhy]) * w[k]; }
+    let na = 0, nr = 0; for (let j = 0; j < 11; j++) { const u = U[j]; if (u < 0.002) continue; const k = KEYS[j]; if (k === 'run') { runPose(T, this.phase, plant); const g = mix(0.45, 1, clamp(v)); T[C.nfx] *= g; T[C.ffx] *= g; } else { const Z = POSE[k]; for (let i = 0; i < N; i++) T[i] = Z[i]; if (!plant && OWN[k]) own(T, OWN[k]); } for (let i = 0; i < N; i++) P[i] += T[i] * u / sum; na += Math.atan2(T[C.nhx], T[C.nhy]) * u; nr += hyp(T[C.nhx], T[C.nhy]) * u; }
     if (plant) { round(na / sum, nr / sum, P[C.nhx], P[C.nhy], PT); P[C.nhx] = PT.x; P[C.nhy] = PT.y; }      // the free arm goes round too
     // into the planted stance the hand goes out first and the staff stands up after it, out of it the other way round: its head never sweeps across her face
-    { const k = w.idle / sum; if (plant && k > 0.002 && k < 0.998) { const Z = POSE.idle, out = 1 - Math.pow(1 - k, 2.6), up = Math.pow(k, 3.2); for (const [c, q] of [[C.hold, out], [C.slide, up], [C.fhx, out], [C.fhy, out], [C.st, up]]) { const from = (P[c] - Z[c] * k) / (1 - k); P[c] = mix(from, Z[c], q); } } }
+    { const k = w.idle / sum; if (plant && k > 0.002 && k < 0.998) { const Z = POSE.idle, out = 1 - Math.pow(1 - k, 2.6), up = Math.pow(k, 3.2); for (let i = 0; i < 5; i++) { const c = PLANT[i], q = i === 1 || i === 4 ? up : out, from = (P[c] - Z[c] * k) / (1 - k); P[c] = mix(from, Z[c], q); } } }
     applyHold(P, HOLD[this.weapon], w, sum);
     { const a = this.t * 2.3, i = w.idle / sum; P[C.py] += Math.sin(a) * 0.55 * i; P[C.hy] += Math.sin(a - 0.6) * 0.35 * i; P[C.nhy] += Math.sin(a - 0.4) * 0.5 * i; P[C.lean] += Math.sin(a * 0.5) * 0.012 * i; P[C.st] += Math.sin(a - 0.8) * 0.02 * i; P[C.hr] += Math.sin(a * 0.5 + 1) * 0.012 * i; }
     { const g = f.grounded; this.nod += ((g ? 0 : clamp(-f.vy / 2600, -0.2, 0.16)) - this.nod) * part(0.4); this.tall += ((g ? 0 : clamp(Math.abs(f.vy) / 9000, 0, 0.05)) - this.tall) * part(0.3); P[C.hp] += this.nod; P[C.sq] += this.tall; }     // speed stretches her and tips her head, and both take a few ticks to come and go: gone in one tick at touch-down, they were a jolt
@@ -188,19 +191,19 @@ export class Zahra {
     /* chains */
     const d = Math.sign(this.face) || dir, gust = this.wind * (this.calm ? 0.35 : 1), g1 = Math.sin(this.t * 1.7) * 0.6 + Math.sin(this.t * 2.9 + 1) * 0.4; this.pBank = this.bank; this.bank = 0.3 * w.skid / sum; const ln = P[C.lean]; P[C.lean] += this.bank * dir * (this.face < 0 ? -1 : 1); this.roots(P, f.x, f.y, dir, this.face); P[C.lean] = ln;
     const air = { x: -d * 7 * gust * (0.6 + 0.6 * g1), y: 0 }, drop = f.grounded ? 0 : Math.max(0, f.vy), sail = { x: air.x - d * drop * 0.62, y: drop * 0.62 }, H = this.hitters(f, d), q = this.ch, br = i => gust * 0.03 * Math.sin(this.t * 2.3 - i * 0.7) * d, wave = i => gust * 0.085 * Math.sin(this.t * 3.1 - i * 1.05) * d;
-    for (const k in q) { const c = q[k], lim = c.lim0 || (c.lim0 = c.limit); c.limit = d > 0 ? lim0(lim) : [-lim[1], -lim[0]]; c.setRest(d, k === 'braid' || k === 'lock' ? br : wave); c.step(this.rt[k][0], this.rt[k][1], k === 'braid' || k === 'lock' ? air : sail, k === 'braid' ? H : null); }     // straight up is a knife edge for hanging cloth: half of it goes back and half forward, and it balls up. In a fall the air she drags along leans the wind backwards, so all of it opens the same way
+    for (let i = 0, names = this.names || (this.names = Object.keys(q)); i < names.length; i++) { const k = names[i], c = q[k], lim = c.lim0 || (c.lim0 = c.limit); c.limit = d > 0 ? lim0(lim) : [-lim[1], -lim[0]]; c.setRest(d, k === 'braid' || k === 'lock' ? br : wave); c.step(this.rt[k][0], this.rt[k][1], k === 'braid' || k === 'lock' ? air : sail, k === 'braid' ? H : null); }     // straight up is a knife edge for hanging cloth: half of it goes back and half forward, and it balls up. In a fall the air she drags along leans the wind backwards, so all of it opens the same way
     /* her wind: two ribbons that orbit her and are pulled out by her movement. A take-off lets go of them: they thin out and new ones grow once there is enough air to make a line */
     if (this.jumpT < dt * 1.5 || f.stun > 0) for (const t of this.trail) t.old = 1;
     for (const [i, t] of this.trail.entries()) { t.th += dt * (4.2 + v * 6.5 + (f.grounded ? 0 : 3)) * (i ? -1 : 1); const r = 25 - i * 5, y = i ? -38 : -10; this.blow(t, f.x + Math.cos(t.th) * r, f.y + y + Math.sin(t.th) * (5 + v * 5) + Math.sin(t.th * 0.5 + i) * 5, Math.sin(t.th), f.grounded ? f.y - 3 : 1e9, this.landT < 0.3 ? 20 : 66, f.vx * (f.grounded ? 0.45 : 0.85), f.grounded ? 0 : f.vy, f); }
     this.energy = (this.energy || 0) + ((s === 'idle' ? 0.42 : 1) - (this.energy || 0)) * part(0.12);
-    for (const e of this.fx) e.t += dt; this.fx = this.fx.filter(e => e.t < e.d);
+    if (this.fx.length) { for (const e of this.fx) e.t += dt; this.fx = this.fx.filter(e => e.t < e.d); }
   }
   // wind has inertia: its head is a weight on a spring, so a turn of hers is a wide bend of the ribbon and never a corner. It is also short: a long fall must not draw a wire
   blow(t, x, y, z, floor, cap, bx, by, f) {              // bx, by: how much of her own speed the air already carries, so the ribbon stays with her in a jump
     const h = t.h || (t.h = { x, y, vx: 0, vy: 0, bx: 0, by: 0 }), dt = DT, k = 260, c = 27; bx = h.bx += (bx - h.bx) * part(0.16); by = h.by += (by - h.by) * part(0.2); h.vx += ((x - h.x) * k - (h.vx - bx) * c) * dt; h.vy += ((y - h.y) * k - (h.vy - by) * c) * dt; h.x += h.vx * dt; h.y = Math.min(floor, h.y + h.vy * dt);
-    const q = t.p; q.push([h.x, h.y, z]); let len = 0, i = q.length - 1; for (; i > 0; i--) { len += Math.hypot(q[i][0] - q[i - 1][0], (q[i][1] - q[i - 1][1]) * 1.9); if (len > cap) break; } if (i > 0) q.splice(0, Math.min(i, cap < 60 ? 3 : i)); if (q.length > 24) q.shift();
+    const q = t.p; q.push([h.x, h.y, z]); let len = 0, i = q.length - 1; for (; i > 0; i--) { len += hyp(q[i][0] - q[i - 1][0], (q[i][1] - q[i - 1][1]) * 1.9); if (len > cap) break; } if (i > 0) q.splice(0, Math.min(i, cap < 60 ? 3 : i)); if (q.length > 24) q.shift();
     // how much of it is seen: a take-off fades the ribbon she leaves and drops it; a short piece is not a ribbon yet, wind that has come off her in the air is not hers, and on the way up it would only be a dash under her feet, so it comes back as she slows
-    let L = 0; for (let j = 1; j < q.length; j++) L += Math.hypot(q[j][0] - q[j - 1][0], q[j][1] - q[j - 1][1]); const e = q[q.length - 1], gap = Math.hypot(Math.max(0, Math.abs(e[0] - f.x) - 17), Math.max(0, e[1] - f.y, f.y - 58 - e[1])), want = t.old ? 0 : sst(22, 46, L) * (f.grounded ? 1 : sst(24, 13, gap) * sst(-170, -40, f.vy)); t.al = (t.al || 0) + clamp(want - (t.al || 0), t.old ? -0.3 * TICKS : -0.09 * TICKS, 0.1 * TICKS); if (t.old && t.al <= 0) { t.old = 0; q.length = 0; q.push([x, y, z]); t.h = null; return; }
+    let L = 0; for (let j = 1; j < q.length; j++) L += hyp(q[j][0] - q[j - 1][0], q[j][1] - q[j - 1][1]); const e = q[q.length - 1], gap = hyp(Math.max(0, Math.abs(e[0] - f.x) - 17), Math.max(0, e[1] - f.y, f.y - 58 - e[1])), want = t.old ? 0 : sst(22, 46, L) * (f.grounded ? 1 : sst(24, 13, gap) * sst(-170, -40, f.vy)); t.al = (t.al || 0) + clamp(want - (t.al || 0), t.old ? -0.3 * TICKS : -0.09 * TICKS, 0.1 * TICKS); if (t.old && t.al <= 0) { t.old = 0; q.length = 0; q.push([x, y, z]); t.h = null; return; }
     const m = q.length; for (let r = 0; r < 5; r++) for (let j = 1; j < m - 1; j++) { q[j][0] += (q[j - 1][0] + q[j + 1][0] - 2 * q[j][0]) * 0.3; q[j][1] = Math.min(floor, q[j][1] + (q[j - 1][1] + q[j + 1][1] - 2 * q[j][1]) * 0.3); }
   }
   hitters(f, d) { return [{ x: f.x + d * 1.5 * K, y: f.y - 47 * K, r: 8.5 * K }, { x: f.x + d * 0.5 * K, y: f.y - 34 * K, r: 9 * K }]; }   // her back and hip; the braid is painted behind the head, so it can never cross the face
@@ -217,9 +220,9 @@ export class Zahra {
   /* ---------- drawing ---------- */
   /* which painting of the head is shown. Between the main views there are painted in-betweens, never more than 0.17 rad apart, and each is warped towards its neighbour, so the change is one drawing to the next and not a jump. Decided at the fixed step */
   pickHead(P) {
-    const h = this.hv, hp = P[C.hp], q = Math.abs(this.face), g = Math.sign(this.face) || h.g, E = this.ex, has = n => this.M.parts[n], alt = { front: { default: 'smile', focus: 'focus', pain: 'focus' }, quarter: { default: 'smile', focus: 'focus', pain: 'focus' }, up: { default: 'smile', joy: 'joy', focus: 'focus', pain: 'focus' }, down: { default: 'smile', focus: 'focus', startle: 'startle', blink: 'blink', joy: 'startle' }, mid: { default: 'smile' } }; let v = 'mid', n;
-    const name = v => has(`head_${v}_${E}`) ? `head_${v}_${E}` : alt[v] ? `head_${v}_${alt[v][E] || alt[v].default}` : null;
-    if (q < 0.4) v = 'front'; else if (q < 0.82) v = 'quarter'; else if (E !== 'pain') { let bd = 9; for (const k of ['mid', 'halfup', 'halfdown', 'up', 'down']) { if (!name(k)) continue; const d = Math.abs(hp - PITCH[k]) - (k === h.v ? 0.025 : 0); if (d < bd) { bd = d; v = k; } } }     // the view she already has is a little stubborn, so a bob of the head never makes it flicker
+    const h = this.hv, hp = P[C.hp], q = Math.abs(this.face), g = Math.sign(this.face) || h.g, E = this.ex, heads = this.M.heads || (this.M.heads = {}), known = heads[E] || (heads[E] = {}); let v = 'mid', n;
+    const name = v => { const q = known[v]; return q !== undefined ? q : known[v] = this.M.parts[`head_${v}_${E}`] ? `head_${v}_${E}` : ALT[v] ? `head_${v}_${ALT[v][E] || ALT[v].default}` : null; };
+    if (q < 0.4) v = 'front'; else if (q < 0.82) v = 'quarter'; else if (E !== 'pain') { let bd = 9; for (let i = 0; i < 5; i++) { const k = VIEWS[i]; if (!name(k)) continue; const d = Math.abs(hp - PITCH[k]) - (k === h.v ? 0.025 : 0); if (d < bd) { bd = d; v = k; } } }     // the view she already has is a little stubborn, so a bob of the head never makes it flicker
     n = name(v); h.pk = h.k; h.k = Math.min(1, h.k + 0.5 * TICKS); if (n !== h.n || g !== h.g) { h.from = v === h.v && g === h.g && !/blink|pain/.test(n + h.n) ? { n: h.n, v, g } : null; h.pk = h.from ? 0 : 1; h.k = h.from ? 0.5 : 1; h.n = n; h.v = v; h.g = g; } if (h.pk >= 1) h.from = null;     // only a change of expression is mixed: there the two drawings differ in the eyes and mouth alone. Shut eyes just shut
   }
   draw(R, S, x, y, al, alV, UI) {
@@ -228,7 +231,7 @@ export class Zahra {
     this.R = R; this.X = x; this.Y = y; this.F = face; const s = this.s = this.skel(P), rt = this.roots(P, x, y, f.dir, mix(this.pFace, this.face, alV)); this.UI = UI;     // seen from the front a body is as wide as from the side: only what points forward, the arms and the staff, gets shorter. Hair and cloth hang from the true turn, so they slide round behind her instead of jumping across
     this.ribbons(R, 0);
     const box = [x - 88, y - 122, 176, 150]; R.beginFigure(...box);
-    const ch = {}; for (const k in this.ch) { const c = this.ch[k]; ch[k] = c.sample(alV, rt[k][0], rt[k][1]); }
+    const ch = this.hangs || (this.hangs = Object.fromEntries(Object.entries(this.ch).map(([k, c]) => [k, c.draw]))), names = this.names || (this.names = Object.keys(this.ch)); for (let i = 0; i < names.length; i++) { const k = names[i], r = rt[k]; this.ch[k].sample(alV, r[0], r[1]); }
     // the staff through a turn. She is painted almost as wide seen from the front as from the side, so in the middle of a turn anything held out jumps from one side to the other in one tick. The hand with the staff comes in along the true turn instead: carried low it goes level across her belly, carried high it goes over her head. The angle is read within one turn: a strike ends with the staff a whole turn round, and she often turns right after it
     const plant = HOLD[this.weapon].kind === 'plant', hk = sst(0, 1, P[C.hold]), qt = Math.abs(mix(this.pFace, this.face, alV)), across = plant ? hk * (1 - qt) : 0, wind = plant && this.strikeK < 1 ? liftAt(this.strikeK) : 0; let tilt = 0, wide = this.FA;
     if (across > 0) { const full = P[C.st] + spin, a = full - TAU * Math.round(full / TAU), low = sst(0.5, 1, a) * (1 - wind), high = (1 - low) * sst(0, -6, P[C.fhy]) * (1 - wind), o = across * high; P[C.fhx] = mix(P[C.fhx], 1, o); P[C.fhy] = mix(P[C.fhy], -19, o); P[C.slide] = mix(P[C.slide], TURN.up, o); tilt = across * (low * (1.5 - a) * TURN.level + (1 - low) * (1 - high) * TURN.tilt); wide = mix(this.FA, 1, clamp(across * 1.6 * (1 - low))); }
@@ -239,8 +242,8 @@ export class Zahra {
     if (this.FA < 1) for (const j of [J.n, J.f]) for (const k of ['x', 'jx']) j[k] = j.sx + (j[k] - j.sx) * this.FA;
     const H = HOLD[this.weapon]; this.miss = 0;
     if (H.hand2 && (this.strikeK >= END || H.kind === 'bow')) {   // the far hand goes to its place on the weapon; a two-handed weapon is brought to where both hands reach it
-      const a = P[C.st] + spin, dx = Math.sin(a) * H.hand2 / K * this.FA, dy = -Math.cos(a) * H.hand2 / K, fa = Math.atan2(J.n.y - J.n.jy, J.n.x - J.n.jx); let gx = J.n.x + Math.cos(fa) * 3.2, gy = J.n.y + Math.sin(fa) * 3.2, tx = gx + dx, ty = gy + dy; const rx = tx - J.f.sx, ry = ty - J.f.sy, d = Math.hypot(rx, ry), m = 20.4; if (d > m) { const px = rx / d * (d - m), py = ry / d * (d - m); ik(J.n.sx, J.n.sy, J.n.x - px, J.n.y - py, 9.6, 8.8, 1, J.n); const f2 = Math.atan2(J.n.y - J.n.jy, J.n.x - J.n.jx); gx = J.n.x + Math.cos(f2) * 3.2; gy = J.n.y + Math.sin(f2) * 3.2; tx = gx + dx; ty = gy + dy; }
-      for (let i = 0, wx = tx, wy = ty; i < 3; i++) { ik(J.f.sx, J.f.sy, wx, wy, 9.6, 8.8, 1, J.f); const f2 = Math.atan2(J.f.y - J.f.jy, J.f.x - J.f.jx), hx = J.f.x + Math.cos(f2) * 3.2, hy = J.f.y + Math.sin(f2) * 3.2; this.miss = Math.hypot(tx - hx, ty - hy) * K; wx += tx - hx; wy += ty - hy; }
+      const a = P[C.st] + spin, dx = Math.sin(a) * H.hand2 / K * this.FA, dy = -Math.cos(a) * H.hand2 / K, fa = Math.atan2(J.n.y - J.n.jy, J.n.x - J.n.jx); let gx = J.n.x + Math.cos(fa) * 3.2, gy = J.n.y + Math.sin(fa) * 3.2, tx = gx + dx, ty = gy + dy; const rx = tx - J.f.sx, ry = ty - J.f.sy, d = hyp(rx, ry), m = 20.4; if (d > m) { const px = rx / d * (d - m), py = ry / d * (d - m); ik(J.n.sx, J.n.sy, J.n.x - px, J.n.y - py, 9.6, 8.8, 1, J.n); const f2 = Math.atan2(J.n.y - J.n.jy, J.n.x - J.n.jx); gx = J.n.x + Math.cos(f2) * 3.2; gy = J.n.y + Math.sin(f2) * 3.2; tx = gx + dx; ty = gy + dy; }
+      for (let i = 0, wx = tx, wy = ty; i < 3; i++) { ik(J.f.sx, J.f.sy, wx, wy, 9.6, 8.8, 1, J.f); const f2 = Math.atan2(J.f.y - J.f.jy, J.f.x - J.f.jx), hx = J.f.x + Math.cos(f2) * 3.2, hy = J.f.y + Math.sin(f2) * 3.2; this.miss = hyp(tx - hx, ty - hy) * K; wx += tx - hx; wy += ty - hy; }
     }
     const L = this.L || (this.L = { n: {}, f: {} }); L.n.sx = s.px - 2.7 + P[C.hip]; L.f.sx = s.px + 2.7 - P[C.hip]; L.n.sy = L.f.sy = s.py + 0.4; ik(L.n.sx, L.n.sy, P[C.nfx], -5.4 + P[C.nfy], 17.1, 15.1, -1, L.n); ik(L.f.sx, L.f.sy, P[C.ffx], -5.4 + P[C.ffy], 17.1, 15.1, -1, L.f);
     const staffA = P[C.st] + spin + tilt, behind = this.strikeK < 1.15 && spin < 5.95;      // from the wind-up until it comes round, the staff passes behind her head: it never crosses her face
@@ -302,9 +305,9 @@ export class Zahra {
   }
   cloth(name, B, F, len = 47, w0 = 10.5, w1 = 18, lo = 4.5, hi = 7) {                                     // a sheet hung from the shoulders between two chains; it keeps a real width, so it can fold but never collapse
     const p = this.M.parts[name], m = this.mid || (this.mid = new Float64Array(14)), wd = this.wd || (this.wd = new Float64Array(7)), d = this.F < 0 ? -1 : 1;
-    for (let i = 0; i < 7; i++) { m[i * 2] = (B[i * 2] + F[i * 2]) / 2; m[i * 2 + 1] = (B[i * 2 + 1] + F[i * 2 + 1]) / 2; wd[i] = clamp(Math.hypot(F[i * 2] - B[i * 2], F[i * 2 + 1] - B[i * 2 + 1]) / 2, (lo + i * 0.75) * K, (hi + i * 1.7) * K); } PA.pts(m, 7);
-    const tx0 = F[0] - B[0], ty0 = F[1] - B[1], l0 = Math.hypot(tx0, ty0) || 1;
-    this.put(grid(6, 10, (u, v, V, k) => { const tx = u * p.W, ty = v * p.H, t = (ty - p.oy) / this.S / len; PA.at(t, PT); const e = (tx - p.ox) / this.S / mix(w0, w1, clamp(t)), f = clamp(t) * 6, i = Math.min(5, f | 0), w = mix(wd[i], wd[i + 1], f - i), h = sst(0, 0.3, t), nx = mix(tx0 / l0, PT.ty * d, h), ny = mix(ty0 / l0, -PT.tx * d, h), nl = Math.hypot(nx, ny) || 1; V[k] = PT.x + nx / nl * e * w; V[k + 1] = PT.y + ny / nl * e * w; this.uv(p, tx, ty, V, k); }));
+    for (let i = 0; i < 7; i++) { m[i * 2] = (B[i * 2] + F[i * 2]) / 2; m[i * 2 + 1] = (B[i * 2 + 1] + F[i * 2 + 1]) / 2; wd[i] = clamp(hyp(F[i * 2] - B[i * 2], F[i * 2 + 1] - B[i * 2 + 1]) / 2, (lo + i * 0.75) * K, (hi + i * 1.7) * K); } PA.pts(m, 7);
+    const tx0 = F[0] - B[0], ty0 = F[1] - B[1], l0 = hyp(tx0, ty0) || 1;
+    this.put(grid(6, 10, (u, v, V, k) => { const tx = u * p.W, ty = v * p.H, t = (ty - p.oy) / this.S / len; PA.at(t, PT); const e = (tx - p.ox) / this.S / mix(w0, w1, clamp(t)), f = clamp(t) * 6, i = Math.min(5, f | 0), w = mix(wd[i], wd[i + 1], f - i), h = sst(0, 0.3, t), nx = mix(tx0 / l0, PT.ty * d, h), ny = mix(ty0 / l0, -PT.tx * d, h), nl = hyp(nx, ny) || 1; V[k] = PT.x + nx / nl * e * w; V[k + 1] = PT.y + ny / nl * e * w; this.uv(p, tx, ty, V, k); }));
   }
   staff(gx, gy, a, w, slide = 0, FA = this.FA) { const p = this.M.parts.staff, c = Math.cos(a), q = Math.sin(a), sc = 0.96, bend = clamp(w * 0.0016, -0.004, 0.004) * -1; this.put(grid(1, 10, (u, v, V, k) => { const tx = u * p.W, ty = v * p.H, Y = ((ty - p.oy) / this.S - 6) * sc + slide, X = (tx - p.ox) / this.S * sc + Y * Math.abs(Y) * bend; this.W(gx + X * c - Y * q * FA, gy + X * q + Y * c, V, k); this.uv(p, tx, ty, V, k); }), DROPS); }
   // any other weapon: its drawing lies along +x with the hand at the origin
@@ -321,7 +324,7 @@ export class Zahra {
   ribbons(R, front) {                                     // only the low ribbon passes in front of her, and only on the ground: her face stays clear
     for (const [i, t] of this.trail.entries()) { const p = this.M.parts['wind' + i], n = t.p.length, e = (this.energy || 0) * (t.al || 0); if (n < 6 || e < 0.05) continue; let a = 0; while (a < n - 1) { const s = t.p[a][2] >= 0 ? 1 : 0; let b = a; while (b < n - 1 && (t.p[b][2] >= 0 ? 1 : 0) === s) b++; if ((s && !i && this.airT <= 0 && this.landT > 0.42 ? 1 : 0) === front && b - a > 1) this.wisp(R, t.p, a, b, n, p, (i ? 3.0 : 3.9), 0.85 * e); a = Math.max(b, a + 1); } }
   }
-  wisp(R, T, a, b, n, p, w, al) { let len = 0; for (let i = 1; i < n; i++) len += Math.hypot(T[i][0] - T[i - 1][0], T[i][1] - T[i - 1][1]); w *= clamp(len / 40); const m = Math.min(24, b - a), g = grid(m, 1, (u, v, V, k) => { const f = a + u * (b - a), i = Math.min(n - 2, f | 0), q = f - i, x = mix(T[i][0], T[i + 1][0], q), y = mix(T[i][1], T[i + 1][1], q), j = Math.max(0, i - 1), l = Math.min(n - 1, i + 2); let dx = T[l][0] - T[j][0], dy = T[l][1] - T[j][1]; const d = Math.hypot(dx, dy) || 1, r = f / (n - 1), h = w * Math.sin(Math.PI * clamp(r * 0.94 + 0.03)) * (v * 2 - 1); V[k] = x - dy / d * h; V[k + 1] = y + dx / d * h; this.uv(p, r * p.W, v * p.H, V, k); }); const vv = V.subarray(0, g[0]), ii = I.subarray(0, g[1]); R.mesh(this.tx, vv, ii, g[1], { alpha: al }, m, 1); R.mesh(this.tx, vv, ii, g[1], { alpha: al * 0.5, add: 1 }, m, 1); }
+  wisp(R, T, a, b, n, p, w, al) { let len = 0; for (let i = 1; i < n; i++) len += hyp(T[i][0] - T[i - 1][0], T[i][1] - T[i - 1][1]); w *= clamp(len / 40); const m = Math.min(24, b - a), g = grid(m, 1, (u, v, V, k) => { const f = a + u * (b - a), i = Math.min(n - 2, f | 0), q = f - i, x = mix(T[i][0], T[i + 1][0], q), y = mix(T[i][1], T[i + 1][1], q), j = Math.max(0, i - 1), l = Math.min(n - 1, i + 2); let dx = T[l][0] - T[j][0], dy = T[l][1] - T[j][1]; const d = hyp(dx, dy) || 1, r = f / (n - 1), h = w * Math.sin(Math.PI * clamp(r * 0.94 + 0.03)) * (v * 2 - 1); V[k] = x - dy / d * h; V[k + 1] = y + dx / d * h; this.uv(p, r * p.W, v * p.H, V, k); }); const vv = V.subarray(0, g[0]), ii = I.subarray(0, g[1]); R.mesh(this.tx, vv, ii, g[1], { alpha: al }, m, 1); R.mesh(this.tx, vv, ii, g[1], { alpha: al * 0.5, add: 1 }, m, 1); }
   effects(R, al) {
     for (const e of this.fx) {
       const k = clamp((e.t + al / 60) / e.d), o = 1 - Math.pow(1 - k, 2.4), p = this.M.parts.wind0;
@@ -329,10 +332,10 @@ export class Zahra {
       else for (const s of [-1, 1]) { const ring = e.k === 'ring', n = grid(10, 1, (u, v, V, kk) => { const a = ring ? (s > 0 ? 0 : Math.PI) + u * Math.PI : 0, r = ring ? 12 + 30 * o : 0; if (ring) { const q = r + (v * 2 - 1) * 4 * (1 - k); V[kk] = e.x + Math.cos(a) * q; V[kk + 1] = e.y + Math.sin(a) * q; } else { const x = s * (6 + (16 + 26 * o) * u) * e.s, y = -Math.sin(u * 2.6) * 11 * o * e.s - 1.5; V[kk] = e.x + x; V[kk + 1] = e.y + y + (v * 2 - 1) * 4.2 * (1 - k) * Math.sin(Math.PI * clamp(u * 0.9 + 0.1)); } this.uv(p, u * p.W, v * p.H, V, kk); }); R.mesh(this.tx, V.subarray(0, n[0]), I.subarray(0, n[1]), n[1], { alpha: (1 - k) * 0.95 }, 10, 1); }
     }
   }
-  mesh(R) { const s = 0.35; for (const [v, ix] of this.parts) for (let i = 0; i < ix.length; i += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const A = ix[i + a] * 4, B = ix[i + b] * 4, dx = v[B] - v[A], dy = v[B + 1] - v[A + 1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * s, ny = dx / l * s; R.mesh('props', new Float32Array([v[A] + nx, v[A + 1] + ny, 0.07, 0.82, v[B] + nx, v[B + 1] + ny, 0.08, 0.82, v[A] - nx, v[A + 1] - ny, 0.07, 0.83, v[B] - nx, v[B + 1] - ny, 0.08, 0.83]), new Uint16Array([0, 1, 3, 0, 3, 2]), 6, { tint: [1, 0.4, 0.3], alpha: 0.7 }); } this.parts.length = 0; }
+  mesh(R) { const s = 0.35; for (const [v, ix] of this.parts) for (let i = 0; i < ix.length; i += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const A = ix[i + a] * 4, B = ix[i + b] * 4, dx = v[B] - v[A], dy = v[B + 1] - v[A + 1], l = hyp(dx, dy) || 1, nx = -dy / l * s, ny = dx / l * s; R.mesh('props', new Float32Array([v[A] + nx, v[A + 1] + ny, 0.07, 0.82, v[B] + nx, v[B + 1] + ny, 0.08, 0.82, v[A] - nx, v[A + 1] - ny, 0.07, 0.83, v[B] - nx, v[B + 1] - ny, 0.08, 0.83]), new Uint16Array([0, 1, 3, 0, 3, 2]), 6, { tint: [1, 0.4, 0.3], alpha: 0.7 }); } this.parts.length = 0; }
 }
 const TURN = { in: 0.75, tilt: 0.5, level: 0.8, up: -14 };      // the staff in a turn: how far in its hand comes; how far it leans out when upright, goes level when low, and is slid up through the hand when it goes over her head
 const PITCH = { front: 0.02, quarter: 0.03, up: 0.34, halfup: 0.19, mid: 0.04, halfdown: -0.13, down: -0.3 }, YAW = { front: -0.52, quarter: -0.26 };
 const kneeAt = l => { const a = Math.atan2(l.jy - l.sy, l.jx - l.sx), b = Math.atan2(l.y - l.jy, l.x - l.jx); return a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) / 2 - Math.PI / 2; };
 const DROPB = { drop: [-0.2, 1.3] }, DROPF = { drop: [-0.3, 2.6] }, lim0 = l => l, SHADE = { tint: [0.74, 0.73, 0.88] }, SHADE_A = { tint: [0.88, 0.87, 0.96] }, DROP = { drop: [-0.9, 1.7] }, DROPS = { drop: [-0.6, 1.5] };   // the far leg sits in shade, so the two sides never merge; the far arm reaches out into the light
-export { K, TAU, clamp, mix, sst, C, OWN, own, RUN, loop, strikePose, applyHold, grid, V, I, PA, PT, ik, round, swing, PITCH, YAW, SHADE, SHADE_A, DROP, DROPS, DROPB, DROPF };
+export { K, TAU, clamp, mix, sst, C, OWN, own, RUN, strikePose, applyHold, grid, V, I, PA, PT, ik, round, swing, PITCH, YAW, SHADE, SHADE_A, DROP, DROPS, DROPB, DROPF };

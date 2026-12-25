@@ -2,14 +2,13 @@
 // The lab's figure already climbs, slings his staff, carries a bomb and throws it. Added here: a strike of its own for each of the eleven weapons that are not his staff, those weapons on his back while he climbs and in his hand under a bomb,
 // a strike with a bomb on his head, the snare, a dash, the step backwards, being dug in. It never edits the lab's pose: it bends the finished channels in pickHead(), the one place the figure passes them on before scarf and cloth are hung from them.
 // This is the nomad the player steers: nothing glows on him and nothing circles him. His sand is dust off his boots, and only while he moves.
-import { DT, TICKS, turn } from '../lean.js';      // the game: the clock of the figures
+import { DT, TICKS, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
 import { You } from './js/you.js';
 import { HOLD, K, RUN, TAU, C, clamp, mix, sst, loadFigure } from './js/zahra.js';      // K: figure units (100 tall) to the arena's
 import { C2Renderer } from './js/render.js';
-import { quill, still } from '../quill.js';
+import { quill, still } from '../quill.js'; import { lithe, limbs } from '../lithe.js';
 const SL = 24;                                                                // SL: his own channel, the weapon slung on his back (0..1)
 const { px, py, lean, curl, hr, hp, nfx, nfy, nfr, ffx, ffy, ffr, nhx, nhy, fhx, fhy, st, sq, tw } = C;
-const spring = (o, k, goal, om) => { const v = k + 'V', w = om * DT, e = 1 / (1 + w + 0.48 * w * w + 0.235 * w * w * w), x = o[k] - goal, t = (o[v] + om * x) * DT; o[v] = (o[v] - om * t) * e; o[k] = goal + (x + t) * e; };      // arrives without overshooting, whatever its speed
 const near = (from, to, k) => mix(from, to + Math.round((from - to) / TAU) * TAU, k);      // the short way round
 const ARMS = [nhx, nhy, fhx, fhy, st];
 const DASH = [[lean, 0.8], [curl, -0.24], [hp, 0.22], [px, 5], [py, 3.4], [nfx, -7], [nfy, -3], [nfr, 0.7], [ffx, -15], [ffy, -8], [ffr, 1.05]];
@@ -22,8 +21,10 @@ const BACK = { daggers: -13, whip: -13, rang: -14, sickle: -11, fan: -9, bow: -6
 const TUFT = 0.88;                                                                         // his tied tuft against the lab's: at this size it stood up into the name tag
 const END = 1.55, STAFF_END = 1.66;                                                        // how long a strike is seen, against the game's own swing (1); the staff's is the lab's
 
-class Nomad extends You {
-  constructor(M, img, env) { super(M, img, 'you'); this.env = env; this.split = true; this.rs = this.rsV = this.prs = this.up = 0; this.held0 = new Float64Array(5); this.dash = this.dashV = 0; this.back = this.backV = 0; this.wasBack = false; this.sk = this.tossT = this.netT = 9; this.alt = 0; this.hung = false; this.loud = false; }
+class Nomad extends lithe(You, { tex: 'you', torso: 5, stiff: 1 }) {
+  constructor(M, img, env) { super(M, img, 'you'); this.env = env; this.split = true; this.rs = this.rsV = this.prs = this.up = 0; this.held0 = new Float64Array(5); this.dash = this.dashV = 0; this.back = this.backV = 0; this.wasBack = false; this.sk = this.tossT = this.netT = 9; this.alt = 0; this.hung = false; this.loud = false;
+    this.f0 = this.x = this.y = this.px = this.py = this.energy = this.th = this.ox = this.oy = this.HF = this.HY = this.FA = this.X = this.Y = this.F = this.miss = 0; this.hangs = this.names = this.f = this.rt = this.arcOf = this.R = this.s = this.UI = this.L = this.grip = this.tu = this.shown = this.half = this.starAt = this.force = this.ex = this.ab = this.tv = this.dev = this.mid = this.wd = undefined;      // what is only known later, named here: every figure of a kind then has the same fields in the same order (see chain.js)
+  }
   reset(S) {      // nothing of what went on before, wherever that was
     const f = S.f, rope = !!f.onRope; this.f = f; this.f0 = f.bomb && f.stun <= 0 ? 1 : 0; super.reset(S);
     for (const t of this.trail) { t.p = []; t.h = null; t.old = 0; t.al = 0; } this.fx.length = 0; this.arcOf = null; this.bombAt = null; this.strikeK = this.sk = this.throwK = this.tossT = this.netT = this.landT = this.jumpT = this.brakeT = 9;
@@ -36,12 +37,13 @@ class Nomad extends You {
     if (e.k === 'throw') this.tossT = 0; super.event(e, S); if (e.k === 'teleport' || e.k === 'hurt') this.fx.pop();      // the arena has flashes of its own for these
   }
   step(S) {
-    const f = S.f, rope = !!f.onRope; this.f = f; this.prs = this.rs; spring(this, 'rs', rope ? 1 : 0, 30); spring(this, 'dash', f.dashT > 0 ? 1 : 0, 70); this.tossT += DT; this.netT += DT; this.sk += DT / Math.max(0.1, f.swingDur || 0.18);
+    const f = S.f, rope = !!f.onRope; this.f = f; this.prs = this.rs; glide(this.rs, this.rsV, rope ? 1 : 0, 30); this.rs = GO.x; this.rsV = GO.v; glide(this.dash, this.dashV, f.dashT > 0 ? 1 : 0, 70); this.dash = GO.x; this.dashV = GO.v; this.tossT += DT; this.netT += DT; this.sk += DT / Math.max(0.1, f.swingDur || 0.18);
     this.force = f.stun > 0 ? null : this.sk < 1.2 || this.netT < 0.2 ? 'focus' : null;
     // his eyes may be on prey behind him while he still runs the other way (a strike turns him to it). The lab knows no such thing and would hold the wide stance of a turn while the floor slides by: here the stride runs backwards instead, and he leans away
-    const vx = f.vx, back = f.grounded && !rope && f.stun <= 0 && !f.turning && vx * f.dir < -40; spring(this, 'back', back ? 1 : 0, 30); if (back !== this.wasBack) { this.pvx = -this.pvx; this.wasBack = back; } if (back) { f.vx = -vx; this.phase -= 2 * Math.abs(vx) * DT / (RUN.len * K); if (this.phase < 1) this.phase += 8; }
+    const vx = f.vx, back = f.grounded && !rope && f.stun <= 0 && !f.turning && vx * f.dir < -40; glide(this.back, this.backV, back ? 1 : 0, 30); this.back = GO.x; this.backV = GO.v; if (back !== this.wasBack) { this.pvx = -this.pvx; this.wasBack = back; } if (back) { f.vx = -vx; this.phase -= 2 * Math.abs(vx) * DT / (RUN.len * K); if (this.phase < 1) this.phase += 8; }
     super.step(S); f.vx = vx; if (this.state === 'idle' || this.state === 'climb') this.energy = Math.max(0, this.energy - 0.1 * TICKS);      // standing or climbing, no sand flies: nothing may circle him
   }
+  blow(t, ...a) { if (!this.env.thrift()) { super.blow(t, ...a); return; } if (t.h) { t.p.length = 0; t.h = null; t.al = t.old = 0; } }      // on the lightest tier nobody sees these ribbons: they are not worked out either
   pickHead(P) { this.bend(P); super.pickHead(P); }
   bend(P) {
     const f = this.f, H = HOLD[this.weapon], plant = H.kind === 'plant', climbs = this.rs > 0.35;
@@ -99,7 +101,7 @@ class Nomad extends You {
   effects(R, al) { if (!this.split) this.puffs(R, al); }
   grains(R, al) { if (!this.split) this.dust(R, al); }
   burst(S, n, v) { this.loud = true; super.burst(S, n, v); this.loud = false; }
-  grain(x, y, vx, vy, d) { if (this.env.thrift() || !this.loud && (this.state === 'idle' || this.back > 0.5)) return; super.grain(x, y, vx, vy, d); }
+  grain(x, y, vx, vy, d) { if (this.env.thrift() || !this.loud && (this.state === 'idle' || this.back > 0.5)) return; if (!this.env.slow()) { super.grain(x, y, vx, vy, d); return; } if (this.half = !this.half) return; super.grain(x, y, vx, vy, d); this.sand[this.sand.length - 1].s *= 1.35; }      // on a phone every second grain, a little bigger
   air(R, over, al) {
     this.drift(R, over ? 1 : 0); if (!over) return; this.puffs(R, al); this.dust(R, al);
     if (this.arcOf && this.strikeK < 1.25) { const f = this.f, X = this.X, Y = this.Y; this.R = R; this.X += f.x - this.ox; this.Y += f.y - this.oy; super.arc(R, ...this.arcOf); this.X = X; this.Y = Y; }
@@ -137,9 +139,9 @@ class Nomad extends You {
 const QUAD = new Uint16Array([0, 1, 3, 0, 3, 2]);
 
 export async function load(env) {
-  const Y = await loadFigure(You, '../art/', 'you'), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); Y.upload(R);
+  const Y = await loadFigure(You, '../art/', 'you'), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); alike(Y.M); Y.upload(R);
   // the painting at full size is only for a figure five times as large as the arena ever shows one: let the browser have those 16 MB back. On a phone the half-size copies are never reached either
-  const T = R.tex.you; if (T && T.lv && T.lv.length > 2) { T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
+  const T = R.tex.you; if (T && T.lv && T.lv.length > 2) { limbs(R, 'you', Y.M, env); T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
   await still(R);
   Y.img = null;      // the painting itself, 16 MB unpacked: nobody asks for it again
   const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); await face.decode().catch(() => {});      // head and shoulders, painted once from this same atlas (lab/integrate/you/tools/face.mjs), for the podium

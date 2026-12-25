@@ -6,6 +6,7 @@
 import { Fox, K, PA, PT, ENDS, clamp, mix, sst } from './fox.js'; import { blow } from './snare.js';
 const PLAIN = 0, SHADE = 1, ICE = 2, WHITE = 3, DARK = 4, TOL = 1.37, SKEW = 4.8;      // TOL, SKEW: pixels a band may stray from the true bend, and may fan out
 const cut = (s, k) => { const c = document.createElement('canvas'); c.width = Math.max(1, s.width * k | 0); c.height = Math.max(1, s.height * k | 0); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, c.width, c.height); return c; };
+const DYES = [null, [['multiply', 'rgb(189,186,224)']], [['color', 'rgba(96,160,240,.82)'], ['source-over', 'rgba(206,236,255,.26)']]];      // in shade, icy
 const INK = 'rgb(24,12,34)', dye = (s, ...how) => { const c = cut(s, 1), g = c.getContext('2d'); for (const [mode, col] of [['destination-over', INK], ...how]) { g.globalCompositeOperation = mode; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); } g.globalCompositeOperation = 'destination-in'; g.drawImage(s, 0, 0); return c; };      // ink under the soft edge, the dyes over all of it, then its own outline again: 'multiply' on an empty canvas would leave a pale rim
 // the hairline the lab draws round the finished figure needs a layer; here it is in the painting already, a dark edge round every part of the body. LINE: its width in the lab's units, for a part has eight empty texels around it and no more
 const LINE = 0.24, BODY = /^(ear|head|torso|fore|shank|thigh|paw|tailroot|ring|collar|ruff|frost)/;
@@ -19,14 +20,16 @@ const freeze = c => typeof createImageBitmap === 'function' ? createImageBitmap(
 export class Pen {
   // the painting at half and at a quarter of its size, each as it is, in shade and icy; white and dark only small, nobody looks at those closely. The full one is never needed: even a computer shows the fox at under four pixels to a world unit, and half the atlas has five. 6 MB in all
   async ink(M, img) {
-    this.calls = 0; const bare = cut(img, 0.5), half = line(M, bare), small = cut(bare, 0.5), looks = s => [s, dye(s, ['multiply', 'rgb(189,186,224)']), dye(s, ['color', 'rgba(96,160,240,.82)'], ['source-over', 'rgba(206,236,255,.26)'])];
-    this.im = await Promise.all([looks(half), [...looks(cut(half, 0.5)), dye(small, ['source-over', '#fff']), dye(small, ['source-over', INK])]].map(l => Promise.all(l.map(freeze)))); return this;
+    this.calls = 0; const bare = cut(img, 0.5), half = line(M, bare), small = cut(bare, 0.5), looks = s => [s, dye(s, ...DYES[1]), dye(s, ...DYES[2])];
+    this.im = await Promise.all([[half], [...looks(cut(half, 0.5)), dye(small, ['source-over', '#fff']), dye(small, ['source-over', INK])]].map(l => Promise.all(l.map(freeze)))); return this;
   }
+  // the half-size copies in shade and icy: 3 MB no phone ever opens, so they are made when somebody first asks
+  late(look) { const c = this.im[0][look] = dye(this.im[0][0], ...DYES[look]); freeze(c).then(b => { this.im[0][look] = b; }); return c; }
   use(c) { const m = c.getTransform(); this.c = c; this.a = m.a; this.b = m.b; this.f = m.c; this.d = m.d; this.x = m.e; this.y = m.f; this.s = Math.sqrt(m.a * m.a + m.b * m.b); this.al = -1; this.white = 0; c.save(); }
   done() { this.c.restore(); this.c = null; }
   // the rectangle (u0, v0)-(u1, v1) of a part, in its own full-size texels, laid by the affine a b c d e f (texels to world units). dense: texels to a world unit, which says what size of the painting will do
   lay(p, a, b, c, d, e, f, u0, v0, u1, v1, alpha, look, dense) {
-    if (alpha < 0.004) return; const o = p.edge || 0; if (o) { if (u0 <= 0) u0 -= o; if (v0 <= 0) v0 -= o; if (u1 >= p.W) u1 += o; if (v1 >= p.H) v1 += o; } const l = look >= WHITE || dense >= 3.8 * this.s ? 1 : 0; this.blit(this.im[l][look], 2 << l, p, a, b, c, d, e, f, u0, v0, u1, v1, alpha); if (this.white > 0.02 && look < WHITE) this.blit(this.im[1][WHITE], 4, p, a, b, c, d, e, f, u0, v0, u1, v1, alpha * this.white);
+    if (alpha < 0.004) return; const o = p.edge || 0; if (o) { if (u0 <= 0) u0 -= o; if (v0 <= 0) v0 -= o; if (u1 >= p.W) u1 += o; if (v1 >= p.H) v1 += o; } const l = look >= WHITE || dense >= 3.8 * this.s ? 1 : 0; this.blit(this.im[l][look] || this.late(look), 2 << l, p, a, b, c, d, e, f, u0, v0, u1, v1, alpha); if (this.white > 0.02 && look < WHITE) this.blit(this.im[1][WHITE], 4, p, a, b, c, d, e, f, u0, v0, u1, v1, alpha * this.white);
   }
   blit(im, g, p, a, b, c, d, e, f, u0, v0, u1, v1, alpha) {
     const u = Math.max(0, Math.floor((p.x + u0) / g + 0.01)), v = Math.max(0, Math.floor((p.y + v0) / g + 0.01)), w = Math.min(im.width, Math.ceil((p.x + u1) / g - 0.01)) - u, h = Math.min(im.height, Math.ceil((p.y + v1) / g - 0.01)) - v; if (w < 1 || h < 1) return;

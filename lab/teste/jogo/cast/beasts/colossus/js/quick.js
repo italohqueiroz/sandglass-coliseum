@@ -24,7 +24,7 @@ export class Ink {
 }
 
 export class QuickColossus extends Colossus {
-  constructor(sheet) { super(sheet.M, null); this.Z = sheet.P; this.few = false; }
+  constructor(sheet) { super(sheet.M, null); this.Z = sheet.P; this.few = false; this.hk = this.X = this.Y = this.pl = this.F = this.ky = this.kx = this.cy = this.turn = this.lat = this.sF = 0; this.UI = this.R = this.pale = this.k = this.q1 = this.wide = this.far = this.hurtK = this.hit = this.pEnd = this.goal = this.rec = this.bits = this.done = undefined; }
   // clear() leaves these three from the life before: the chain would be jerked over from there, and a turn or a birth finished that never began
   reset(S) { this.old = null; this.born = undefined; this.turned = 0; super.reset(S); }
   dust(x, k, vx, back) { if (!this.few || k > 0.6) super.dust(x, k, vx, back); }      // few: the lightest tier does without the puffs under its knuckles

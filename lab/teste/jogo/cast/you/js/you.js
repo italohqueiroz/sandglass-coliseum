@@ -1,9 +1,9 @@
 // You, the courier, in play. Stands on the same skeleton, renderer and atlas format as Zahra (js/zahra.js) and answers to the same calls, so the game swaps one for the other with one switch (js/cast.js).
 // What is hers and not his: he leans into things where she stands tall; the staff rides on his shoulder and is swung from there; a scarf, a tied tuft, a poncho and a satchel move where she has a braid, a cape and a sash; his energy is sand.
 // Beyond Zahra's moves he climbs (f.onRope) and carries and throws a bomb (f.bomb, f.aimT / f.aimLen). The bomb itself is drawn by whoever owns it, after him, at FIG.bombAt = [x, y, tilt, heat]: on his head, where the game has always shown it and where the other three carry it.
-import { DT, TICKS, part, rest } from '../../lean.js';      // the game: the clock of the figures
+import { DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
 import { Chain } from '../../chain.js';
-import { Zahra, HOLD, K, TAU, clamp, mix, sst, C, OWN, own, RUN, loop, strikePose, applyHold, grid, PA, PT, ik, round, PITCH, YAW, SHADE, SHADE_A, DROP, DROPS, DROPB, DROPF } from './zahra.js';
+import { Zahra, HOLD, K, TAU, clamp, mix, sst, C, OWN, own, RUN, strikePose, applyHold, grid, PA, PT, ik, round, PITCH, YAW, SHADE, SHADE_A, DROP, DROPS, DROPB, DROPF } from './zahra.js';
 
 /* ---------- poses: Zahra's channels, facing right, feet on y = 0; two more at the end: sling 0..1 (staff on the back), both 0..1 (near hand joins the far one on the shaft) ---------- */
 const N = 26, SL = 24, NB = 25, HIP = C.hip;
@@ -35,9 +35,10 @@ const HIS = {
   bs:   [-1.2, -1.08, -1.06, -1.18, -1.24, -1.1, -1.08, -1.18],        // the staff knocks on his shoulder once a step, a beat late
 };
 function run(o, ph, plant) {
-  const n = loop(RUN.near, ph), f = loop(RUN.far, ph + 0.5), h = k => loop(HIS[k], ph), q = k => loop(RUN[k], ph);
-  const v = [h('px'), h('py'), h('lean'), h('curl'), 2.6, h('hy'), h('hr'), 0.06, n[0], Math.min(0, n[1]), n[2], f[0], Math.min(0, f[1]), f[2], ...(plant ? [h('ax'), h('ay'), h('bx'), h('by'), h('bs')] : [q('nhx'), q('nhy'), q('fhx'), q('fhy'), q('st')]), 1, q('tw') * 1.15, plant ? 1 : 0, plant ? -19 : 0, q('hip'), 0, 0];
-  for (let i = 0; i < N; i++) o[i] = v[i];
+  wheel(ph + 0.5); o[11] = at(RUN.far, 0); o[12] = Math.min(0, at(RUN.far, 1)); o[13] = at(RUN.far, 2); wheel(ph); o[8] = at(RUN.near, 0); o[9] = Math.min(0, at(RUN.near, 1)); o[10] = at(RUN.near, 2);
+  o[0] = on(HIS.px); o[1] = on(HIS.py); o[2] = on(HIS.lean); o[3] = on(HIS.curl); o[4] = 2.6; o[5] = on(HIS.hy); o[6] = on(HIS.hr); o[7] = 0.06;
+  if (plant) { o[14] = on(HIS.ax); o[15] = on(HIS.ay); o[16] = on(HIS.bx); o[17] = on(HIS.by); o[18] = on(HIS.bs); } else { o[14] = on(RUN.nhx); o[15] = on(RUN.nhy); o[16] = on(RUN.fhx); o[17] = on(RUN.fhy); o[18] = on(RUN.st); }
+  o[19] = 1; o[20] = on(RUN.tw) * 1.15; o[21] = plant ? 1 : 0; o[22] = plant ? -19 : 0; o[23] = on(RUN.hip); o[24] = o[25] = 0;
 }
 // up a rope: hand over hand, the boots pinch it below. He hangs BESIDE = 17.4 behind it, so it never runs down his face; that step aside is eased on its own (this.off), so getting on and off is a swing and not a jump cut. ph is paid for in height climbed; one cycle is two pulls
 const BESIDE = -17.4;
@@ -55,6 +56,7 @@ function strike(o, k, legs) {
 }
 const GLOW = [1, 0.5, 0.46];
 
+const QUICK = { antic: 105, land: 46, hurt: 84, skid: 60, brake: 34, run: 46, rise: 40, apex: 27, fall: 26, idle: 24, climb: 38 };      // how quickly each pose comes in
 export class You extends Zahra {
   constructor(M, img, tx = 'you') {
     super(M, img, tx); this.P = new Float64Array(N); this.pP = new Float64Array(N); this.tmp = new Float64Array(N); this.dP = new Float64Array(N);
@@ -71,7 +73,7 @@ export class You extends Zahra {
       bag: new Chain({ n: 2, len: 13 * k, freq: [4.6, 5.2], damp: 0.2, drag: 0.35, trail: 0.5, inertia: 0.036, couple: 0.7, rest: [-0.04, 0], limit: [-1.1, 0.8] }),
       tuft: new Chain({ n: 3, len: 19.5 * k, freq: [7.2, 5.8], damp: 0.16, drag: 0.55, trail: 0.55, inertia: 0.052, couple: 0.5, rest: [0, 0, 0], limit: [-1.2, 1.2] }),
     };
-    this.trail = [0, 1].map(i => ({ th: i * 2.6, p: [], h: null }));
+    this.trail = [0, 1].map(i => ({ th: i * 2.6, p: [], h: null, al: 0, old: 0 }));
   }
   reset(S) {
     this.P.set(POSE.idle); this.pP.set(this.P); const f = S.f; this.x = f.x; this.y = f.y; this.py = f.y; this.sand.length = 0; this.bm = this.pBm = this.sl = this.bmV = this.slV = 0; this.nb = this.pNb = 0; this.throwK = 9; this.off = this.pOff = f.onRope ? BESIDE : 0; this.offV = 0;
@@ -96,12 +98,12 @@ export class You extends Zahra {
     let s = 'idle'; if (f.stun > 0) s = 'hurt'; else if (rope) s = 'climb'; else if (!f.grounded) s = this.jumpT < 0.05 ? 'antic' : f.vy < -170 ? 'rise' : f.vy < 190 ? 'apex' : 'fall'; else if (!this.landRun && this.landT < 0.05 + 0.08 * this.landV && v < 0.7) s = 'land'; else if (f.turning || (v > 0.3 && (Math.sign(f.vx) !== dir || this.face * dir < 0.75 && w.skid > 0.2))) s = 'skid'; else if (!f.moving && (v > 0.08 || this.brakeT < 0.075) && w.run + w.brake > 0.3) s = 'brake'; else if (v > 0.08) s = 'run';
     if (s === 'skid') this.phase = Math.floor(this.phase) + 0.02;
     this.brakeT = s === 'brake' && v > 0.08 ? 0 : this.brakeT + dt;
-    this.state = s; const om = { antic: 105, land: 46, hurt: 84, skid: 60, brake: 34, run: 46, rise: 40, apex: 27, fall: 26, idle: 24, climb: 38 }[s]; let sum = 0;
-    for (const k in w) { const g = k === s ? 1 : 0, x = w[k] - g, q = ((this.wv[k] || 0) + om * x) * dt, e = 1 / (1 + om * dt + 0.48 * (om * dt) ** 2 + 0.235 * (om * dt) ** 3); this.wv[k] = ((this.wv[k] || 0) - om * q) * e; w[k] = clamp(g + (x + q) * e); if (w[k] === 0 || w[k] === 1) this.wv[k] = 0; sum += w[k]; }
+    this.state = s; const om = QUICK[s]; let sum = 0;
+    sum = ease(w, this.wv, s, om);
     if (sum < 1e-3) { w[s] = sum = 1; }
     const P = this.P, T = this.tmp, H = HOLD[this.weapon], plant = H.kind === 'plant'; P.fill(0); let na = 0, nr = 0, fa = 0, fr = 0;
-    for (const k in w) { if (w[k] < 0.002) continue; if (k === 'run') { run(T, this.phase, plant); const g = mix(0.45, 1, clamp(v)); for (const i of [C.nfx, C.ffx]) T[i] *= g; } else if (k === 'climb') climb(T, this.cp, this.cu); else { const Z = POSE[k]; for (let i = 0; i < N; i++) T[i] = Z[i]; if (!plant && OWN[k]) own(T, OWN[k]); }
-      for (let i = 0; i < N; i++) P[i] += T[i] * w[k] / sum; na += Math.atan2(T[C.nhx], T[C.nhy]) * w[k]; nr += Math.hypot(T[C.nhx], T[C.nhy]) * w[k]; fa += Math.atan2(T[C.fhx], T[C.fhy]) * w[k]; fr += Math.hypot(T[C.fhx], T[C.fhy]) * w[k]; }
+    for (let j = 0; j < 11; j++) { const u = U[j]; if (u < 0.002) continue; const k = KEYS[j]; if (k === 'run') { run(T, this.phase, plant); const g = mix(0.45, 1, clamp(v)); T[C.nfx] *= g; T[C.ffx] *= g; } else if (k === 'climb') climb(T, this.cp, this.cu); else { const Z = POSE[k]; for (let i = 0; i < N; i++) T[i] = Z[i]; if (!plant && OWN[k]) own(T, OWN[k]); }
+      for (let i = 0; i < N; i++) P[i] += T[i] * u / sum; na += Math.atan2(T[C.nhx], T[C.nhy]) * u; nr += hyp(T[C.nhx], T[C.nhy]) * u; fa += Math.atan2(T[C.fhx], T[C.fhy]) * u; fr += hyp(T[C.fhx], T[C.fhy]) * u; }
     if (plant) { round(na / sum, nr / sum, P[C.nhx], P[C.nhy], PT); P[C.nhx] = PT.x; P[C.nhy] = PT.y; round(fa / sum, fr / sum, P[C.fhx], P[C.fhy], PT); P[C.fhx] = PT.x; P[C.fhy] = PT.y; }     // both hands go round their shoulders, by way of the hip
     if (!rope) applyHold(P, H, w, sum);
     { const a = this.t * 2.5, i = w.idle / sum; P[C.py] += Math.sin(a) * 0.6 * i; P[C.hy] += Math.sin(a - 0.6) * 0.4 * i; P[C.nhy] += Math.sin(a - 0.4) * 0.5 * i; P[C.lean] += Math.sin(a * 0.5) * 0.014 * i; P[C.st] += Math.sin(a - 0.8) * 0.025 * i; P[C.hr] += Math.sin(a * 0.5 + 1) * 0.02 * i; P[C.ffy] -= Math.max(0, Math.sin(a * 0.5 - 0.7)) * 0.8 * i; }     // he cannot quite stand still: the back foot taps
@@ -120,14 +122,14 @@ export class You extends Zahra {
     /* chains */
     const d = Math.sign(this.face) || dir, gust = this.wind * (this.calm ? 0.35 : 1), g1 = Math.sin(this.t * 1.7) * 0.6 + Math.sin(this.t * 2.9 + 1) * 0.4; this.pBank = this.bank; this.bank = 0.3 * w.skid / sum; const ln = P[C.lean]; P[C.lean] += this.bank * dir * (this.face < 0 ? -1 : 1); this.roots(P, f.x + this.off * this.face * K, f.y, dir, this.face); P[C.lean] = ln;
     const air = { x: -d * 8 * gust * (0.6 + 0.6 * g1), y: 0 }, drop = f.grounded || rope ? 0 : Math.max(0, f.vy), sail = { x: air.x - d * drop * 0.62, y: drop * 0.62 }, br = i => gust * 0.045 * Math.sin(this.t * 2.5 - i * 0.8) * d, wave = i => gust * 0.085 * Math.sin(this.t * 3.1 - i * 1.05) * d, tw = i => gust * 0.05 * Math.sin(this.t * 4.1 - i * 0.9);
-    for (const k in this.ch) { const c = this.ch[k], lim = c.lim0 || (c.lim0 = c.limit), t = k === 'tuft'; this.restOf(k, c, d, k === 'scarf0' ? br : t ? tw : k === 'bag' ? null : wave); c.limit = t ? [c.restNow[0] + lim[0], c.restNow[0] + lim[1]] : d > 0 ? lim : [-lim[1], -lim[0]]; c.step(this.rt[k][0], this.rt[k][1], k === 'scarf0' || t || k === 'bag' ? air : sail, null); }     // no body to bump into: the scarf is painted behind him, so when it overshoots it goes past behind his legs and shows on the other side
+    for (let i = 0, names = this.names || (this.names = Object.keys(this.ch)); i < names.length; i++) { const k = names[i], c = this.ch[k], lim = c.lim0 || (c.lim0 = c.limit), t = k === 'tuft'; this.restOf(k, c, d, k === 'scarf0' ? br : t ? tw : k === 'bag' ? null : wave); c.limit = t ? [c.restNow[0] + lim[0], c.restNow[0] + lim[1]] : d > 0 ? lim : [-lim[1], -lim[0]]; c.step(this.rt[k][0], this.rt[k][1], k === 'scarf0' || t || k === 'bag' ? air : sail, null); }     // no body to bump into: the scarf is painted behind him, so when it overshoots it goes past behind his legs and shows on the other side
     /* his sand: two low ribbons that rise from the feet and are pulled out by the run, and grains that lift and go out */
     if (this.jumpT < dt * 1.5 || f.stun > 0) for (const t of this.trail) t.old = 1;
     for (const [i, t] of this.trail.entries()) { t.th += dt * (3.6 + v * 6) * (i ? -1 : 1); const r = 19 - i * 4, y = i ? -19 : -7; this.blow(t, f.x + Math.cos(t.th) * r, f.y + y + Math.sin(t.th) * (4 + v * 4) + Math.sin(t.th * 0.5 + i) * 4, Math.sin(t.th), f.grounded ? f.y - 2 : 1e9, this.landT < 0.3 ? 20 : 58, f.vx * (f.grounded ? 0.45 : 0.85), f.grounded ? 0 : f.vy, f); }
     this.energy = (this.energy || 0) + ((s === 'idle' || s === 'climb' ? 0.3 : 1) - (this.energy || 0)) * part(0.12);
     if (f.grounded && !rope) { this.foot += (v > 0.3 ? 0.42 * v : 0.05) * TICKS; while (this.foot > 1) { this.foot -= 1; if (!this.calm || this.rnd() < 0.4) this.grain(f.x - dir * v * 6 + (this.rnd() - 0.5) * (v > 0.3 ? 14 : 30), f.y - 1 - this.rnd() * 3, -dir * v * 26 + (this.rnd() - 0.5) * 14, -16 - this.rnd() * 26 - v * 20, 0.6 + this.rnd() * 0.5); } }
     for (const p of this.sand) { p.t += dt; p.px = p.x; p.py = p.y; p.vx += Math.sin(p.w + p.t * 7) * 60 * dt; p.vx *= rest(0.965); p.vy = p.vy * rest(0.965) - 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } if (this.sand.length && this.sand[0].t > this.sand[0].d) this.sand = this.sand.filter(p => p.t < p.d);
-    for (const e of this.fx) e.t += dt; this.fx = this.fx.filter(e => e.t < e.d);
+    if (this.fx.length) { for (const e of this.fx) e.t += dt; this.fx = this.fx.filter(e => e.t < e.d); }
   }
   /* where the tuft is tied, in the painting of the head that is showing, moved the same way the painting is moved */
   tied(P, s, face, x, y) {
@@ -142,7 +144,7 @@ export class You extends Zahra {
     const P = this.dP, pw = (a, b) => mix(a, b, alV); for (let i = 0; i < N; i++) P[i] = pw(this.pP[i], this.P[i]); const f = S.f, qf = pw(this.pFace, this.face), qt = Math.abs(qf), gF = Math.sign(qf) || f.dir;
     const x0 = x; x += pw(this.pOff, this.off) * qf * K; this.HF = mix(0.86, 1, qt); this.HY = -0.56 * (1 - qt); const face = gF * mix(0.82, 1, qt * qt); this.FA = qt > 0.999 ? 1 : clamp(Math.sin(qt * 1.5708), 0.32, Math.abs(face)) / Math.abs(face); P[C.lean] += pw(this.pBank, this.bank) * f.dir * gF; const spin = pw(this.pSpin, this.spin), H = HOLD[this.weapon], plant = H.kind === 'plant', rope = this.w.climb > 0.5;
     this.R = R; this.X = x; this.Y = y; this.F = face; const s = this.s = this.skel(P), rt = this.roots(P, x, y, f.dir, qf); this.UI = UI; this.ribbons(R, 0);
-    R.beginFigure(x0 - 88, y - 122, 176, 150); const ch = {}; for (const k in this.ch) ch[k] = this.ch[k].sample(alV, rt[k][0], rt[k][1]);
+    R.beginFigure(x0 - 88, y - 122, 176, 150); const ch = this.hangs || (this.hangs = Object.fromEntries(Object.entries(this.ch).map(([k, c]) => [k, c.draw]))), names = this.names || (this.names = Object.keys(this.ch)); for (let i = 0; i < names.length; i++) { const k = names[i], r = rt[k]; this.ch[k].sample(alV, r[0], r[1]); }
     // arms
     const J = this.J, sh = (o, a) => { const c = Math.cos(s.ta), q = Math.sin(s.ta); o.sx = s.cx + a * c + 3.4 * q; o.sy = s.cy + a * q - 3.4 * c; }, sl = sst(0, 1, P[SL]), bm = sst(0, 1, pw(this.pBm, this.bm)), aim = pw(this.pAim, this.aim), th = this.th || 0;
     sh(J.n, -5.4 + P[C.tw] * 11); sh(J.f, 5.6 - P[C.tw] * 11); let nx = J.n.sx + P[C.nhx], ny = J.n.sy + P[C.nhy], fx = J.f.sx + P[C.fhx], fy = J.f.sy + P[C.fhy];
@@ -179,9 +181,9 @@ export class You extends Zahra {
   }
   // the far hand of a two-handed weapon goes to its place on it; the weapon is brought to where both hands reach
   second(H, a, J) {
-    const dx = Math.sin(a) * H.hand2 / K * this.FA, dy = -Math.cos(a) * H.hand2 / K, tip = h => { const q = Math.atan2(h.y - h.jy, h.x - h.jx); return [h.x + Math.cos(q) * 3.2, h.y + Math.sin(q) * 3.2]; }; let [gx, gy] = tip(J.n), tx = gx + dx, ty = gy + dy; const rx = tx - J.f.sx, ry = ty - J.f.sy, d = Math.hypot(rx, ry), m = 20.4;
+    const dx = Math.sin(a) * H.hand2 / K * this.FA, dy = -Math.cos(a) * H.hand2 / K, tip = h => { const q = Math.atan2(h.y - h.jy, h.x - h.jx); return [h.x + Math.cos(q) * 3.2, h.y + Math.sin(q) * 3.2]; }; let [gx, gy] = tip(J.n), tx = gx + dx, ty = gy + dy; const rx = tx - J.f.sx, ry = ty - J.f.sy, d = hyp(rx, ry), m = 20.4;
     if (d > m) { ik(J.n.sx, J.n.sy, J.n.x - rx / d * (d - m), J.n.y - ry / d * (d - m), 9.6, 8.8, 1, J.n); [gx, gy] = tip(J.n); tx = gx + dx; ty = gy + dy; }
-    for (let i = 0, wx = tx, wy = ty; i < 3; i++) { ik(J.f.sx, J.f.sy, wx, wy, 9.6, 8.8, 1, J.f); const [hx, hy] = tip(J.f); this.miss = Math.hypot(tx - hx, ty - hy) * K; wx += tx - hx; wy += ty - hy; }
+    for (let i = 0, wx = tx, wy = ty; i < 3; i++) { ik(J.f.sx, J.f.sy, wx, wy, 9.6, 8.8, 1, J.f); const [hx, hy] = tip(J.f); this.miss = hyp(tx - hx, ty - hy) * K; wx += tx - hx; wy += ty - hy; }
   }
   // the tied tuft: a painting that stands up, bent along its chain
   tuft(D) { const p = this.M.parts.sprout, m = this.hv.g * this.HF, kx = this.s.kx; PA.pts(D, 4); this.put(grid(2, 5, (u, v, V, k) => { const tx = u * p.W, ty = v * p.H, t = -((ty - p.oy) / this.S) / 19.5; PA.at(t, PT); const q = (tx - p.ox) / this.S * kx * m; V[k] = PT.x - PT.ty * q; V[k + 1] = PT.y + PT.tx * q; this.uv(p, tx, ty, V, k); })); }

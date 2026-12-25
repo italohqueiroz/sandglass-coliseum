@@ -5,7 +5,7 @@ const unit = v => v < 0 ? 0 : v > 1 ? 1 : v;
 export async function load(env) {
   const sheet = await loadSheet(); await turn(); const ink = new Ink(sheet.im); let veil = 0.3;
   class Figure {
-    constructor() { this.f = new QuickColossus(sheet); }
+    constructor() { this.waited = false; this.f = new QuickColossus(sheet); }
     // painted at the full rate only while something would be missed: the fists going up at somebody, the slam and the third of a second after it, a turn, the start of the roar, the light spreading through it. A blow, a shove and a birth the game sees by itself; walking, breathing, fists held high and lowered again read as well at half of it
     get busy() { const f = this.f; if (f.end) return f.end === 'captured' || f.endT < 0.8; return f.slam >= 0 ? f.hit < 12 : f.threat && f.u < 0.96 || Math.abs(f.face) < 0.98 || f.roarT > 0.03 && f.roarT < 0.2 || f.litL > 0 && f.litL < 1; }
     get gone() { return !!this.f.done; }

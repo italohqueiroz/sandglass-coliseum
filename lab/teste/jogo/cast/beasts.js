@@ -14,7 +14,7 @@ const DT = 1 / 60, NOBODY = {}, LONG = 4;      // LONG: seconds after which a fa
 // One figure and the monster it stands for
 class Beast {
   constructor(kit, m, w, env) {
-    this.kit = kit; this.env = env; this.w = w; this.fig = kit.make(); this.away = false; this.mark = 0; this.t = 0; this.n = 0; this.q = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, kx: 0, idle: false, atkCd: 0, anim: 0, foes: null })); this.me = { type: m.type, def: m.def, r: m.r, maxHp: m.maxHp, dead: false, x: 0, y: 0, dir: 1, hp: 0, kx: 0, idle: false, flash: 0, atkCd: 0, grow: 0, anim: 0, plat: null, daze: 0, chill: 0, breakT: 0, graceT: 0, foeT: 0 };
+    this.kit = kit; this.env = env; this.w = w; this.fig = kit.make(); this.away = false; this.mark = 0; this.ghost = undefined; this.t = 0; this.n = 0; this.q = [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ x: 0, y: 0, kx: 0, idle: false, atkCd: 0, anim: 0, foes: null })); this.me = { type: m.type, def: m.def, r: m.r, maxHp: m.maxHp, dead: false, x: 0, y: 0, dir: 1, hp: 0, kx: 0, idle: false, flash: 0, atkCd: 0, grow: 0, anim: 0, plat: null, daze: 0, chill: 0, breakT: 0, graceT: 0, foeT: 0 };
     this.S = { m: this.me, foes: w.foes, soft: false, ring: false, calm: w.calm, to: null }; this.look(m); this.fig.reset(this.S);
   }
   look(m) {
@@ -25,14 +25,16 @@ class Beast {
   wake(m) { this.away = false; this.n = 0; this.S.foes = this.w.foes; this.look(m); const o = this.me, v = m.idle || m.daze > 0 ? 0 : m.dir * m.def.speed * (this.S.soft ? 0.3 : 0.7); o.x = m.x - v * DT * 6; this.fig.reset(this.S); for (let i = 5; i > 0; i--) { o.x = m.x - v * DT * i; this.fig.step(this.S); } o.x = m.x; }
   step(m) {
     if (this.away) this.wake(m); const o = this.me;
-    // On a phone a calm one is painted fifteen times a second. Its steps are not lost, they wait: what it did is noted down each tick, and the steps are made in a row just before it is painted (four at most), the same sums on the same numbers. A step that follows another costs a fraction of one that comes alone, between everything else a picture needs.
-    // Whoever is struck, shoved, dazed, frozen, turning, just born, busy or has loose bits in the air is stepped on every tick
-    if (this.env.slow() && m.hp === o.hp && m.dir === o.dir && !(m.flash > 0) && !(m.daze > 0) && !(m.chill > 0) && m.grow >= 1 && m.kx > -1 && m.kx < 1 && m.atkCd <= o.atkCd && !this.fig.busy && !this.fig.loose) {
-      const q = this.q[this.n++]; q.x = m.x; q.y = m.y; q.kx = m.kx; q.idle = m.idle; q.atkCd = o.atkCd = m.atkCd; q.anim = m.anim; q.foes = this.w.foes; if (this.n === 4) this.catchUp(m); return; }
+    // On a phone a calm one is painted fifteen times a second. Its steps are not lost, they wait: what it did is noted down each tick, and the steps are made in a row just before it is painted (four at most with a nomad near, else seven), the same sums on the same numbers. A step that follows another of its kind costs less than one that comes alone, between everything else a picture needs: light.js paints all of one kind on the same frame for that (beastLane).
+    // Whoever is struck, shoved, dazed, frozen, turning, just born, busy or has loose bits in the air is stepped on every tick. A figure whose loose bits can fly on by themselves has drift(): sparks go on every tick, the body waits, but only while nobody is near: a scorpion's tail goes up as a warning, and that may not come late
+    if (this.env.slow() && m.hp === o.hp && m.dir === o.dir && !(m.flash > 0) && !(m.daze > 0) && !(m.chill > 0) && m.grow >= 1 && m.kx > -1 && m.kx < 1 && m.atkCd <= o.atkCd && !this.fig.busy && (!this.fig.loose || this.fig.drift && this.alone(m))) {
+      if (this.fig.drift) this.fig.drift(); const q = this.q[this.n++]; q.x = m.x; q.y = m.y; q.kx = m.kx; q.idle = m.idle; q.atkCd = o.atkCd = m.atkCd; q.anim = m.anim; q.foes = this.w.foes; if (this.n === 7 || this.n >= 4 && !this.alone(m)) this.catchUp(m); return; }
     if (this.n) this.catchUp(m); this.S.foes = this.w.foes; this.look(m); this.fig.step(this.S);
   }
+  // nobody near enough to be hunted before the next picture: 230 is the 170 at which they notice somebody, and what the two can run towards each other in seven ticks
+  alone(m) { for (const f of this.w.foes) if (Math.abs(f.x - m.x) < 230 && Math.abs(f.y - m.y) < 90) return false; return true; }
   // the steps that are waiting. m: the monster itself, for the two things that can change with nothing else about it (limp, ringed); left out, they stay
-  catchUp(m) { const o = this.me, S = this.S, n = this.n; this.n = 0; if (m) { S.soft = this.env.soft(m); S.ring = this.env.ring(m); } S.calm = this.w.calm; for (let i = 0; i < n; i++) { const q = this.q[i]; o.x = q.x; o.y = q.y; o.kx = q.kx; o.idle = q.idle; o.atkCd = q.atkCd; o.anim = q.anim; S.foes = q.foes; this.fig.step(S); } }
+  catchUp(m) { const o = this.me, S = this.S, n = this.n; this.n = 0; if (m) { S.soft = this.env.soft(m); S.ring = this.env.ring(m); } S.calm = this.w.calm; this.fig.waited = true; for (let i = 0; i < n; i++) { const q = this.q[i]; o.x = q.x; o.y = q.y; o.kx = q.kx; o.idle = q.idle; o.atkCd = q.atkCd; o.anim = q.anim; S.foes = q.foes; this.fig.step(S); } this.fig.waited = false; }
   // the game drops the dead in the very step they die. What is left of them for a second is drawn for this stand-in: a thing in the arena like any other, but nobody can hit it, count it or light it by mistake
   end(m) {
     if (this.n) this.catchUp(null); this.S.foes = this.w.foes; this.look(m); this.me.dead = true; const how = m.hp > 0 ? 'caught' : 'crumbled', s = this.w.at(m); if (how === 'caught') this.S.to = s;
@@ -46,13 +48,13 @@ export function loadBeasts(env) {
   const lost = (type, e, when) => { delete kits[type]; broken[type] = when + ': ' + (e && e.message || e); console.warn('painted ' + type + ' failed (' + when + '), the old drawing stands in: ' + (e && e.stack || e)); };
   const ready = Promise.all(Object.entries(WHO).map(async ([type, file]) => { try { const kit = await (await import(file)).load(env); kit.type = type; kits[type] = kit; } catch (e) { lost(type, e, 'loading'); } }));      // each comes in as soon as it is there
   // a round, the title's scene, one run of a demo: each has its own nomads, so whoever G.player is tells them apart. When a world is forgotten its creatures go with it
-  const world = G => { const k = G.player || NOBODY; let w = worlds.get(k); if (!w) worlds.set(k, w = { live: new Map(), ghosts: [], foes: [], past: [[], [], [], []], calm: false, n: 0, gems: null, at(m) { for (const p of w.gems) if (p.gem && p.home && Math.abs(p.x - m.x) < 40 && Math.abs(p.y - m.y) < 60) return { x: p.home.x, y: p.home.y }; return null; } }); return w; };
+  const world = G => { const k = G.player || NOBODY; let w = worlds.get(k); if (!w) worlds.set(k, w = { live: new Map(), ghosts: [], foes: [], past: [[], [], [], [], [], [], [], []], calm: false, n: 0, gems: null, at(m) { for (const p of w.gems) if (p.gem && p.home && Math.abs(p.x - m.x) < 40 && Math.abs(p.y - m.y) < 60) return { x: p.home.x, y: p.home.y }; return null; } }); return w; };
   const get = (w, m) => { const kit = kits[m.type]; if (!kit) return null; let a = w.live.get(m); if (!a) { a = new Beast(kit, m, w, env); a.mark = w.n; w.live.set(m, a); } return a; };
   const lib = {
-    kits, broken, ready, kit: m => kits[m.type] || null,
+    kits, broken, ready, slow: env.slow, kit: m => kits[m.type] || null,
     // at the end of every step of a round, of its count and of a demo. Whoever is off the screen rests, and costs nothing
     step(G, calm) {
-      pace(1); const w = world(G); w.calm = calm; w.n++; const F = w.foes = w.past[w.n & 3]; w.gems = G.parts; F.length = G.fighters.length; for (let i = 0; i < F.length; i++) { const f = G.fighters[i], o = F[i] || (F[i] = {}); o.x = f.x; o.y = f.y; o.vx = f.vx; o.dir = f.dir; o.stun = f.stun; o.burrowT = f.burrowT; o.ghostT = f.ghostT; o.onRope = !!f.onRope; o.inv = Math.max(f.inv, f.dashT); o.hidden = f.burrowT > 0 || f.ghostT > 0 || !!f.onRope; }
+      pace(1); const w = world(G); w.calm = calm; w.n++; const F = w.foes = w.past[w.n & 7]; w.gems = G.parts; F.length = G.fighters.length; for (let i = 0; i < F.length; i++) { const f = G.fighters[i], o = F[i] || (F[i] = {}); o.x = f.x; o.y = f.y; o.vx = f.vx; o.dir = f.dir; o.stun = f.stun; o.burrowT = f.burrowT; o.ghostT = f.ghostT; o.onRope = !!f.onRope; o.inv = Math.max(f.inv, f.dashT); o.hidden = f.burrowT > 0 || f.ghostT > 0 || !!f.onRope; }
       for (const m of G.monsters) { if (!kits[m.type]) continue; if (!env.near(m)) { const a = w.live.get(m); if (a) { a.away = true; a.n = 0; a.mark = w.n; } continue; } try { const a = get(w, m); a.mark = w.n; a.step(m); } catch (e) { lost(m.type, e, 'step'); } }
       for (const [m, a] of w.live) if (a.mark !== w.n) { w.live.delete(m); if (m.dead && !a.away && kits[m.type] === a.kit) try { w.ghosts.push(a.end(m)); } catch (e) { lost(m.type, e, 'end'); } }      // gone without dying: a new round
       let n = 0; for (const g of w.ghosts) { if (kits[g.type] !== g.ghost.kit) continue; try { if (!g.ghost.over()) w.ghosts[n++] = g; } catch (e) { lost(g.type, e, 'farewell'); } } w.ghosts.length = n;
@@ -63,7 +65,7 @@ export function loadBeasts(env) {
     // the body, with the world's own coordinates on ctx: on the arena, or in a cell of light.js
     paint(ctx, m, G) { const a = m.ghost || get(world(G), m); if (!a) return; pace(1); try { if (a.away) a.wake(m); if (a.n) a.catchUp(m); a.fig.paint(ctx, a.S, m.x, m.y, env.alpha()); } catch (e) { lost(m.type, e, 'paint'); } },
     // what flies round them: chips, sand, sparks. Straight on the arena, behind the nomads (over 0) and in front of them (1), on every frame
-    air(ctx, G, over) { pace(1); const w = world(G), al = env.alpha(), one = a => { if (a.away || !a.fig.air || kits[a.kit.type] !== a.kit) return; try { a.fig.air(ctx, over, al); } catch (e) { lost(a.kit.type, e, 'air'); } }; for (const a of w.live.values()) one(a); for (const g of w.ghosts) one(g.ghost); },
+    air(ctx, G, over) { pace(1); const w = world(G), al = env.alpha(), one = a => { if (a.away || !a.ghost && !a.fig.loose || !a.fig.air || kits[a.kit.type] !== a.kit) return; try { a.fig.air(ctx, over, al); } catch (e) { lost(a.kit.type, e, 'air'); } }; for (const a of w.live.values()) one(a); for (const g of w.ghosts) one(g.ghost); },
     busy(m, G) { const a = m.ghost || world(G).live.get(m); return !!a && !a.away && !!a.fig.busy; },                  // must it be painted at the full rate just now?
     light(m, up, G) { const a = world(G).live.get(m), q = a && !a.away && a.fig.light ? a.fig.light() : null; lamp.x = m.x + (q ? q.x : 0); lamp.y = m.y + (q ? q.y : -up); lamp.k = q ? q.k : 1; return lamp; },      // where its own light hangs and how strong it burns, 1 as always
     shine(m, G) { const a = m.ghost || world(G).live.get(m); return a && a.fig.look && kits[m.type] === a.kit ? a.fig.look() : kits[m.type] ? kits[m.type].look : null; },      // computers: how its paint takes the light just now. A figure that has look() answers for itself, or else its kit does for the whole tier
