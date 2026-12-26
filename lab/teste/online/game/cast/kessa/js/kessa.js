@@ -114,9 +114,9 @@ const round = (a, r, x, y, o) => { r = (r + hyp(x, y)) / 2; o.x = Math.sin(a) * 
 
 // the crest at rest, from straight up and backwards: { b, fan: where each blade goes when she faces us, freq, trail }. Stiff: it lies down in the wind of a run and snaps back
 const CREST_N = 5, FANS = [0.1, -0.62, 0.72, -1.2, 1.3];
-export async function createFigure(Q) {
+export async function createFigure(Q, file = 'atlas.webp') {
   const pic = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL(f, import.meta.url); }), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
-  const [M, img] = await Promise.all([js('../art/atlas.json'), pic('../art/atlas.webp')]), Z = new Kessa(M, img);
+  const [M, img] = await Promise.all([js('../art/atlas.json'), pic('../art/' + file)]), Z = new Kessa(M, img);
   Z.loadWeapons = async R => { if (!Z.WM) { [Z.WM, Z.wimg] = await Promise.all([js('../art/weapons-test.json'), pic('../art/weapons-test.webp')]); } R.texture('weapons', Z.wimg); }; return Z;     // the game's present weapon drawings: only for checking the holds, only when asked for
 }
 const VIEWS = ['mid', 'halfup', 'halfdown', 'up', 'down'], ALT = { front: { default: 'smile', focus: 'focus', pain: 'focus' }, quarter: { default: 'smile', focus: 'focus', pain: 'focus' }, up: { default: 'smile', joy: 'joy', focus: 'focus', pain: 'focus' }, down: { default: 'smile', focus: 'focus', startle: 'startle', blink: 'blink', joy: 'startle' }, mid: { default: 'smile' } };      // the views from the side; and which face stands in where one was not painted
@@ -141,7 +141,7 @@ export class Kessa {
   upload(R) {
     R.texture(this.tex, this.img, true, true); if (this.wimg) R.texture('weapons', this.wimg); if (R.kind !== 'Canvas 2D') return;
     // Canvas 2D has no bent quads to spare: the arc of the strike is wrapped round once, here, and only turned while playing
-    const p = this.M.parts.arc, W = 288, src = document.createElement('canvas'); src.width = p.W; src.height = p.H; const g = src.getContext('2d', { willReadFrequently: true }); g.drawImage(this.img, p.x, p.y, p.W, p.H, 0, 0, p.W, p.H); const a = g.getImageData(0, 0, p.W, p.H).data, c = document.createElement('canvas'); c.width = c.height = W; const q = c.getContext('2d'), o = q.createImageData(W, W), D = o.data;
+    const p = this.M.parts.arc, W = 288, src = document.createElement('canvas'); src.width = p.W; src.height = p.H; const g = src.getContext('2d', { willReadFrequently: true }); const kk = this.img.width / this.M.A; g.drawImage(this.img, p.x * kk, p.y * kk, p.W * kk, p.H * kk, 0, 0, p.W, p.H); const a = g.getImageData(0, 0, p.W, p.H).data, c = document.createElement('canvas'); c.width = c.height = W; const q = c.getContext('2d'), o = q.createImageData(W, W), D = o.data;
     for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x + 0.5 - W / 2) * 108 / W, dy = (y + 0.5 - W / 2) * 108 / W, r = hyp(dx, dy), v = (53 - r) / 30; if (v < 0 || v >= 1) continue; let t = Math.atan2(dx, -dy); if (t > 0) t -= TAU; const u = 1 + t / 2.1; if (u < 0) continue; const i = ((v * p.H | 0) * p.W + Math.min(p.W - 1, u * p.W | 0)) * 4, k = (y * W + x) * 4; for (let j = 0; j < 4; j++) D[k + j] = a[i + j]; }
     q.putImageData(o, 0, 0); R.texture(this.tex + 'Arc', c);
   }
@@ -166,7 +166,7 @@ export class Kessa {
     this.phase += Math.abs(f.vx) * dt / (RUN.len * K); if (v < 0.02 && w.run < 0.04) this.phase = 0.86;                                   // steps are paid for in distance, so feet do not slide
     if (rope) this.climbed += (this.fy - f.y) / (30 * K); this.fy = f.y;
     // which pose wants to be shown
-    let s = 'idle'; if (f.stun > 0) s = 'hurt'; else if (rope) s = 'climb'; else if (!f.grounded) s = this.jumpT < 0.05 ? 'antic' : f.vy < -170 ? 'rise' : f.vy < 190 ? 'apex' : 'fall'; else if (!this.landRun && this.landT < 0.06 + 0.08 * this.landV && v < 0.7) s = 'land'; else if (f.turning || (v > 0.3 && (Math.sign(f.vx) !== dir || this.face * dir < 0.75 && w.skid > 0.2))) s = 'skid'; else if (!f.moving && (v > 0.08 || this.brakeT < 0.075) && w.run + w.brake > 0.3) s = 'brake'; else if (v > 0.08) s = 'run';
+    let s = 'idle'; if (f.stun > 0) s = f.grounded && !f.onRope ? 'land' : 'hurt'; else if (rope) s = 'climb'; else if (!f.grounded) s = this.jumpT < 0.05 ? 'antic' : f.vy < -170 ? 'rise' : f.vy < 190 ? 'apex' : 'fall'; else if (!this.landRun && this.landT < 0.06 + 0.08 * this.landV && v < 0.7) s = 'land'; else if (f.turning || (v > 0.3 && (Math.sign(f.vx) !== dir || this.face * dir < 0.75 && w.skid > 0.2))) s = 'skid'; else if (!f.moving && (v > 0.08 || this.brakeT < 0.075) && w.run + w.brake > 0.3) s = 'brake'; else if (v > 0.08) s = 'run';
     if (s === 'skid') { if (this.state !== 'skid') this.copy(0.5, 0.3); if (w.run < 0.45) this.phase = Math.floor(this.phase) + 0.02; }                        // she pushes off out of the wide stance: the first step of the new run is a contact, legs already apart. The clock is set while the run is hardly seen, or her legs would jump
     this.brakeT = s === 'brake' && v > 0.08 ? 0 : this.brakeT + dt;
     this.runT = s === 'run' && v > 0.85 ? this.runT + dt : 0; if (this.runT > 0.13) { this.runT = 0; this.copy(0.34, 0.3); }       // running flat out she sheds a copy every other stride
@@ -175,7 +175,7 @@ export class Kessa {
     sum = ease(w, this.wv, s, om);
     if (sum < 1e-3) { w[s] = sum = 1; }
     const P = this.P, T = this.tmp, H = HOLD[this.weapon], twin = H.kind === 'twin'; P.fill(0);
-    let na = 0, nr = 0, fa = 0, fr = 0; for (let j = 0; j < 11; j++) { const u = U[j]; if (u < 0.002) continue; const k = KEYS[j]; if (k === 'run') { runPose(T, this.phase, twin); const g = mix(0.45, 1, clamp(v)); T[C.nfx] *= g; T[C.ffx] *= g; } else if (k === 'climb') climbPose(T, this.climbed); else { const Z = POSE[k]; for (let i = 0; i < N; i++) T[i] = Z[i]; if (!twin && OWN[k]) own(T, OWN[k]); } for (let i = 0; i < N; i++) P[i] += T[i] * u / sum; let a = Math.atan2(T[C.nhx], T[C.nhy]); if (a > 2.2) a -= TAU; na += a * u; nr += hyp(T[C.nhx], T[C.nhy]) * u; a = Math.atan2(T[C.fhx], T[C.fhy]); fa += a * u; fr += hyp(T[C.fhx], T[C.fhy]) * u; }
+    let na = 0, nr = 0, fa = 0, fr = 0; for (let j = 0; j < 11; j++) { const u = U[j]; if (u < 0.002) continue; const k = KEYS[j]; if (k === 'run') { runPose(T, this.phase, twin); const g = mix(0.45, 1, clamp(v)); T[C.nfx] *= g; T[C.ffx] *= g; } else if (k === 'climb') climbPose(T, this.climbed); else { const Z = POSE[k]; for (let i = 0; i < N; i++) T[i] = Z[i]; if (!twin) { if (OWN[k]) own(T, OWN[k]); if (k === 'idle' && H.st !== undefined) T[C.st] = H.st; } } for (let i = 0; i < N; i++) P[i] += T[i] * u / sum; let a = Math.atan2(T[C.nhx], T[C.nhy]); if (a > 2.2) a -= TAU; na += a * u; nr += hyp(T[C.nhx], T[C.nhy]) * u; a = Math.atan2(T[C.fhx], T[C.fhy]); fa += a * u; fr += hyp(T[C.fhx], T[C.fhy]) * u; }
     if (twin) { round(na / sum, nr / sum, P[C.nhx], P[C.nhy], PT); P[C.nhx] = PT.x; P[C.nhy] = PT.y; round(fa / sum, fr / sum, P[C.fhx], P[C.fhy], PT); P[C.fhx] = PT.x; P[C.fhy] = PT.y; }      // hands go round the shoulder, never through it
     applyHold(P, H, w, sum);
     // waiting, she is never still: she bounces on her toes, the front knife draws small circles
@@ -202,7 +202,7 @@ export class Kessa {
     this.face += clamp(dir - this.face, -0.36 * TICKS, 0.36 * TICKS);
     // face: acted by what is happening
     this.idleT = s === 'idle' && this.strikeK >= END && !f.bomb ? this.idleT + dt : 0; this.blink -= dt; if (this.blink < -0.1) this.blink = 1.3 + ((Math.sin(this.t * 91.7) + 1) * 1.2);
-    let ex = 'smile'; if (s === 'hurt') ex = 'pain'; else if (this.strikeK < 1.2 || this.throwK < 0.7) ex = 'focus'; else if (f.bomb) ex = 'startle'; else if (s === 'land' && this.landV > 0.9) ex = 'blink'; else if (s === 'apex' || s === 'rise') ex = 'joy'; else if (s === 'fall' && f.vy > 700) ex = 'startle'; else if (this.idleT > 3 && (this.idleT - 3) % 7 < 1.6) ex = 'scorn'; if (ex === 'smile' && this.blink < 0) ex = 'blink'; if (this.force) ex = this.force; this.ex = ex; this.pickHead(P);
+    let ex = 'smile'; if (f.stun > 0) ex = 'pain'; else if (this.strikeK < 1.2 || this.throwK < 0.7) ex = 'focus'; else if (f.bomb) ex = 'startle'; else if (s === 'land' && this.landV > 0.9) ex = 'blink'; else if (s === 'apex' || s === 'rise') ex = 'joy'; else if (s === 'fall' && f.vy > 700) ex = 'startle'; else if (this.idleT > 3 && (this.idleT - 3) % 7 < 1.6) ex = 'scorn'; if (ex === 'smile' && this.blink < 0) ex = 'blink'; if (this.force) ex = this.force; this.ex = ex; this.pickHead(P);
     /* chains */
     const d = Math.sign(this.face) || dir, gust = this.wind * (this.calm ? 0.35 : 1), g1 = Math.sin(this.t * 1.7) * 0.6 + Math.sin(this.t * 2.9 + 1) * 0.4; this.pBank = this.bank; this.bank = 0.3 * w.skid / sum; const ln = P[C.lean]; P[C.lean] += this.bank * dir * (this.face < 0 ? -1 : 1); this.roots(P, f.x, f.y, dir, this.face);
     // the crest speaks for her: flat like the ears of an angry cat when she strikes or carries a bomb, up when she is startled or delighted
@@ -278,7 +278,7 @@ export class Kessa {
   boot(name, j, turn, o) {                                   // the shaft follows the shin, the foot follows the ground, and the ankle bends between them
     const p = this.M.parts[name], S = this.S, d = Math.atan2(j.y - j.jy, j.x - j.jx) - Math.PI / 2 - turn, sa = turn + Math.atan2(Math.sin(d), Math.cos(d)), ank = p.oy + p.ay;      // the short way round: kicked back past the horizontal the shin's angle jumps a whole turn, and the ankle was wound up through all of it
     const sheet = (nx, ny, y0, y1, at) => this.put(grid(nx, ny, (u, v, V, k) => { const tx = u * p.W, ty = mix(y0, y1, v), dx = (tx - p.ox - p.ax) / S, dy = (ty - ank) / S, a = at(dx, dy), c = Math.cos(a), q = Math.sin(a); this.W(j.x + dx * c - dy * q, j.y + dx * q + dy * c, V, k); this.uv(p, tx, ty, V, k); }), o);
-    if (this.R.kind === 'Canvas 2D') { sheet(1, 1, ank - 2.4 * S, p.H, () => turn); sheet(1, 1, 0, ank - 0.6 * S, () => sa); return; }      // it would cut the bend into bands that fray at the heel: two stiff pieces that overlap are cleaner, and cheaper
+    if (this.R.kind === 'Canvas 2D') { if (!(this.shod && this.shod(j, turn, !!(o && o.tint)))) sheet(1, 1, ank - 2.4 * S, p.H, () => turn); sheet(1, 1, 0, ank - 0.6 * S, () => sa); return; }      // it would cut the bend into bands that fray at the heel: two stiff pieces that overlap are cleaner, and cheaper
     const toe = turn > 0.15 ? Math.min(0.5, turn - 0.15) : 0; sheet(4, 6, 0, p.H, (dx, dy) => { const w = sst(-4.5, 1.2, dy); return mix(sa, turn, w) - sst(3, 9, dx) * toe * w; });
   }
   hand(side, j, name) { const p = this.M.parts[name], fa = Math.atan2(j.y - j.jy, j.x - j.jx), a = name === 'hand_grip' ? fa - 0.33 : fa - Math.PI / 2, c = Math.cos(a), q = Math.sin(a); this.put(grid(1, 1, (u, v, V, k) => { const tx = u * p.W, ty = v * p.H, dx = (tx - p.ox) / this.S, dy = (ty - p.oy) / this.S; this.W(j.x + dx * c - dy * q, j.y + dx * q + dy * c, V, k); this.uv(p, tx, ty, V, k); }), side === 'f' ? SHADE_A : undefined); }

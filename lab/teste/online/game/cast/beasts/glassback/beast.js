@@ -12,7 +12,7 @@ export async function load(env) {
     reset(S) { this.g.reset(S); }
     step(S) { this.g.step(S); }                              // it reads blows, bites and turns off S.m by itself
     end(how, S) { this.g.event({ k: how === 'caught' ? 'caught' : 'crumble', to: S.to }, S); }
-    paint(c, S, x, y, a) { R.fine = env.phone() ? env.cell() : 0; R.use(c); try { this.g.draw(R, S, x, y, a, a, BODY); } finally { R.done(); } }
+    paint(c, S, x, y, a) { R.fine = env.phone() ? env.cell() : 0; R.icy = !this.g.end && this.g.cold > 0.3; R.use(c); try { this.g.draw(R, S, x, y, a, a, BODY); } finally { R.icy = false; R.done(); } }      // icy: under frost every piece comes from the pale blue copy
     air(c, over, a) { const g = this.g; if (!g.fx.length || !g.fx.some(p => (p.k === 'puff') !== !!over && !(p.k === 'grain' && env.slow()))) return; R.use(c); g.R = R; g.white = 0; g.fade = 1; try { g.effects(!over, a); } finally { R.done(); } }      // dust behind the nomads, glass and grains in front
   }
   if (env.phone()) for (const crack of [0, 1, 2]) for (const eye of ['wary', 'look', 'calm']) for (const kind of ['walk', 'rest']) setTimeout(() => { const k = env.cell(); pace(1); if (k) R.film(kind, eye, crack, k); }, wait += 90);      // the films are taken one by one while the title is up, not when the first of them is needed

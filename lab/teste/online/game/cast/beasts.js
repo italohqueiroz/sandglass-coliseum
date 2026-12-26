@@ -32,7 +32,7 @@ class Beast {
     if (this.n) this.catchUp(m); this.S.foes = this.w.foes; this.look(m); this.fig.step(this.S);
   }
   // nobody near enough to be hunted before the next picture: 230 is the 170 at which they notice somebody, and what the two can run towards each other in seven ticks
-  alone(m) { for (const f of this.w.foes) if (Math.abs(f.x - m.x) < 230 && Math.abs(f.y - m.y) < 90) return false; return true; }
+  alone(m) { for (const f of this.w.foes) if (Math.abs(f.x - m.x) < 230 && Math.abs(f.y - m.y) < 90 || f.air && Math.abs(f.x - m.x) < 110 && (f.y < m.y ? f.y > m.y - 160 : f.vy < 0 && f.vy * f.vy >= 3000 * (f.y - m.y - 30))) return false; return true; }
   // the steps that are waiting. m: the monster itself, for the two things that can change with nothing else about it (limp, ringed); left out, they stay
   catchUp(m) { const o = this.me, S = this.S, n = this.n; this.n = 0; if (m) { S.soft = this.env.soft(m); S.ring = this.env.ring(m); } S.calm = this.w.calm; this.fig.waited = true; for (let i = 0; i < n; i++) { const q = this.q[i]; o.x = q.x; o.y = q.y; o.kx = q.kx; o.idle = q.idle; o.atkCd = q.atkCd; o.anim = q.anim; S.foes = q.foes; this.fig.step(S); } this.fig.waited = false; }
   // the game drops the dead in the very step they die. What is left of them for a second is drawn for this stand-in: a thing in the arena like any other, but nobody can hit it, count it or light it by mistake
@@ -46,7 +46,7 @@ class Beast {
 export function loadBeasts(env) {
   const kits = {}, broken = {}, worlds = new WeakMap(), list = [], lamp = { x: 0, y: 0, k: 1 }; let acc = 0;
   const lost = (type, e, when) => { delete kits[type]; broken[type] = when + ': ' + (e && e.message || e); console.warn('painted ' + type + ' failed (' + when + '), the old drawing stands in: ' + (e && e.stack || e)); };
-  const ready = Promise.all(Object.entries(WHO).map(async ([type, file]) => { try { const kit = await (await import(file)).load(env); kit.type = type; kits[type] = kit; } catch (e) { lost(type, e, 'loading'); } }));      // each comes in as soon as it is there
+  const ready = Promise.all(Object.entries(WHO).map(async ([type, file]) => { for (let n = 0; ; n++) try { const kit = await (await import(n ? file + '?again=' + n : file)).load(env); kit.type = type; kits[type] = kit; return; } catch (e) { if (n === 2) { lost(type, e, 'loading'); return; } await new Promise(r => setTimeout(r, 1500 * (n + 1))); } }));      // each comes in as soon as it is there
   // a round, the title's scene, one run of a demo: each has its own nomads, so whoever G.player is tells them apart. When a world is forgotten its creatures go with it
   const world = G => { const k = G.player || NOBODY; let w = worlds.get(k); if (!w) worlds.set(k, w = { live: new Map(), ghosts: [], foes: [], past: [[], [], [], [], [], [], [], []], calm: false, n: 0, gems: null, at(m) { for (const p of w.gems) if (p.gem && p.home && Math.abs(p.x - m.x) < 40 && Math.abs(p.y - m.y) < 60) return { x: p.home.x, y: p.home.y }; return null; } }); return w; };
   const get = (w, m) => { const kit = kits[m.type]; if (!kit) return null; let a = w.live.get(m); if (!a) { a = new Beast(kit, m, w, env); a.mark = w.n; w.live.set(m, a); } return a; };
@@ -54,7 +54,7 @@ export function loadBeasts(env) {
     kits, broken, ready, slow: env.slow, kit: m => kits[m.type] || null,
     // at the end of every step of a round, of its count and of a demo. Whoever is off the screen rests, and costs nothing
     step(G, calm) {
-      pace(1); const w = world(G); w.calm = calm; w.n++; const F = w.foes = w.past[w.n & 7]; w.gems = G.parts; F.length = G.fighters.length; for (let i = 0; i < F.length; i++) { const f = G.fighters[i], o = F[i] || (F[i] = {}); o.x = f.x; o.y = f.y; o.vx = f.vx; o.dir = f.dir; o.stun = f.stun; o.burrowT = f.burrowT; o.ghostT = f.ghostT; o.onRope = !!f.onRope; o.inv = Math.max(f.inv, f.dashT); o.hidden = f.burrowT > 0 || f.ghostT > 0 || !!f.onRope; }
+      pace(1); const w = world(G); w.calm = calm; w.n++; const F = w.foes = w.past[w.n & 7]; w.gems = G.parts; F.length = G.fighters.length; for (let i = 0; i < F.length; i++) { const f = G.fighters[i], o = F[i] || (F[i] = {}); o.x = f.x; o.y = f.y; o.vx = f.vx; o.vy = f.vy; o.air = !f.grounded && !f.onRope; o.dir = f.dir; o.stun = f.stun; o.burrowT = f.burrowT; o.ghostT = f.ghostT; o.onRope = !!f.onRope; o.inv = Math.max(f.inv, f.dashT); o.hidden = f.burrowT > 0 || f.ghostT > 0 || !!f.onRope; }
       for (const m of G.monsters) { if (!kits[m.type]) continue; if (!env.near(m)) { const a = w.live.get(m); if (a) { a.away = true; a.n = 0; a.mark = w.n; } continue; } try { const a = get(w, m); a.mark = w.n; a.step(m); } catch (e) { lost(m.type, e, 'step'); } }
       for (const [m, a] of w.live) if (a.mark !== w.n) { w.live.delete(m); if (m.dead && !a.away && kits[m.type] === a.kit) try { w.ghosts.push(a.end(m)); } catch (e) { lost(m.type, e, 'end'); } }      // gone without dying: a new round
       let n = 0; for (const g of w.ghosts) { if (kits[g.type] !== g.ghost.kit) continue; try { if (!g.ghost.over()) w.ghosts[n++] = g; } catch (e) { lost(g.type, e, 'farewell'); } } w.ghosts.length = n;

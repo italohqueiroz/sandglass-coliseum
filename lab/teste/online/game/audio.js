@@ -125,10 +125,12 @@
   ev('count', -21, 10, 0.2, 1, [['tick', 0, 1, 0, 0], ['glass', -7, 0.5, 0, 0]], { bus: 'f' });
   ev('go', -14, 11, 0.5, 1, [['horn', 0, 1, 0, 0], ['horn', -4, 1.5, 0.02, 0], ['doum', -3, 1, 0, 0.1], ['cheer', -12, 1, 0.1, 0.3]], { bus: 'f' });
   ev('gilded', -15, 10, 1, 1, [['horn', -3, 1.5, 0, 0], ...arp([4, 7, 10, 11, 14], 0.12, 0.09, -2), ['gilt.bite', -8, 1, 0.55, 0.1]], { bus: 'f', duck: [-7, 0.9, 0.6] });
+  ev('lead.up', -19, 8, 1, 1, [['horn', -3, 1, 0.1, 0], ['horn', -2, 1.5, 0.24, 0], ['glass', -4, deg(4), 0.24, 0], ['glass', -7, deg(7), 0.33, 0]], { bus: 'f' });
+  ev('lead.down', -23, 7, 1, 1, [['lyre', 0, deg(4), 0.12, 0], ['lyre', 0, deg(1), 0.3, 0], ['gut', -5, 1, 0.3, 0]], { bus: 'f' });
   ev('last', -18, 11, 0.4, 1, [['tick', 0, 1, 0, 0], ['pulse', -8, 1, 0, 0]], { bus: 'f' });
   ev('last.crack', -22, 10, 0.4, 1, [['glasscrack', 0, 1, 0.02, 1.4]], { bus: 'f' });
   ev('timeup', -12, 12, 1, 1, [['gong', 0, 1, 0, 0], ['horn', -5, 1, 0, 0], ['glasscrack', -5, 0.8, 0.02, 0], ['doum', -4, 0.9, 0, 0]], { bus: 'f' });
-  const T0 = 1.05;
+  const T0 = 0.95;      // the first chord lands with the results: index.html, END.still
   ev('win', -14, 12, 1, 1, [['doum', -3, 1, T0, 0], ['horn', -1, 1, T0, 0], ['horn', -4, 1.5, T0 + 0.24, 0], ['horn', -4, 2, T0 + 0.48, 0], ...arp([0, 4, 7, 9, 11, 14], T0, 0.12, -1), ['lyre', -5, 1, T0, 0], ['lyre', -6, deg(4), T0 + 0.24, 0], ['lyre', -6, 2, T0 + 0.48, 0], ['doum', -3, 1.1, T0 + 0.48, 0], ['cheer', -3, 1, T0 + 0.3, 0.2], ['cheer', -5, 0.84, T0 + 0.8, 0.2]], { bus: 'f' });
   ev('place', -17, 12, 1, 1, [['horn', -4, 1, T0, 0], ['lyre', -1, 1, T0, 0], ['lyre', -2, deg(2), T0 + 0.18, 0], ['lyre', -2, deg(4), T0 + 0.36, 0], ['glass', -7, deg(1), T0 + 0.54, 0], ['doum', -5, 1, T0, 0], ['cheer', -9, 0.95, T0 + 0.3, 0.2]], { bus: 'f' });
   ev('lose', -19, 12, 1, 1, [['lyre', 0, deg(4), T0, 0], ['lyre', -1, deg(3), T0 + 0.26, 0], ['lyre', -1, deg(1), T0 + 0.52, 0], ['lyre', 0, 1, T0 + 0.84, 0], ['gut', -2, 1, T0 + 0.84, 0], ['reed', -9, 0.5, T0 + 0.84, 0], ['ooh', -14, 0.8, T0 + 0.2, 0.2]], { bus: 'f' });
@@ -148,7 +150,7 @@
   ev('night.rope', -42, 0, 1, 1, [['creak', 0, 0.7, 0, 2]], { bus: 'a' });
 
   /* TRIM: dB added so that each event measures its lu. Written by tools/measure.mjs --trim, never by hand. */
-  const TRIM = /*TRIM*/{"step.sand":-15.4,"step.stone":-14.9,"step.deck":-14.2,"step.anchor":-11.5,"step.cleat":-15.6,"jump":-10.8,"jump.spring":-4.5,"jump.twin":-6.8,"jump.rope":-10.7,"land.sand":-10.4,"land.stone":-9.1,"land.deck":-11,"land.heavy":-5,"rope.grab":-7.8,"rope.climb":-15.9,"rope.gecko":-8.7,"swing.staff":-9.6,"swing.daggers":-11.3,"swing.hammer":-6.9,"swing.whip":-2.9,"swing.hook":-10.1,"swing.bow":-5.1,"swing.rang":-8.4,"swing.mace":-9.6,"swing.sickle":-9.9,"swing.pick":-8.8,"swing.rod":-9.4,"swing.fan":-8.9,"hit.staff":-2.3,"hit.daggers":-5.1,"hit.hammer":-0.7,"hit.whip":-2.7,"hit.hook":-4.3,"hit.bow":-1.8,"hit.rang":-1.7,"hit.mace":-2.4,"hit.sickle":-2.9,"hit.pick":-3.2,"hit.rod":-1.6,"hit.fan":-3.3,"hit.stomp":-3.6,"hit.extra":-6.5,"chain":-4.2,"rang.catch":-6.8,"bat":3.4,"shell":-7.9,"hurt.beetle":-6.8,"bite.beetle":-4.1,"hurt.imp":-5,"bite.imp":-1.3,"hurt.golem":-3.6,"bite.golem":0.1,"hurt.scarab":-2.6,"bite.scarab":2,"weak":-4.9,"crumble":0,"snare":-7.1,"snare.miss":-7.6,"snare.strong":-3.1,"capture.1":-1.1,"capture.2":-0.7,"capture.4":-1,"capture.6":-0.9,"capture.rival":-7.7,"bonus":-7.3,"jewel":-3.4,"jewel.rival":-12.7,"reel":-11.7,"spill":1.4,"spill.few":-3.1,"bomb.tele":-8.4,"bomb.down":-6.9,"bomb.get":-0.7,"bomb.get.rival":-7.9,"bomb.throw":-3.4,"blast":8,"blast.big":9.4,"blast.far":-4.5,"blast.ears":-15.4,"hurt":0,"hurt.rival":-9.1,"held":0,"gate.out":-0.6,"gate.in":-1.6,"shoe.blink":-0.2,"shoe.ghost":-1.8,"off.ghost":-8,"shoe.dash":-1.3,"shoe.burrow":-1.3,"off.burrow":-3.3,"shoe.swap":0.2,"dive":-6.3,"stomp":0.9,"count":-1.4,"go":2.8,"gilded":1,"last":1.6,"last.crack":-3.8,"timeup":3.1,"win":-1.6,"place":1.1,"lose":-2.7,"ui.tap":-6.7,"ui.pick":-5.7,"ui.back":-7.1,"ui.start":-4.3,"ui.pause":-5.5,"deny":-3.4,"crowd.ooh":-6.8,"crowd.cheer":-5.6,"night.bird":-19.4,"night.cricket":-25.9,"night.flag":-19.4,"night.rope":-23.5,"jump.down":-12.2}/*END*/;
+  const TRIM = /*TRIM*/{"step.sand":-15.4,"step.stone":-14.9,"step.deck":-14.2,"step.anchor":-11.5,"step.cleat":-15.6,"jump":-10.8,"jump.spring":-4.5,"jump.twin":-6.8,"jump.rope":-10.7,"land.sand":-10.4,"land.stone":-9.1,"land.deck":-11,"land.heavy":-5,"rope.grab":-7.8,"rope.climb":-15.9,"rope.gecko":-8.7,"swing.staff":-9.6,"swing.daggers":-11.3,"swing.hammer":-6.9,"swing.whip":-2.9,"swing.hook":-10.1,"swing.bow":-5.1,"swing.rang":-8.4,"swing.mace":-9.6,"swing.sickle":-9.9,"swing.pick":-8.8,"swing.rod":-9.4,"swing.fan":-8.9,"hit.staff":-2.3,"hit.daggers":-5.1,"hit.hammer":-0.7,"hit.whip":-2.7,"hit.hook":-4.3,"hit.bow":-1.8,"hit.rang":-1.7,"hit.mace":-2.4,"hit.sickle":-2.9,"hit.pick":-3.2,"hit.rod":-1.6,"hit.fan":-3.3,"hit.stomp":-3.6,"hit.extra":-6.5,"chain":-4.2,"rang.catch":-6.8,"bat":3.4,"shell":-7.9,"hurt.beetle":-6.8,"bite.beetle":-4.1,"hurt.imp":-5,"bite.imp":-1.3,"hurt.golem":-3.6,"bite.golem":0.1,"hurt.scarab":-2.6,"bite.scarab":2,"weak":-4.9,"crumble":0,"snare":-7.1,"snare.miss":-7.6,"snare.strong":-3.1,"capture.1":-1.1,"capture.2":-0.7,"capture.4":-1,"capture.6":-0.9,"capture.rival":-7.7,"bonus":-7.3,"jewel":-3.4,"jewel.rival":-12.7,"reel":-11.7,"spill":1.4,"spill.few":-3.1,"bomb.tele":-8.4,"bomb.down":-6.9,"bomb.get":-0.7,"bomb.get.rival":-7.9,"bomb.throw":-3.4,"blast":8,"blast.big":9.4,"blast.far":-4.5,"blast.ears":-15.4,"hurt":0,"hurt.rival":-9.1,"held":0,"gate.out":-0.6,"gate.in":-1.6,"shoe.blink":-0.2,"shoe.ghost":-1.8,"off.ghost":-8,"shoe.dash":-1.3,"shoe.burrow":-1.3,"off.burrow":-3.3,"shoe.swap":0.2,"dive":-6.3,"stomp":0.9,"count":-1.4,"go":2.8,"gilded":1,"last":1.6,"lead.up":-2.8,"lead.down":-5.4,"last.crack":-3.8,"timeup":3.1,"win":-1.6,"place":1.1,"lose":-2.7,"ui.tap":-6.7,"ui.pick":-5.7,"ui.back":-7.1,"ui.start":-4.3,"ui.pause":-5.5,"deny":-3.4,"crowd.ooh":-6.8,"crowd.cheer":-5.6,"night.bird":-19.4,"night.cricket":-25.9,"night.flag":-19.4,"night.rope":-23.5,"jump.down":-12.2}/*END*/;
   // loops: the ambience and the things that last. dB on top of the bank's common loudness
   const LOOPS = { wind: -19, wind2: -22, crowd: -24, torch: -20, sandfall: -16, fuse: -12, whirr: -13, silk: -15, under: -11 };
 
@@ -224,6 +226,7 @@
       if (any && e.duck && !o.notme) X.duck(e.duck[0], e.duck[1], e.duck[2], t);
       return any;
     };
+    X.hush = names => { const t = now(); for (const n of names) { const s = state.get(n); if (!s) continue; for (const v of s.live) if (v.end > t) kill(v, t, 0.05); s.live.length = 0; } };      // what is already written down for the next seconds is let go
     X.active = () => { prune(V, now()); return V.length; };
     let dk = { to: 0, v: 0 };
     X.duck = (d, hold, rel, t) => { t = t === undefined ? now() : t; if (t < dk.to && d > dk.v) return; dk = { to: t + hold, v: d }; for (const [g, k] of [[musDuck.gain, 1], [ambDuck.gain, 0.6]]) { g.cancelScheduledValues(t); g.setTargetAtTime(db(d * k), t, 0.012); g.setTargetAtTime(1, t + hold, rel); } };
@@ -270,7 +273,7 @@
     M.follow = left => {   // seconds left on the clock
       if (!M.on || M.mood === 'menu') return; let m = left > 120 ? 'gold' : left > 60 ? 'dusk' : left > 30 ? 'night' : left > 10 ? 'tight' : 'last';
       M.want = m === 'gold' ? 0.29 : m === 'dusk' ? 0.275 : m === 'night' ? 0.255 : 0.238 - 0.052 * clamp((30 - left) / 20, 0, 1);
-      if (m === M.mood) return; if (m === 'last') { M.mood = m; X.key = 0; return; }
+      if (m === M.mood) return; if (m === 'last') { const k = Math.pow(2, X.key / 12), L = M.level; note('gut', k, M.next, 1.4, db(-14) * L, 1, 0.3); note('doum', 1, M.next, 0, db(-14) * L, 1); note('lyre', k, M.next, 0, db(-19) * L, 2); M.mood = m; X.key = 0; return; }      // one closing blow on the root: the tune ends on a beat, under the first crack of the glass
       if (M.step % 10 === 0 || M.mood === 'gold' && left > 170) { M.mood = m; X.key = m === 'tight' ? 2 : 0; }   // moods change on the bar line
     };
     M.tick = () => {
@@ -280,7 +283,7 @@
     const hum = v => v * db((rnd() * 2 - 1) * 1.3);
     function play(t) {
       const s = M.step % 10, bar = (M.step / 10 | 0) % 8, pass = M.step / 80 | 0, m = M.mood, ky = Math.pow(2, X.key / 12), c = CH[bar], q = M.q, L = M.level, j = () => t + rnd() * 0.007, menu = m === 'menu', tight = m === 'tight', night = m === 'night', full = night || tight; M.bar = bar;
-      const n = (a, d, w, g, dur, seat, rel, at) => { M.notes++; note(a, (typeof d === 'number' ? deg(d) : 1) * (a === 'doum' || a === 'tek' || a === 'ka' || a === 'shake' ? 1 : ky), w, dur, hum(db(g) * L), seat, rel, at); };
+      const n = (a, d, w, g, dur, seat, rel, at) => { M.notes++; note(a, (typeof d === 'number' ? deg(d) : 1) * (a === 'doum' || a === 'tek' || a === 'ka' || a === 'shake' ? 1 : ky), w, dur, hum(db(g + (tight ? 2.5 : 0)) * L), seat, rel, at); };
       if (s === 0 && !tight) for (const d of low ? [c[1], c[3]] : [c[1], c[2], c[3]]) n('pad', d, t, menu ? -25 : full ? -27 : -24, q * 9.4, d === c[1] ? 0 : 2, 0.34, 0.3);
       if (tight ? RUN[s] >= 0 : night ? BEAT[s] : s === 0 || (m === 'dusk' && s === 5)) n('gut', BASS[bar] + (tight ? RUN[s] : 0), t, (s ? -21 : -17) + (menu ? -4 : 0), q * (s ? 1.8 : 5), 1, 0.1);
       const pt = PAT[full || m === 'dusk' ? 1 + (pass & 1) : 0], i = pt[s]; if (i >= 0 && !(menu && (s === 2 || s === 9))) n('lyre', c[i] + (tight && pass & 1 ? 7 : 0), j(), -20 + 20 * Math.log10(ACC[s]) + (menu ? -2 : 0) + (full ? -1.5 : 0), 0, i > 2 ? 2 : 0);
@@ -296,7 +299,7 @@
   }
 
   /* ---------- what each thing that happened sounds like: the watcher's list in, voices out ---------- */
-  const THROAT = [1, 1.2, 0.8, 1.38];   // You, Zahra, Odo, Kessa
+  const CEREMONY = ['timeup', 'win', 'place', 'lose'], THROAT = [1, 1.2, 0.8, 1.38];   // You, Zahra, Odo, Kessa
   const climb = s => s < 8 ? s : [5, 7, 6, 7][(s - 8) % 4];   // an octave up the scale, then it dances on the top step. Fourteen steps ended on a bare 4.2 kHz whistle
   const TORCH = [[11, 380], [11, 680], [1189, 380], [1189, 680]];
   function Scene(X) {
@@ -304,7 +307,7 @@
     S.hear = (e, G) => {
       const o = { x: e.x, y: e.y === undefined ? undefined : e.y - 26 }, me = e.me; if (e.f && !me) o.notme = true; if (me) { o.x = undefined; if (e.x !== undefined && Math.abs(e.x - X.view.x) > 40) { o.x = e.x; o.y = e.y; } }
       switch (e.k) {
-        case 'step': if (e.far) o.g = -4; P('step.' + e.surf, o); if (e.kind === 'anchor') P('step.anchor', o); else if (e.kind === 'run') P('step.cleat', o); break;
+        case 'step': if (e.far) o.g = -9; P('step.' + e.surf, o); if (e.kind === 'anchor') P('step.anchor', o); else if (e.kind === 'run' && !e.far) P('step.cleat', o); break;
         case 'jump': P(e.kind ? 'jump.' + e.kind : 'jump', o); break;
         case 'land': { const k = clamp((e.h - 20) / 230, 0, 1); P('land.' + e.surf, Object.assign({ g: -5 + 7 * k }, o)); if (e.h > 135 || e.heavy) P('land.heavy', Object.assign({ g: -4 + 6 * k, rate: 1.12 - 0.22 * k }, o)); break; }
         case 'rope': P('rope.grab', o); break;
@@ -321,7 +324,7 @@
         case 'miss': if (me) P('snare.miss', { x: e.x, y: e.y }); break;
         case 'strong': if (me) P('snare.strong', {}); break;
         case 'capture': if (me) { P('capture.' + (e.gilt ? 6 : e.n >= 4 ? 4 : e.n >= 2 ? 2 : 1), {}); if (e.bonus) P('bonus', {}); if (e.n >= 4) { S.heat = 1; P('crowd.cheer', { g: e.gilt ? 4 : -2, late: 0.25 }); } } else { P('capture.rival', o); if (e.gilt) P('crowd.cheer', { g: -2, late: 0.2 }); } break;
-        case 'jewel': if (me) { P('jewel', { n: climb(e.streak) }); if (e.reel) P('reel', {}); } else P('jewel.rival', o); break;
+        case 'jewel': if (me) { const n = climb(e.streak); P('jewel', { n }); for (let i = 1, k = e.n > 7 ? 3 : e.n > 3 ? 2 : e.n > 1 ? 1 : 0; i <= k; i++) P('jewel', { n: n + i * 2, late: 0.055 * i, g: -4 - i }); if (e.reel) P('reel', {}); } else P('jewel.rival', o); break;
         case 'spill': P(e.n > 3 ? 'spill' : 'spill.few', Object.assign({}, o, { notme: false })); break;
         case 'drop': P('bomb.tele', { x: e.x, y: e.y }); break;
         case 'bombdown': P('bomb.down', { x: e.x, y: e.y }); break;
@@ -339,11 +342,12 @@
         case 'go': P('go', {}); X.muffle(20000, 0.2); B.level = 1; if ((B.mood === 'menu' || !B.on) && G.time > 170) B.start('gold', 0.55); break;
         case 'last': P('last', { rate: 1 + (10 - e.n) * 0.045 }); if (e.n <= 5) P('last', { g: -5, late: 0.5, rate: 1 + (10 - e.n) * 0.045 }); if (e.n === 10 || e.n === 6 || e.n <= 3) P('last.crack', { g: (3 - Math.min(3, e.n)) * 2 }); break;
         case 'gilded': P('gilded', {}); break;
-        case 'round': B.stop(); X.key = 0; B.level = 1; X.muffle(20000, 0.05); S.sand = 0; break;
+        case 'lead': P(e.up ? 'lead.up' : 'lead.down', {}); break;
+        case 'round': X.hush(CEREMONY); B.stop(); X.key = 0; B.level = 1; X.muffle(20000, 0.05); S.sand = 0; break;
         case 'pause': P('ui.pause', {}); X.quiet(0.1); X.muffle(500, 0.08); B.level = 0.5; break;
         case 'resume': X.muffle(1400, 0.2); B.level = 0.6; break;
-        case 'over': B.stop(); X.key = 0; X.quiet(0.25); P('timeup', {}); P(e.place === 1 ? 'win' : e.place < 4 ? 'place' : 'lose', {}); S.after = X.clock === null ? X.ctx.currentTime + 6 : X.clock + 6; break;
-        case 'left': B.stop(); X.quiet(0.2); break;
+        case 'over': B.stop(); X.key = 0; X.quiet(0.25); P('timeup', {}); P(e.place === 1 ? 'win' : e.place < 4 ? 'place' : 'lose', {}); S.after = (X.clock === null ? X.ctx.currentTime : X.clock) + (e.place === 4 ? 4.9 : e.place === 1 ? 3.2 : 2.5); break;
+        case 'left': X.hush(CEREMONY); B.stop(); X.quiet(0.2); break;
       }
     };
     const near2 = (list, f) => { let b = null, bd = 1e9; for (const q of list) { if (f && !f(q)) continue; const d = Math.hypot(q.x - X.view.x, q.y - X.view.y); if (d < bd) { bd = d; b = q; } } return b; };
@@ -358,7 +362,7 @@
     S.frame = (G, list, dt) => {   // once per drawn frame, after the watcher
       const pl = G.player, play = G.mode === 'play', t = X.clock === null ? X.ctx.currentTime : X.clock; if (pl) { X.view.x = pl.x; X.view.y = pl.y - 26; }
       for (const e of list) S.hear(e, G);
-      if (play && !G.paused) B.follow(G.intro > 0 ? 180 : G.time); else if (!play && !B.on && t > (S.after || 0)) { B.level = 1; X.muffle(20000, 0.1); B.start('menu'); }
+      if (play && !G.paused) B.follow(G.intro > 0 && !G.recount ? 180 : G.time); else if (!play && !B.on && t > (S.after || 0)) { B.level = 1; X.muffle(20000, 0.1); B.start('menu'); }
       if (play && !G.paused && !(G.intro > 0) && G.time > 11 && (!B.on || B.mood === 'menu')) { B.stop(); B.start(G.time > 120 ? 'gold' : G.time > 60 ? 'dusk' : G.time > 30 ? 'night' : 'tight'); }   // sound switched on, or allowed at last, in the middle of a round
       B.tick(); if ((beat += dt) < 0.05) return; const q = beat; beat = 0; S.heat = Math.max(0, S.heat - q * 0.22);   // the slow things 15 times a second
       const live = play && !G.paused;
@@ -384,7 +388,7 @@
     if (store) { D.off = get('quiet', '0') === '1'; D.volume = clamp(+get('volume', 0.9), 0, 1); D.music = clamp(+get('music', 1), 0, 1); }
     const phone = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches, tier = opt.tier || (phone ? 'low' : 'high'); D.tier = tier;
     const say = s => { D.state = s; D.log.push([Math.round(performance.now()), s]); if (D.log.length > 60) D.log.shift(); };
-    let worker = null, t0 = 0, seenT = -1, seenAt = 0, stuck = false, wantUp = true;
+    let worker = null, t0 = 0, seenT = -1, seenAt = 0, stuck = false, wantUp = true, asleep = false;   // asleep: opened, and nobody has touched anything yet
     // the menu's sounds first, then the round's, the music and the ceremony last
     const order = n => /^(tap|tick|lyre|glass$|jewel|doum|pad|gut|nope)/.test(n) ? 0 : /^(sand$|stone$|plank|cloth|thud|puff|air|knock|body|shell|lasso|cinch|horn|wind)/.test(n) ? 1 : /^(cheer|ooh|crowd|gong|reed|glasscrack|ring|bird|cricket|flag|sandfall|gilt)/.test(n) ? 3 : 2;
     const early = a => { if (typeof AudioBuffer !== 'function') return; try { const b = new AudioBuffer({ length: a.data.length, sampleRate: a.sr, numberOfChannels: 1 }); b.copyToChannel(a.data, 0); a.buf = b; a.data = null; } catch (e) {} };   // the browser's copy is made as each atom comes in, one at a time: with all of them made at the first tap, that tap held the page up for the whole bank
@@ -398,7 +402,7 @@
         worker.onmessage = e => got(e.data); worker.onerror = () => { try { worker.terminate(); } catch (e) {} worker = null; if (!D.ready) slow(); }; worker.postMessage(list); setTimeout(() => URL.revokeObjectURL(url), 4000);
       } catch (e) { worker = null; slow(); }
     }
-    function open() {   // must happen inside a tap
+    function open() {
       const C = root.AudioContext || root.webkitAudioContext; if (!C) { say('no audio here'); return; }
       try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}   // iPhone: obey the silent switch and leave the owner's own music playing
       try { D.ctx = new C({ latencyHint: 'interactive' }); } catch (e) { try { D.ctx = new C(); } catch (e2) { D.err = e2; say('no audio here'); return; } }
@@ -410,13 +414,13 @@
     /* Call from any tap or key. Browsers only let sound start inside one, and an iPhone only on the lift of a finger; after a call, Siri or a locked screen the context says "interrupted", and now and then "running" while its clock stands still. */
     D.unlock = () => {
       if (D.off) return; try {
-        boot(); wantUp = true; if (stuck && D.ctx) { say('clock stuck: reopening'); const old = D.ctx; D.ctx = null; try { old.close().catch(() => {}); } catch (e) {} } if (!D.ctx) open(); const c = D.ctx; if (!c) return;
+        boot(); wantUp = true; asleep = false; if (stuck && D.ctx) { say('clock stuck: reopening'); const old = D.ctx; D.ctx = null; try { old.close().catch(() => {}); } catch (e) {} } if (!D.ctx) open(); const c = D.ctx; if (!c) return;
         if (c.state !== 'running' && c.state !== 'closed') { const p = c.resume(); if (p && p.catch) p.catch(() => {}); if (!D.kicked) { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } }
       } catch (e) { D.err = e; }
     };
     const revive = () => { try { const p = D.ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
     D.sleep = () => { wantUp = false; if (D.ctx && D.ctx.state === 'running') { try { D.ctx.suspend().catch(() => {}); } catch (e) {} } };
-    D.wake = () => { if (D.off || !D.ctx) return; wantUp = true; D.woken = true; seenT = -1; revive(); };   // allowed without a tap on most browsers; where it is not, the next tap does it
+    D.wake = () => { if (D.off || !D.ctx || asleep) return; wantUp = true; D.woken = true; seenT = -1; revive(); };   // allowed without a tap on most browsers; where it is not, the next tap does it
     D.listen = target => {   // the engine's own ears: the game needs no call for any of this
       const o = { capture: true, passive: true }; for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) target.addEventListener(n, D.unlock, o);
       document.addEventListener('visibilitychange', () => document.hidden ? D.sleep() : D.wake()); root.addEventListener('pagehide', D.sleep); root.addEventListener('pageshow', D.wake);
@@ -446,6 +450,7 @@
     };
     D.stop = () => { D.off = true; if (worker) { worker.terminate(); worker = null; } if (D.ctx) { try { D.ctx.close().catch(() => {}); } catch (e) {} } D.ctx = D.eng = D.scene = null; atoms.length = 0; D.ready = D.total = 0; say('stopped'); };   // for good, without touching what the player has chosen: something went wrong and the old beeps take over
     D.memory = () => atoms.reduce((n, a) => n + (a.buf ? a.buf.length : a.data.length) * 4 + (a.buf && a.data ? a.data.length * 4 : 0), 0);
+    D.prepare = () => { if (!D.off && !D.ctx && !document.hidden) { asleep = true; wantUp = false; open(); } };   // opened before any tap it only sleeps; the tap wakes it
     D.boot = boot; if (opt.listen !== false && typeof document !== 'undefined') D.listen(root); if (opt.boot !== false) setTimeout(boot, opt.delay === undefined ? 300 : opt.delay);
     return D;
   }

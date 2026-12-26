@@ -110,9 +110,9 @@ function ik(ax, ay, bx, by, l1, l2, s, o) {               // joint of two bones 
 const round = (a, r, x, y, o) => { r = (r + hyp(x, y)) / 2; o.x = Math.sin(a) * r; o.y = Math.cos(a) * r; }, swing = (x0, y0, x1, y1, k, o) => round(mix(Math.atan2(x0, y0), Math.atan2(x1, y1), k), mix(hyp(x0, y0), hyp(x1, y1), k), mix(x0, x1, k), mix(y0, y1, k), o);
 
 // art: the folder of this figure's atlas, seen from this file
-export async function loadFigure(Fig, art, tx) {
+export async function loadFigure(Fig, art, tx, file = 'atlas.webp') {
   const pic = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL(f, import.meta.url); }), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
-  const [M, img] = await Promise.all([js(art + 'atlas.json'), pic(art + 'atlas.webp')]), Z = new Fig(M, img, tx);
+  const [M, img] = await Promise.all([js(art + 'atlas.json'), pic(art + file)]), Z = new Fig(M, img, tx);
   Z.loadWeapons = async R => { if (!Z.WM) { [Z.WM, Z.wimg] = await Promise.all([js('../art/weapons-test.json'), pic('../art/weapons-test.webp')]); } R.texture('weapons', Z.wimg); }; return Z;     // the game's present weapon drawings: only for checking the holds, only when asked for
 }
 const QUICK = { antic: 105, land: 46, hurt: 84, skid: 60, brake: 34, run: 46, rise: 44, apex: 27, fall: 27, idle: 25 };      // how quickly each pose comes in
@@ -140,7 +140,7 @@ export class Zahra {
   upload(R) {
     R.texture(this.tx, this.img); if (this.wimg) R.texture('weapons', this.wimg); if (R.kind !== 'Canvas 2D') return;
     // Canvas 2D has no bent quads to spare: the arc of the strike is wrapped round once, here, and only turned while playing
-    const p = this.M.parts.arc, W = 288, src = document.createElement('canvas'); src.width = p.W; src.height = p.H; const g = src.getContext('2d', { willReadFrequently: true }); g.drawImage(this.img, p.x, p.y, p.W, p.H, 0, 0, p.W, p.H); const a = g.getImageData(0, 0, p.W, p.H).data, c = document.createElement('canvas'); c.width = c.height = W; const q = c.getContext('2d'), o = q.createImageData(W, W), D = o.data;
+    const p = this.M.parts.arc, W = 288, src = document.createElement('canvas'); src.width = p.W; src.height = p.H; const g = src.getContext('2d', { willReadFrequently: true }); const kk = this.img.width / this.M.A; g.drawImage(this.img, p.x * kk, p.y * kk, p.W * kk, p.H * kk, 0, 0, p.W, p.H); const a = g.getImageData(0, 0, p.W, p.H).data, c = document.createElement('canvas'); c.width = c.height = W; const q = c.getContext('2d'), o = q.createImageData(W, W), D = o.data;
     for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x + 0.5 - W / 2) * 108 / W, dy = (y + 0.5 - W / 2) * 108 / W, r = hyp(dx, dy), v = (53 - r) / 35; if (v < 0 || v >= 1) continue; let t = Math.atan2(dx, -dy); if (t > 0) t -= TAU; const u = 1 + t / 2.3; if (u < 0) continue; const i = ((v * p.H | 0) * p.W + Math.min(p.W - 1, u * p.W | 0)) * 4, k = (y * W + x) * 4; for (let j = 0; j < 4; j++) D[k + j] = a[i + j]; }     // it ends at the staff: straight up
     q.putImageData(o, 0, 0); R.texture(this.tx + '.arc', c);
   }
@@ -277,7 +277,7 @@ export class Zahra {
   boot(name, j, turn, o) {                                   // the shaft follows the shin, the foot follows the ground, and the ankle bends between them
     const p = this.M.parts[name], S = this.S, d = Math.atan2(j.y - j.jy, j.x - j.jx) - Math.PI / 2 - turn, sa = turn + Math.atan2(Math.sin(d), Math.cos(d)), ank = p.oy + p.ay;      // the short way round: kicked back past the horizontal the shin's angle jumps a whole turn, and the ankle was wound up through all of it
     const sheet = (nx, ny, y0, y1, at) => this.put(grid(nx, ny, (u, v, V, k) => { const tx = u * p.W, ty = mix(y0, y1, v), dx = (tx - p.ox - p.ax) / S, dy = (ty - ank) / S, a = at(dx, dy), c = Math.cos(a), q = Math.sin(a); this.W(j.x + dx * c - dy * q, j.y + dx * q + dy * c, V, k); this.uv(p, tx, ty, V, k); }), o);
-    if (this.R.kind === 'Canvas 2D') { sheet(1, 1, ank - 2.4 * S, p.H, () => turn); sheet(1, 1, 0, ank - 0.6 * S, () => sa); return; }      // it would cut the bend into bands that fray at the heel: two stiff pieces that overlap are cleaner, and cheaper
+    if (this.R.kind === 'Canvas 2D') { if (!(this.shod && this.shod(j, turn, !!(o && o.tint)))) sheet(1, 1, ank - 2.4 * S, p.H, () => turn); sheet(1, 1, 0, ank - 0.6 * S, () => sa); return; }      // it would cut the bend into bands that fray at the heel: two stiff pieces that overlap are cleaner, and cheaper
     const toe = turn > 0.15 ? Math.min(0.5, turn - 0.15) : 0; sheet(4, 6, 0, p.H, (dx, dy) => { const w = sst(-4.5, 1.2, dy); return mix(sa, turn, w) - sst(3, 9, dx) * toe * w; });
   }
   hand(side, j, name) { const p = this.M.parts[name], fa = Math.atan2(j.y - j.jy, j.x - j.jx), a = name === 'hand_grip' ? fa - 0.33 : fa - Math.PI / 2, c = Math.cos(a), q = Math.sin(a); this.put(grid(1, 1, (u, v, V, k) => { const tx = u * p.W, ty = v * p.H, dx = (tx - p.ox) / this.S, dy = (ty - p.oy) / this.S; this.W(j.x + dx * c - dy * q, j.y + dx * q + dy * c, V, k); this.uv(p, tx, ty, V, k); }), side === 'f' ? SHADE_A : undefined); }

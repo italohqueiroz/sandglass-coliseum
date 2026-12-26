@@ -1,7 +1,7 @@
 // Kessa in the game. js/ and art/ are copies of lab/cast/kessa (three lines of js/kessa.js differ, see lab/integrate/kessa/tools/sync-kessa.mjs); this file adds what the lab's sandbox has no need for and the arena does:
 // a strike of its own for each of the eleven weapons that are not her knives, whatever she carries on her back while both hands are busy, the snare, a dash, frost, being dug in, giving ground.
 // The rope, the bomb, the throw and the one-two of her own knives are the lab's. It never edits the lab's pose: it bends the finished channels in pickHead(), the one place the figure passes them on before crest and sash are hung from them.
-import { DT, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
+import { DT, stunned, wield, mantle, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
 import { Kessa, HOLD, K, RUN, createFigure } from './js/kessa.js';      // K: figure units (100 tall) to the arena's
 import { C2Renderer } from './js/render.js';
 import { quill, still } from '../quill.js'; import { lithe, limbs } from '../lithe.js';
@@ -15,15 +15,16 @@ const SWING = {
   staff: { r: 5, cx: 9, cy: 7, load: 0.75 }, hammer: { r: 11, load: 1.35 }, pick: { r: 11, load: 1.15 }, mace: { r: 14.5, load: 1 }, sickle: { r: 14.5, load: 0.8 }, hook: { r: 15, load: 0.8 }, fan: { r: 12.5, load: 0.7 }, rang: { r: 16.5, load: 1 },
   rod: { jab: 6, load: 0.45 }, whip: { jab: 11, load: 0.9 }, bow: { jab: -5, load: -0.35 },
 };
+const ALOFT = { fan: 0.8, rang: 0.42, sickle: 0.3 };      // how much lower than the others they point at the top of a jump
 const END = 1.55, COPY = '#b48cff', DUST = 'rgb(206,186,255)';
 
 class Nomad extends lithe(Kessa, { tex: 'kessa', torso: 5, stiff: 1 }) {
   constructor(M, img, env, SH) {
-    super(M, img); this.env = env; this.SH = SH; this.split = true; this.maxGhosts = 0;      // the lab's copies are pictures of the layer she is put together on, and in a cell of light.js there is none: see copy()
+    super(M, img); this.env = env; this.SH = SH; this.split = true; this.st0 = 1e9; this.maxGhosts = 0;      // the lab's copies are pictures of the layer she is put together on, and in a cell of light.js there is none: see copy()
     this.real = 'daggers'; this.sk = 9; this.netT = 9; this.dash = this.dashV = this.back = this.backV = 0; this.wasBack = false; this.busy = this.hung = this.done = false; this.kn = 0; this.cutOf = null; this.left = [];
     this.x = this.y = this.px = this.py = this.fy = this.pk = this.ox = this.oy = this.HF = this.HY = this.FA = this.X = this.Y = this.F = 0; this.hangs = this.names = this.f = this.rt = this.chain = this.force = this.ex = this.floor = this.dP = this.R = this.s = this.UI = this.L = this.grip = this.shown = this.bombAt = this.mute = this.dev = this.ab = undefined;      // what is only known later, named here: every figure of a kind then has the same fields in the same order (see chain.js)
   }
-  reset(S) {
+  reset(S) { this.st0 = 1e9;
     const f = S.f, w0 = f.onRope ? 'climb' : 'idle'; this.real = this.weapon; super.reset(S);      // nothing of what went on before, wherever that was
     this.fx.length = 0; this.left.length = 0; this.cutOf = null; this.sk = this.netT = this.landT = this.jumpT = this.brakeT = 9; this.landRun = this.chain = false; this.spin = this.pSpin = this.bank = this.pBank = this.give = this.giveV = this.dip = this.dipV = this.nod = this.tall = this.airT = this.runT = this.pk = this.aim = this.pAim = this.ears = 0; this.dash = this.dashV = this.back = this.backV = 0; this.wasBack = false; this.pvx = f.vx; this.hv.from = null;
     for (const k in this.w) { this.w[k] = k === w0 ? 1 : 0; this.wv[k] = 0; } this.state = w0;
@@ -42,9 +43,9 @@ class Nomad extends lithe(Kessa, { tex: 'kessa', torso: 5, stiff: 1 }) {
     const vx = f.vx, back = f.grounded && !rope && f.stun <= 0 && !f.turning && vx * f.dir < -40; glide(this.back, this.backV, back ? 1 : 0, 30); this.back = GO.x; this.backV = GO.v; if (back !== this.wasBack) { this.pvx = -this.pvx; this.wasBack = back; } if (back) { f.vx = -vx; this.phase -= 2 * Math.abs(vx) * DT / (RUN.len * K); if (this.phase < 1) this.phase += 8; }
     super.step(S); f.vx = vx; this.weapon = this.real; if (this.force) this.ears += 0.068;      // a face that is told what to do leaves the crest standing: striking, it lies flat as with her knives
   }
-  pickHead(P) { this.bend(P); super.pickHead(P); }
+  pickHead(P) { this.bend(P); const f = this.f; stunned(P, f, this.w, this.t); mantle(P, f, this.w.climb); wield(this, P, HOLD[this.real].kind === 'one' && this.sk >= END && !f.onRope && this.w.climb < 0.35); super.pickHead(P); }
   bend(P) {
-    const f = this.f, H = HOLD[this.real], twin = H.kind === 'twin', rope = this.w.climb > 0.35; if (this.back > 0.01) { const k = clamp(this.back); P[lean] -= 0.42 * k; P[hr] += 0.16 * k; P[px] -= 1.6 * k; }
+    const f = this.f, H = HOLD[this.real], twin = H.kind === 'twin', rope = this.w.climb > 0.35; P[st] += (ALOFT[this.real] || 0) * (this.w.apex || 0); if (this.back > 0.01) { const k = clamp(this.back); P[lean] -= 0.42 * k; P[hr] += 0.16 * k; P[px] -= 1.6 * k; }
     if (this.dash > 0.02 && !rope) { const k = clamp(this.dash), q = [[lean, 0.94], [curl, -0.3], [hp, 0.26], [px, 5], [py, 6], [nfx, -17], [nfy, -9], [nfr, 1.1], [ffx, -8], [ffy, -3], [ffr, 0.7]]; for (const [i, v] of q) P[i] = mix(P[i], v, k * 0.85); if (twin && this.carry < 0.3) { for (const [i, v] of [[nhx, -15.5], [nhy, 1], [fhx, -13], [fhy, 5]]) P[i] = mix(P[i], v, k); P[st] = near(P[st], -1.75, k); P[sb] = near(P[sb], -1.45, k); } }      // a thrown knife: flat out, both blades trailing
     if (this.sk < END && !twin && !rope) this.swingArm(P, this.sk, H);
     if (this.netT < 0.26 && !rope) this.net(P, this.netT / 0.26, H);
@@ -56,13 +57,13 @@ class Nomad extends lithe(Kessa, { tex: 'kessa', torso: 5, stiff: 1 }) {
   }
   // a strike with any weapon but her knives. The game says where the weapon points (weaponAngle: pulled back, a fast arc, past the end and home); her arm goes out along it and her weight follows
   swingArm(P, k, H) {
-    const W = SWING[this.real] || SWING.mace, e = Math.min(1, k), a = this.env.weaponAngle(this.real, e), g = sst(-0.05, 0.12, k) * (1 - sst(1.0, END, k)), wind = sst(0, 0.16, k) * (1 - sst(0.2, 0.36, k)), go = sst(0.2, 0.48, k) * (1 - sst(0.9, END, k)), L = W.load;
+    const W = SWING[this.real] || SWING.mace, e = Math.min(1, k), a = this.env.weaponAngle(this.real, Math.min(e, 0.62)), g = sst(-0.05, 0.12, k) * (1 - sst(0.72, 1.44, k)), wind = sst(0, 0.16, k) * (1 - sst(0.2, 0.36, k)), go = sst(0.2, 0.48, k) * (1 - sst(0.9, END, k)), L = W.load;
     P[lean] += (-0.3 * wind + 0.28 * go) * L; P[px] += (-2.6 * wind + 5 * go) * L; P[tw] += (-0.42 * wind + 0.4 * go) * L; P[hr] -= (-0.12 * wind + 0.12 * go) * L; if (this.f.grounded) P[py] += (0.4 * wind + 3.2 * go) * Math.abs(L);
     if (this.carry > 0.01 && H.n) { P[nhx] = mix(P[nhx], H.n[0], g); P[nhy] = mix(P[nhy], H.n[1], g); }      // from the bomb down to the weapon; the far hand steadies it meanwhile
     if (this.w.idle > 0.6) { P[nfx] -= 3 * go * L; P[ffx] += 5 * go * L; P[ffy] -= 2.4 * wind; }
     if (W.jab !== undefined) {      // thrust, shot, crack: out and back
       const th = this.env.weaponThrust(e);
-      if (this.real === 'whip') { const u = sst(0.18, 0.4, k), an = mix(-2.35, 1.5, u), r = 15.5; P[nhx] = mix(P[nhx], Math.sin(an) * r, g); P[nhy] = mix(P[nhy], -Math.cos(an) * r, g); } else { P[nhx] += th * W.jab * g; if (this.real !== 'bow') P[nhy] = mix(P[nhy], 4.5, g * clamp(Math.abs(th))); }
+      if (this.real === 'whip') { const u = sst(0.18, 0.4, k), an = mix(-2.35, -4.78, u), r = 15.5; P[nhx] = mix(P[nhx], Math.sin(an) * r, g); P[nhy] = mix(P[nhy], -Math.cos(an) * r, g); } else { P[nhx] += th * W.jab * g; if (this.real !== 'bow') P[nhy] = mix(P[nhy], 4.5, g * clamp(Math.abs(th))); }
       P[st] = near(P[st], a + Math.PI / 2, g); return;
     }
     const x = Math.cos(a) * W.r + (W.cx || 0), y = Math.sin(a) * W.r + (W.cy || 1.5); P[nhx] = mix(P[nhx], x, g); P[nhy] = mix(P[nhy], y, g); P[st] = near(P[st], a + Math.PI / 2, g);
@@ -77,7 +78,7 @@ class Nomad extends lithe(Kessa, { tex: 'kessa', torso: 5, stiff: 1 }) {
     if (!this.split && !(f.ghostT > 0) && this.left.length) this.copies(R, alV, x, y);
     try { super.draw(R, S, x, y, al, alV); } finally { [this.carry, this.pCarry, H.hand2] = keep; this.weapon = this.real; }
   }
-  limb(name, j, o) { if (name === 'leg_n' && this.busy && HOLD[this.real].kind !== 'twin') { const s = this.s; this.hung = true; this.held(null, s.cx - 5, s.cy + 6, -0.95); this.hung = false; } super.limb(name, j, o); }      // whatever she carries hangs across her back, over the far side and under coat and head
+  limb(name, j, o) { if (name === 'leg_n' && this.busy && HOLD[this.real].kind !== 'twin') { const s = this.s; this.hung = true; const u = sst(0.45, 0.95, Math.max(this.w.climb, this.carry)), a0 = this.grip[2]; this.held(null, mix(this.grip[0], s.cx - 5, u), mix(this.grip[1], s.cy + 6, u), mix(a0 - TAU * Math.round((a0 + 0.95) / TAU), -0.95, u)); this.hung = false; } super.limb(name, j, o); }      // whatever she carries hangs across her back, over the far side and under coat and head
   hand(side, j, name) { super.hand(side, j, this.w.climb > 0.45 ? 'hand_grip' : side === 'f' && this.netT < 0.2 && HOLD[this.real].kind !== 'bow' ? 'hand_fan' : name); }
   knife(gx, gy, a, o, sc) { if (!this.busy && !this.kn++ && this.netT < 0.2) return; super.knife(gx, gy, a, o, sc); }      // the first one drawn is the far hand's: out of the way while that hand throws the net
   // the other weapons are the game's own drawings, painted by the game at her hand: their grip at the origin, pointing along +x
@@ -124,11 +125,11 @@ async function shadows(make, R) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.8; c.fillStyle = COPY; c.fillRect(0, 0, cv.width, h); return { im: typeof createImageBitmap === 'function' ? await createImageBitmap(cv).catch(() => cv) : cv, w, h, uw, uh, ox, oy };
 }
 export async function load(env) {
-  const Z = await createFigure(), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); alike(Z.M); Z.upload(R);
+  const Z = await createFigure(undefined, env.scale() < 2.6 ? 'atlas-half.webp' : 'atlas.webp'), R = new (quill(C2Renderer))(document.createElement('canvas')); await env.quiet(); await turn(); alike(Z.M); Z.upload(R);
   // the painting at full size is only for a figure five times as large as the arena ever shows one: let the browser have those 16 MB back. On a phone the half-size copies are never reached either
   const T = R.tex.kessa; if (T && T.lv && T.lv.length > 2) { limbs(R, 'kessa', Z.M, env); T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
   await still(R); const SH = await shadows(() => new Nomad(Z.M, Z.img, env), R).catch(() => null);
   Z.img = null;      // the painting itself, 16 MB unpacked: nobody asks for it again
-  const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); await face.decode().catch(() => {});      // head and shoulders of the portrait (lab/cast/kessa/art/kessa-portrait.webp), for the podium
-  return { R, make: () => new Nomad(Z.M, null, env, SH), face: face.naturalWidth ? face : null };
+  const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); face.decode().catch(() => {});      // head and shoulders of the portrait (lab/cast/kessa/art/kessa-portrait.webp), for the podium
+  return { R, make: () => new Nomad(Z.M, null, env, SH), get face() { return face.naturalWidth ? face : null; } };
 }

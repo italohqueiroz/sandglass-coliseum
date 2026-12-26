@@ -1,7 +1,7 @@
 // Odo in the game. js/ and art/ are copies of lab/cast/odo (five lines of js/odo.js differ, see lab/integrate/odo/tools/sync-odo.mjs); this file adds what the arena asks for and the lab's sandbox does not:
 // the snare, a dash, giving ground, frost, being dug in, a bomb and a throw while a weapon is in his near hand, whatever he carries slung on his back up a rope, and a strike for each of the eleven weapons that are not his mallet.
 // Rope, bomb, wind-up and throw with the mallet are the lab's own. The pose is never edited there: the finished channels are bent in pickHead(), the one place the figure passes them on before hair and cloth are hung from them.
-import { DT, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
+import { DT, stunned, wield, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
 import { Odo, HOLD, K, WIDE, RUN, createFigure } from './js/odo.js';      // K: figure units (100 tall) to the arena's
 import { C2Renderer } from './js/render.js';
 import { quill, still } from '../quill.js'; import { lithe, limbs } from '../lithe.js';
@@ -14,6 +14,7 @@ const SWING = {
   staff: { spin: 5, load: 0.9 }, pick: { r: 11, load: 1.2 }, mace: { r: 14, load: 1.05 }, sickle: { r: 14.5, load: 0.8 }, hook: { r: 14.5, load: 0.85 }, fan: { r: 14, load: 0.7 }, rang: { r: 16, load: 1 },
   daggers: { jab: 9, load: 0.6 }, rod: { jab: 9, load: 0.65 }, whip: { jab: 11, load: 0.9 }, bow: { jab: -5, load: -0.35 },
 };
+const ALOFT = { fan: 0.35, rang: 0.35 };      // how much lower than the others they point at the top of a jump
 const END = 1.55;
 // in the air a long weapon hangs down past his feet, and light.js cuts a rival off 16 units under them: its angle stops where the tip would go out (hand to its farthest corner, in figure units)
 const LONG = { hook: 65, mace: 60, rod: 64, sickle: 54, fan: 60 };
@@ -23,11 +24,11 @@ for (const id of ['staff', 'pick']) HOLD[id + '1'] = { ...HOLD[id], kind: 'one',
 const SLUNG = { staff: [1, -8, 2.7], pick: [0, 0, 2.62], daggers: [6, 4, 2.55], whip: [8, 12, 2.3], hook: [0, -2, 2.62], bow: [2, -4, 2.45], rang: [8, 14, 1.2], mace: [1, -2, 2.62], sickle: [6, 4, 2.7], rod: [0, 0, 2.62], fan: [4, 8, 2.75] };
 
 class Nomad extends lithe(Odo, { tex: 'odo', torso: 4, stiff: 0.45, mop: true }) {
-  constructor(M, img, env) { super(M, img); this.env = env; this.split = true; this.dash = this.dashV = this.back = this.backV = 0; this.wasBack = false; this.sk = this.tossT = this.netT = 9; this.alt = 0; this.side = null; this.free = false; this.real = this.weapon; this.slung = false;
+  constructor(M, img, env) { super(M, img); this.env = env; this.split = true; this.st0 = 1e9; this.dash = this.dashV = this.back = this.backV = 0; this.wasBack = false; this.sk = this.tossT = this.netT = 9; this.alt = 0; this.side = null; this.free = false; this.real = this.weapon; this.slung = false;
     this.x = this.y = this.px = this.py = this.deck = this.ox = this.oy = this.HF = this.HY = this.FA = this.X = this.Y = this.F = this.miss = this.floor = 0; this.hangs = this.names = this.f = this.ropeY = this.ang0 = this.rung = this.rt = this.R = this.s = this.UI = this.L = this.grip = this.shown = this.bombAt = this.force = this.ex = this.beat = this.dP = this.cP = this.done = this.hid = this.tipV = this.dev = this.ab = undefined;      // what is only known later, named here: every figure of a kind then has the same fields in the same order (see chain.js)
   }
   // nothing of what went on before, wherever that was
-  reset(S) {
+  reset(S) { this.st0 = 1e9;
     const f = S.f; this.f = f; this.fx.length = 0; this.strikeK = this.throwT = this.landT = this.jumpT = this.brakeT = this.sk = this.tossT = this.netT = 9; this.spin = this.pSpin = this.bank = this.pBank = this.give = this.giveV = this.dip = this.dipV = this.nod = this.tall = this.dash = this.dashV = this.back = this.backV = 0;
     this.yawn = this.doze = this.idleT = this.airT = this.aim = 0; this.ang0 = this.ropeY = undefined; this.wasBack = this.free = this.landRun = this.rung = false; this.climbK = this.pClimb = f.onRope ? 1 : 0; this.carry = this.pCarry = f.bomb ? 1 : 0; this.pvx = f.vx; this.deck = f.y; for (const k in this.w) { this.w[k] = k === 'idle' ? 1 : 0; this.wv[k] = 0; } super.reset(S);
   }
@@ -45,8 +46,9 @@ class Nomad extends lithe(Odo, { tex: 'odo', torso: 4, stiff: 0.45, mop: true })
     super.step(S); f.vx = vx;
   }
   swingMallet(goal, slam, s, ...a) { super.swingMallet(this.dash > 0.05 ? 4.5 : this.back > 0.3 ? 2.15 : s === 'fall' ? 7.3 : goal, slam, s, ...a); }      // falling he hangs under it, but aslant: straight up its head was behind his name tag. In a dash it streams out behind him; giving ground he holds it out between himself and whoever is coming
-  pickHead(P) { this.bend(P); super.pickHead(P); }
+  pickHead(P) { this.bend(P); const f = this.f, k = HOLD[this.real].kind; stunned(P, f, this.w, this.t); wield(this, P, (k === 'one' || k === 'dual') && this.sk >= END && !f.onRope); super.pickHead(P); }
   bend(P) {
+    P[st] += (ALOFT[this.real] || 0) * (this.w.apex || 0);
     const f = this.f, H = HOLD[this.weapon], haul = H.kind === 'haul', two = H.kind === 'two'; this.free = false; if (f.onRope) return;
     if (this.back > 0.01) { const k = clamp(this.back); P[lean] -= 0.4 * k; P[hr] += 0.14 * k; P[px] -= 1.4 * k; if (haul) { P[fhx] = mix(P[fhx], 11, k); P[fhy] = mix(P[fhy], 9, k); } }
     // a dash: head down, belly first, both feet off behind him
@@ -70,16 +72,16 @@ class Nomad extends lithe(Odo, { tex: 'odo', torso: 4, stiff: 0.45, mop: true })
   }
   // a strike with any weapon but the mallet. The game says where the weapon points (weaponAngle: pulled back, a fast arc, past the end and home); his arm goes out along it and his weight follows
   swingArm(P, k, H) {
-    const W = SWING[this.real] || SWING.mace, e = Math.min(1, k), a = this.env.weaponAngle(this.real, e), g = sst(-0.05, 0.12, k) * (1 - sst(1.0, END, k)), wind = sst(0, 0.16, k) * (1 - sst(0.2, 0.36, k)), go = sst(0.2, 0.48, k) * (1 - sst(0.9, END, k)), L = W.load, still = this.w.idle > 0.6;
+    const W = SWING[this.real] || SWING.mace, e = Math.min(1, k), a = this.env.weaponAngle(this.real, Math.min(e, 0.62)), g = sst(-0.05, 0.12, k) * (1 - sst(0.72, 1.44, k)), wind = sst(0, 0.16, k) * (1 - sst(0.2, 0.36, k)), go = sst(0.2, 0.48, k) * (1 - sst(0.9, END, k)), L = W.load, still = this.w.idle > 0.6;
     P[lean] += (-0.3 * wind + 0.3 * go) * L; P[px] += (-2.4 * wind + 5.4 * go) * L; P[tw] += (-0.4 * wind + 0.38 * go) * L; P[hr] -= (-0.1 * wind + 0.12 * go) * L; if (this.f.grounded) P[py] += (0.8 * wind + 4.2 * go) * Math.abs(L);
     if (still) { P[nfx] -= 3 * go * L; P[ffx] += 8 * go * L; P[ffy] -= 2.6 * wind; }
     if (W.jab !== undefined) {      // thrust, shot, crack: out and back
       const th = this.env.weaponThrust(e), arm = th * W.jab, far = this.real === 'daggers' && !this.alt, X = far ? fhx : nhx, Y = far ? fhy : nhy;
-      if (this.real === 'whip') { const u = sst(0.18, 0.4, k), an = mix(-2.35, 1.5, u), r = 15.5; P[X] = mix(P[X], Math.sin(an) * r, g); P[Y] = mix(P[Y], -Math.cos(an) * r, g); } else { P[X] += arm * g; P[Y] = mix(P[Y], this.real === 'bow' ? P[Y] : 4.5, g * clamp(Math.abs(th))); }
+      if (this.real === 'whip') { const u = sst(0.18, 0.4, k), an = mix(-2.35, -4.78, u), r = 15.5; P[X] = mix(P[X], Math.sin(an) * r, g); P[Y] = mix(P[Y], -Math.cos(an) * r, g); } else { P[X] += arm * g; P[Y] = mix(P[Y], this.real === 'bow' ? P[Y] : 4.5, g * clamp(Math.abs(th))); }
       this.turn(P, a + Math.PI / 2, g); return;
     }
     if (W.spin) { P[nhx] = mix(P[nhx], 11.5 + Math.cos(a) * W.spin, g); P[nhy] = mix(P[nhy], 6 + Math.sin(a) * W.spin, g); if (g > 0.03) this.free = true; }      // the staff goes round in front of him, turned out of one hand
-    else { P[nhx] = mix(P[nhx], Math.cos(a) * W.r, g); P[nhy] = mix(P[nhy], Math.sin(a) * W.r + 1.5, g); }
+    else { const h = g * (1 - sst(0.62, 0.95, k)); P[nhx] = mix(P[nhx], Math.cos(a) * W.r, h); P[nhy] = mix(P[nhy], Math.sin(a) * W.r + 1.5, h); }      // h: once the blow is through, his hand leaves the line of the weapon first, or it crossed his face
     this.turn(P, a + Math.PI / 2, g); if (H.kind === 'one' || W.spin) { P[fhx] = mix(P[fhx], 8 - 12 * go, g * (W.spin ? 1 : 0.8)); P[fhy] = mix(P[fhy], 10 - 3 * wind, g * (W.spin ? 1 : 0.8)); }      // the other arm swings against it
   }
   // from the angle of the pose to the angle of the swing by the short way round. Which way that is gets settled as the swing begins and again only while the pose does not show: when a jump turned the pose under a swing that was ending, the short way changed sides and the weapon leapt across
@@ -94,7 +96,7 @@ class Nomad extends lithe(Odo, { tex: 'odo', torso: 4, stiff: 0.45, mop: true })
   mallet(gx, gy, a, ...r) { if (this.slung && this.real !== 'hammer') { const o = SLUNG[this.real]; this.held(HOLD[this.real], gx + o[0], gy + o[1], o[2] + (a - 2.62)); } else super.mallet(gx, gy, a, ...r); }
   hand(side, j, name) { if (side === 'f' && this.hid) { this.hid = false; return; } const open = side === 'n' ? HOLD[this.real].kind === 'haul' && (this.throwT < 0.24 || this.netT < 0.2) : name === 'hand_open' && (this.tossT < 0.24 || this.netT < 0.2 || this.carry > 0.5); super.hand(side, j, open ? 'hand_fan' : name); }
   // the weapons are the game's own drawings, painted by the game at his hand: their grip at the origin, pointing along +x
-  head(P, s, alV) { const H = HOLD[this.weapon]; if (this.sk < END && (H.kind === 'one' || H.kind === 'two') && Math.cos(this.grip[2]) > 0.2) { this.held(H, ...this.grip); if (H.kind === 'two') super.hand('f', this.J.f, 'hand_grip'); this.done = true; this.hid = H.kind === 'two'; } super.head(P, s, alV); }      // swung up high, a weapon goes behind his head and not across his face, and so does the far hand on it
+  head(P, s, alV) { const H = HOLD[this.weapon]; if (this.sk < END && (H.kind === 'one' || H.kind === 'two') && (Math.cos(this.grip[2]) > 0.2 || this.grip[1] < s.ny - 4 || this.sk < 0.5 && Math.sin(this.grip[2]) < -0.3)) { this.held(H, ...this.grip); if (H.kind === 'two') super.hand('f', this.J.f, 'hand_grip'); this.done = true; this.hid = H.kind === 'two'; } super.head(P, s, alV); }      // swung up high, a weapon goes behind his head and not across his face, and so does the far hand on it
   held(H, gx, gy, a, second) {
     if (this.done) { this.done = false; return; } const id = this.real, f = this.f; if (id === 'rang' && f.rangOut) return; const s = this.s, c = this.R.c, v = this.R.off, dir = this.F < 0 ? -1 : 1, dual = H.kind === 'dual', mine = !dual || (!!second === !this.alt), e = this.sk < 1.02 && f.swingT > 0 && !this.slung && mine ? clamp(1 - f.swingT / (f.swingDur || 0.14)) : -1;
     c.save(); c.setTransform(v.s, 0, 0, v.s, v.x, v.y); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.translate(this.X + gx * this.F * s.kx, this.Y + gy * s.ky); c.scale(dir * (this.slung ? 1 : this.FA || 1), 1); c.rotate(a - Math.PI / 2 - this.env.weaponTilt(id, e));
@@ -136,11 +138,11 @@ class Nomad extends lithe(Odo, { tex: 'odo', torso: 4, stiff: 0.45, mop: true })
 const TIP = new Uint16Array([0, 1, 3, 0, 3, 2]);
 
 export async function load(env) {
-  const Z = await createFigure(), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); alike(Z.M); Z.upload(R);
+  const Z = await createFigure(undefined, env.scale() < 2.6 ? 'atlas-half.webp' : 'atlas.webp'), R = new (quill(C2Renderer))(document.createElement('canvas')); await env.quiet(); await turn(); alike(Z.M); Z.upload(R);
   // the painting at full size is only for a figure five times as large as the arena ever shows one: let the browser have those 16 MB back. On a phone the half-size copies are never reached either
   const T = R.tex.odo; if (T && T.lv && T.lv.length > 2) { limbs(R, 'odo', Z.M, env); T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
   await still(R);
   Z.img = null;      // the painting itself, 16 MB unpacked: nobody asks for it again
-  const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); await face.decode().catch(() => {});      // his head and shoulders, painted large by the figure itself (lab/integrate/odo/tools/face.mjs), for the podium
-  return { R, make: () => new Nomad(Z.M, null, env), face: face.naturalWidth ? face : null };
+  const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); face.decode().catch(() => {});      // his head and shoulders, painted large by the figure itself (lab/integrate/odo/tools/face.mjs), for the podium
+  return { R, make: () => new Nomad(Z.M, null, env), get face() { return face.naturalWidth ? face : null; } };
 }

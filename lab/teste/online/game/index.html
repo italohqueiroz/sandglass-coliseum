@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Sandglass Coliseum</title>
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken creatures, snare them for jewels, and pick up bombs to throw at three computer rivals: a blast flings them away and spills every jewel they carry, before a three-minute timer ends. A pair of linked mirage gates at the outer corners of the middle tiers lets a nomad step from one side of the arena to the other, to escape or to chase. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
 <link rel="preload" href="light.js" as="script">
 <style>
   :root {
@@ -112,6 +112,8 @@
   .go.mode[aria-busy="true"] { opacity: .6; }
   @media (max-height: 700px) { .go.mode .modeArt { width: 94px; height: 54px; margin-bottom: 1px; } .modes .go.mode { padding: 4px 4px 7px; font-size: 18px; } }
   @media (max-height: 660px) and (orientation: portrait) { #menu .menusLogo { padding-bottom: 20px; } #menu .menusLogo .tag { margin-top: 10px; font-size: 13px; white-space: nowrap; } #menu .rules { gap: 4px; } #menu .rules li { font-size: 13px; line-height: 1.22; } #menu .modes { margin-top: 9px; } #menu .go.mode .modeArt { width: 80px; height: 46px; } #menu .hint { margin-top: 8px; font-size: 11.5px; } }   /* two ways to play take a taller row than one button did: the title still fits a small phone without scrolling */
+  @media (orientation: landscape) and (max-height: 560px) { #menu .modes { margin-top: 6px; } #menu .go.mode .modeArt { width: 56px; height: 32px; margin-bottom: 0; } #menu .modes .go.mode { padding: 3px 4px 6px; font-size: 16.5px; } #menu .go.mode small { font-size: 10.5px; } #menu .rules { gap: 3px; margin-bottom: 6px; } #menu .rules li { font-size: 12px; line-height: 1.2; } #menu .card { padding: 14px 14px 8px; } #menu .menusFront .card > .menusOrn { display: none; } #menu .hint { margin-top: 5px; font-size: 10.5px; } #menu .menusMore { margin-top: 6px; } }
+  @media (orientation: landscape) and (max-width: 720px) and (max-height: 560px) { #menu .go.mode .modeArt { display: none; } #menu .modes { gap: 6px; } #menu .modes .go.mode { min-height: 46px; align-content: center; padding: 4px 2px 7px; font-size: 15.5px; } #menu .go.mode small { font-size: 9.5px; } #menu .rules li { font-size: 11.5px; } }
 
   /* ---------- overlays ---------- */
   .overlay {
@@ -457,6 +459,32 @@
   @media (prefers-reduced-motion: reduce) {
     .overlay, .overlay *, .overlay *::before, .overlay *::after { animation: none !important; transition: none !important; }
   }
+
+  /* ---------- polish, 26 Dec 2026: these come last and win ---------- */
+  .btn.over { opacity: .22; }   /* you, prey you can snare or a bomb is behind this button: hudPadSee() */
+  .btn.over.down, .btn.over:active { opacity: .92; }
+  #pause::after { content: ""; position: absolute; inset: -6px; }   /* the thumb's target is 52 px, the button stays small */
+  .menusFace { place-content: center; }   /* the portrait is larger than its frame on purpose: the same on every side */
+  .menusMore .go, .menusCue { min-height: 44px; }
+  .menusCue { margin-top: -46px; }
+  .menusNm { text-align: center; }
+  .tile { grid-template-columns: minmax(0, 1fr); }
+  .tile::after { top: 1px; right: 1px; } .tile::before { top: 4.5px; right: 7px; }   /* the check gem sits in the tile's corner, clear of the heading above */
+  @media (orientation: portrait) and (max-width: 380px) { .menusLogo .tag { white-space: nowrap; font-size: 13px; } }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .tile { padding-left: 1px; padding-right: 1px; } .menusNm { padding: 0; }
+    .gearcard .go { min-height: 44px; }
+    .menusMore .go { min-height: 44px; }
+  }
+  @media (orientation: landscape) and (max-height: 560px) and (min-width: 791px) and (max-width: 843px) { .menusNm { letter-spacing: -.035em; } }   /* the longest name keeps inside its tile */
+  @media (orientation: landscape) and (max-height: 560px) and (max-width: 790px) {   /* the narrowest phones on their side */
+    .gearcard { grid-template-columns: minmax(0, 118px) 1fr auto; column-gap: 9px; padding-left: 9px; padding-right: 9px; } .gearcard .menusScroll { gap: 0 9px; } .grid { gap: 3px; } .lab span { display: none; }
+    .tile { font-size: 9.8px; letter-spacing: -.015em; } .menusStats { gap: 5px; } .menusStat i { width: 4px; } .menusDh b { font-size: 14px; } .menusChip { padding: 3px 5px; letter-spacing: 0; } #gearDemo .demoCap { font-size: 11px; }
+    #menu .card { padding: 16px 14px 9px; } .rules { gap: 3px; margin-bottom: 7px; } .rules li { font-size: 12px; } .hint { margin-top: 5px; font-size: 10.5px; } .menusLogo h1 { font-size: 40px; }
+  }
+  @media (orientation: landscape) and (max-height: 380px) {   /* the longest description fits without scrolling */
+    .gearcard .desc { font-size: 11.5px; line-height: 1.18; margin-top: 4px; padding: 2px 9px 4px; } .gearcard .menusScroll { padding-top: 5px; padding-bottom: 2px; } .gearcard .lab { margin-bottom: 1px; } .gearcard .grid { gap: 2px 3px; }
+  }
 </style>
 </head>
 <body>
@@ -765,13 +793,18 @@ function findLanding(x, prevY, y, skip) {
    The four files come in beside the game and hold nothing up. Until they are there, if one is missing, or if any of it ever throws, the small synth below is all there is, and the picture shakes as it used to. */
 let SOUND = null, IMPACT = null, WATCH = null;
 window.feel = { SOUND, IMPACT, WATCH, err: null };
+const feelSaid = []; function feelLook() { if (WATCH) try { const l = WATCH.frame(G); for (let i = 0; i < l.length; i++) feelSaid.push(l[i]); } catch (e) { feelOff(e); } }   // another step is still to come in this picture: what happened in this one is noted down first
 function feelFrame(now) {   // once a frame, after the last step and before anything is moved for the picture
   if (!WATCH) return;
   if (NETPLAY) NETPLAY.felt(true);
-  try { const list = WATCH.frame(G); IMPACT.frame(G, list, now); SOUND.frame(G, list, now); } catch (e) { feelOff(e); }
+  try { let list = WATCH.frame(G); if (feelSaid.length) { list = feelSaid.concat(list); feelSaid.length = 0; } IMPACT.frame(G, list, now); SOUND.frame(G, list, now); } catch (e) { feelOff(e); }
   if (NETPLAY) NETPLAY.felt(false);
 }
-function feelDraw(draw) {   // whoever is caught in a blow is drawn where the blow caught them. Inside tween(), so both hand back what they borrowed
+function bombLend(k) {   // k 1: put the bombs that have just been thrown where the eye saw them last; -1: give their places back, to the last digit: the round goes on from them
+  for (const b of G.flying) { if (k > 0) { if (b.ex === undefined) { const o = b.owner, at = o && b.t < 0.05 && castOf(o) ? CAST.lib.spot(o, 'bomb') : null; b.ex = at ? o.x + at[0] - b.x : 0; b.ey = at ? o.y + at[1] - b.y : o && b.t < 0.05 ? o.y - 77 - b.y : 0; if (Math.abs(b.ex) + Math.abs(b.ey) > 120) b.ex = b.ey = 0; } const q = b.t < 0.085 ? 1 - b.t / 0.085 : 0; b.lent = q * (2 - q); b.ox = b.x; b.oy = b.y; if (b.lent) { b.x += b.ex * b.lent; b.y += b.ey * b.lent; } } else if (b.ox !== undefined) { b.x = b.ox; b.y = b.oy; } }
+}
+function feelDraw(draw0) {
+  const draw = G.flying.length ? () => { bombLend(1); try { draw0(); } finally { bombLend(-1); } } : draw0;   // whoever is caught in a blow is drawn where the blow caught them. Inside tween(), so both hand back what they borrowed
   const I = IMPACT; if (!I || !I.held) { draw(); return; } I.begin(); try { draw(); } finally { I.end(); }
 }
 const feelZoom = () => IMPACT ? IMPACT.camera.zoom : 1;   // a capture leans in by a hundredth or three for a tenth of a second
@@ -787,7 +820,7 @@ function feelOn() {
   } catch (e) { feelOff(e); return; }
   Object.assign(window.feel, { SOUND, IMPACT, WATCH });
   if (AC) { const old = AC; AC = null; try { old.close().catch(() => {}); } catch (e) {} SOUND.unlock(); }   // somebody was quicker than the files and has had a beep already
-  const t = setInterval(() => { if (!SOUND || CAST.ready && BEASTS.ready) { clearInterval(t); if (SOUND) SOUND.boot(); } }, 200);   // the sounds are worked out in a Worker once the painted figures are in, or at the first tap if that comes sooner
+  const t = setInterval(() => { if (!SOUND || CAST.ready && BEASTS.ready) { clearInterval(t); if (SOUND) { SOUND.boot(); setTimeout(() => { if (SOUND && SOUND.prepare && G.mode !== 'play') SOUND.prepare(); }, 900); } } }, 200);   // the sounds are worked out in a Worker once the painted figures are in, or at the first tap if that comes sooner
   const a = guideEl('volAll'), m = guideEl('volMusic'); a.value = Math.round(SOUND.volume * 100); m.value = Math.round(SOUND.music * 100);
   a.addEventListener('input', () => { if (SOUND) SOUND.setVolume(a.value / 100); }); a.addEventListener('change', () => { if (SOUND) SOUND.play('jewel'); }); m.addEventListener('input', () => { if (SOUND) SOUND.setMusic(m.value / 100); }); soundSync();
 }
@@ -845,7 +878,7 @@ const mine = seat => !!G.player && G.player.id === seat;                        
 const nearAt = (x, y) => Math.abs(x - G.player.x) < 420 && Math.abs(y - G.player.y) < 300;
 const nearSeat = seat => mine(seat) || (nomad(seat) ? near(nomad(seat)) : false);
 const SAY = {
-  bite(s, x, y, lost) { puff(x, y - 20, '#fff', 8, 160); if (mine(s)) { G.shake = 9; sfx.ouch(); if (lost) floatText(x, y - 98, 'Jewel lost!', '#ff8fa9'); } },
+  bite(s, x, y, lost) { puff(x, y - 20, '#fff', 8, 160); if (mine(s)) { G.shake = 9; sfx.ouch(); if (lost) floatText(x, y - OWN_UP, 'Jewel lost!', '#ff8fa9'); } },
   hit(s, x, y, r, dmg, how) {   // how: 1 frost, 2 crumbled, 4 the white ring has just shown, 8 its spark was already drawn here, 16 its number too
     const me = mine(s);
     if (!(how & 8)) puff(x, y - r, how & 1 ? '#bfefff' : '#fff4dc', 4, 110);
@@ -856,14 +889,14 @@ const SAY = {
   bolt(x1, y1, x2, y2) { G.bolts.push({ x1, y1, x2, y2, life: 0.22 }); },
   bombIn(x, y, first) { if (first) setBanner('A bomb has dropped in. Grab it and throw!', 2.6); if (nearAt(x, y)) sfx.bombLand(); },
   thud(x, y) { puff(x, y - 2, '#f0cf8f', 8, 110, 'dust'); },
-  bombGet(s, x, y) { puff(x, y - 12, '#ffb38a', 6, 110); if (mine(s)) { sfx.bombGet(); floatText(G.player.x, G.player.y - 98, 'Got a bomb!', '#ffb38a'); } },
+  bombGet(s, x, y) { puff(x, y - 12, '#ffb38a', 6, 110); if (mine(s)) { sfx.bombGet(); floatText(G.player.x, G.player.y - OWN_UP, 'Got a bomb!', '#ffb38a'); } },
   lob(s) { if (nearSeat(s)) sfx.bombThrow(); },
   bat(s, x, y) { puff(x, y, '#fff4dc', 6, 170); if (nearSeat(s)) sfx.bat(); },
   boom(x, y, R) { fxBlast(x, y, R); const pd = Math.hypot(x - G.player.x, y - (G.player.y - 26)); if (pd < 520) { G.shake = Math.max(G.shake, pd < 240 ? 16 : 9); sfx.boom(); } },
   spill(s, by, n, half, x, y) {
     puff(x, y - 24, '#fff', 8, 180);
-    if (mine(s)) { sfx.ouch(); if (n > 0) floatText(x, y - 98, half ? 'Half your jewels spilled!' : 'All your jewels spilled!', '#ff8fa9'); }
-    else if (mine(by) && n > 0) floatText(x, y - 98, 'Spilled ' + n + '!', '#ffe9a8');
+    if (mine(s)) { sfx.ouch(); if (n > 0) floatText(x, y - OWN_UP, half ? 'Half your jewels spilled!' : 'All your jewels spilled!', '#ff8fa9'); }
+    else if (mine(by) && n > 0) floatText(x, y - 134, 'Spilled ' + n + '!', '#ffe9a8');
   },
   gate(i, s, x0) {
     const g = GATES[i], o = g.to, f = nomad(s);
@@ -893,9 +926,9 @@ const SAY = {
   },
   slam(s, x, y) { puff(x, y - 4, '#e8cf9a', 16, 220); if (nearSeat(s)) { G.shake = Math.max(G.shake, 8); sfx.dust(); } },
   dig(s, x, y) { puff(x, y - 4, '#c99f5f', 8, 110); },
-  gem(s, x, y, v) { puff(x, y - 8, '#ffd0de', 5, 80); if (mine(s)) { sfx.pickup(); floatText(G.player.x, G.player.y - 98, '+' + v, '#fff'); } },
+  gem(s, x, y, v) { puff(x, y - 8, '#ffd0de', 5, 80); if (mine(s)) { sfx.pickup(); floatGain(G.player, v); } },
   tick() { sfx.tick(); },
-  go() { setBanner(MOVED.done ? 'Go! Weaken, snare, bomb!' : 'Drag to move. Weaken, snare, bomb!', 2.2); sfx.horn(); },
+  go() { if (!(G.recount && G.banner)) setBanner(MOVED.done ? 'Go! Weaken, snare, bomb!' : 'Drag to move. Weaken, snare, bomb!', 2.2); sfx.horn(); },
   gilded() { setBanner('A Noonday Fox is loose up high! Worth ' + MONSTERS.scarab.worth + '.', 3); sfx.horn(); },
 };
 
@@ -922,7 +955,7 @@ function newFighter(i) {
     shoe: SHOES[gear.s], weapon: WEAPONS[gear.w], shoeCd: 0, ghostT: 0, burrowT: 0, dashT: 0, chill: 0, airJumps: 0, slam: false, rangOut: false,
     bomb: false, bombT: 0, bombInv: 0, aimT: 0, fling: 0, vxe: 0, bombed: 0, threw: 0,   // carrying one, when it was picked up, blast immunity, wind-up, blast launch speed, how fast they are moving
     jumpB: 0, netB: 0, shoeB: 0, shoeAsk: false, cuts: 0, cutX: 0, cutY: 0,   // presses still waiting to be used (JUMP, SNARE, SHOE); how often this body has jumped to another place without crossing the space between, and by how much the last time
-    gateCd: 0, gateHold: false, gated: 0,   // mirage gate: seconds until they may cross again, UP still held since the last crossing, crossings this round
+    calm: 0, gateCd: 0, gateHold: false, gated: 0,   // mirage gate: seconds until they may cross again, UP still held since the last crossing, crossings this round
     ai: { think: rollIn(0, 0.4), mode: 'hunt', target: null, rest: 0, airMx: 0, lastMx: 0, moveLock: 0, fleeDir: 1, fleeUntil: 0 },
     wx: undefined, wy: undefined, wa: undefined, wt0: undefined, nx: undefined, ny: undefined, na: undefined, nt: undefined, batT: 0, shoeHit: false, sideT: 0, aimLen: 0, slamCd: 0, want: 0, shoeNo: undefined,   // set later, or never: see newMonster()
   };
@@ -984,7 +1017,7 @@ function spawnMonster(forceType) {
     if (!plat) return;
   }
   // of a few random spots, take the one with the most room around it
-  let x = plat.x + plat.w / 2, room = -1;
+  let x = plat.x + plat.w / 2, room = -1e9;
   for (let tries = 0; tries < 8; tries++) {
     const gt = gateOf(plat), cx = rollIn(gt && gt.dir > 0 ? gt.x + GATE.keep : plat.x + 30, gt && gt.dir < 0 ? gt.x - GATE.keep : plat.x + plat.w - 30);   // never right at a mirage gate
     let gap = 1e9;
@@ -1091,6 +1124,11 @@ function puff(x, y, color, n, speed, kind) {
   }
 }
 function floatText(x, y, text, color, small) { G.texts.push({ x, y, text, color: color || '#fff', life: 1.0, small }); }
+const OWN_UP = 146;   // over your own tag and the pointer that bobs there
+function floatGain(f, v) {   // jewels picked up one after the other count up in one number
+  const q = G.texts[G.texts.length - 1]; if (q && q.gain && q.life > 0.72) { q.gain += v; q.text = '+' + q.gain; q.w = 0; q.x = f.x; q.y = f.y - OWN_UP; q.life = 0.92; return; }
+  floatText(f.x, f.y - OWN_UP, '+' + v, '#fff'); G.texts[G.texts.length - 1].gain = v;
+}
 // visual-only stepping of particles and float text (called from update)
 function fxStepParts(dt) {
   let arrive = null;
@@ -1283,7 +1321,7 @@ function strike(f) {
   else if (!f.isBot) { // face whatever is closest within reach
     let best = null, bd = 1e9;
     for (const m of G.monsters) if (inReach(m, m.r, w.range) && Math.abs(m.x - f.x) < bd) { bd = Math.abs(m.x - f.x); best = m; }
-    if (best && Math.abs(best.x - f.x) > 6) f.dir = sign(best.x - f.x);
+    if (best && (w.shot || Math.abs(best.x - f.x) > 6)) f.dir = toward(f, best);
   }
   f.strikeCd = w.cd * (f.isBot ? f.swing || 2.6 : 1);
   f.swingDur = clamp(w.cd * 0.6, 0.1, 0.24); f.swingT = f.swingDur; f.stabAlt ^= 1;
@@ -1319,6 +1357,7 @@ function batBombs(f) {   // the War Hammer bats a flying bomb back the way it ca
   return landed;
 }
 
+const toward = (f, t) => t.x === f.x ? (f.x < 40 ? 1 : f.x > WW - 40 ? -1 : f.dir) : sign(t.x - f.x);   // on the very same spot: away from the wall
 function throwSnare(f) {
   if (G.intro > 0) return;
   if (f.snareCd > 0 || f.stun > 0 || f.onRope || f.burrowT > 0) return;
@@ -1330,7 +1369,7 @@ function throwSnare(f) {
       const d = Math.abs(m.x - f.x); if (d > 290 || Math.abs(m.y - f.y) > 46) continue;
       const sc = d + (weakFor(f, m) ? 0 : 1000); if (sc < bs) { bs = sc; best = m; }
     }
-    if (best && Math.abs(best.x - f.x) > 6) f.dir = sign(best.x - f.x);
+    if (best) f.dir = toward(f, best);
   }
   f.snareCd = f.isBot ? f.reel || 3.6 : 1.0;
   G.snares.push({ x: f.x + f.dir * 12, y: f.y - 20, vx: f.dir * 500, owner: f, life: 0.56, spin: 0 });
@@ -1385,7 +1424,7 @@ function useShoe(f, inp) {
     const x0 = f.x, y0 = f.y;
     for (const k of ['x', 'y', 'grounded', 'plat', 'vy', 'coy']) { const v = f[k]; f[k] = o[k]; o[k] = v; }
     f.onRope = o.onRope = null; f.kx = o.kx = 0; f.fling = o.fling = 0; f.vx = o.vx = 0; f.rise = o.rise = false;
-    cutTo(f, x0, y0); cutTo(o, f.x, f.y);
+    cutTo(f, x0, y0); cutTo(o, f.x, f.y); o.calm = G.clock + 0.8;   // calm: until then no creature bites him. He could neither see it coming nor answer
     for (const q of G.flying) if (q.owner === o) q.owner = f;   // a bomb they threw at you is yours now: it bursts on them, where you stood
     mate = o;
   }
@@ -1429,14 +1468,14 @@ function readPad() {
 }
 function surface(f) { if (f.burrowT > 0 && G.intro <= 0) { f.burrowT = 0; say('dig', f.id, f.x, f.y); } }   // Burrow Clogs: a new press of STRIKE, SNARE, JUMP or BOMB ends the dig early
 function notReady(el, f, text) {   // a press that could do nothing says why: the button shakes, a low beep, a word over the nomad
-  floatText(clamp(f.x, 80, WW - 80), f.y - 98, text, '#cfeee9'); beep(200, 0.08, 'square', 0.04); if (SOUND && !MUTE) SOUND.play('deny'); if (IMPACT && !MUTE) IMPACT.hit('tap', 0, 0, [], 1);   // FEEL: the one sound that leaves no trace in the round
+  floatText(clamp(f.x, 80, WW - 80), f.y - OWN_UP, text, '#cfeee9'); beep(200, 0.08, 'square', 0.04); if (SOUND && !MUTE) SOUND.play('deny'); if (IMPACT && !MUTE) IMPACT.hit('tap', 0, 0, [], 1);   // FEEL: the one sound that leaves no trace in the round
   try { el.animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 160 }); } catch (e) {}
 }
 const MOVED = { done: false, t: 0 };   // has this player ever steered? Until then a ghost stick shows how
 try { MOVED.done = localStorage.getItem('sandglass.moved') === '1'; } catch (e) {}
 const ropeS = { n: 0, on: null, seen: -9, t0: -9 };   // ropes you have grabbed so far (kept between visits): the first three show a plaque saying which way to push
 try { ropeS.n = +localStorage.getItem('sandglass.ropes') || 0; } catch (e) {}
-const endLocked = () => G.mode === 'end' && performance.now() - G.endAt < 900;   // the last taps of a round must not press the results screen's buttons
+const endLocked = () => G.mode === 'end' && performance.now() - G.endAt < END.lock;   // the last taps of a round must not press the results screen's buttons
 function dropInput() {   // the window or tab lost focus, or the round paused: no key, button or stick stays held
   for (const k in keys) keys[k] = false;
   if (held.jump && G.player) G.player.rise = false;   // JUMP was still down: a pause, a call or another app takes the thumb away, not the jump. It is finished as it began, after the count too
@@ -1938,15 +1977,15 @@ function settle() {   // whatever part of a step an odd frame left over is given
 }
 function advance(now) {   // as many steps as the time since the last frame asks for
   if (NETPLAY && NETPLAY.frame(now)) return;   // a guest does not run the round: arena.js works out this moment and places everyone in it
-  const raw = clamp((now - LOOP.last) / 1000, 0, LOOP.max), gap = beat(raw); LOOP.last = now;
+  const raw = clamp((now - LOOP.last) / 1000, 0, LOOP.max), gap = beat(raw); LOOP.last = now; if (LOOP.ahead < -LOOP.max) LOOP.ahead = 0;   // steps that threw are not made up for in a burst
   if (G.mode === 'play') {
-    if (!G.paused) { for (LOOP.ahead -= gap; LOOP.ahead < -1e-6 && G.mode === 'play'; LOOP.ahead += STEP) if (NETPLAY) NETPLAY.step(); else update(STEP); settle(); }
-  } else { const dt = Math.min(0.033, raw); G.clock += dt; for (const m of G.monsters) m.anim += dt; if (CAST.lib) CAST.lib.idle(G, dt, CALM.on); if (BEASTS.lib) BEASTS.lib.idle(G, dt, CALM.on); }   // BEASTS
+    if (!G.paused) { for (LOOP.ahead -= gap; LOOP.ahead < -1e-6 && G.mode === 'play'; LOOP.ahead += STEP) { if (NETPLAY) NETPLAY.step(); else update(STEP); if (LOOP.ahead < -STEP - 1e-6 && ROLE !== 'guest') feelLook(); } settle(); }
+  } else if (G.mode === 'end' && now - G.endAt < END.still) { /* the last picture of the round stands */ } else { const dt = Math.min(0.033, raw); G.clock += dt; for (const m of G.monsters) m.anim += dt; if (CAST.lib) CAST.lib.idle(G, dt, CALM.on); if (BEASTS.lib) BEASTS.lib.idle(G, dt, CALM.on); }   // BEASTS
 }
 function frame(now) {
+  requestAnimationFrame(frame);
   advance(now); feelFrame(now);
   tween(G.mode === 'play' ? 1 - LOOP.ahead / STEP : 1, paint);
-  requestAnimationFrame(frame);
 }
 function paint() {   // one picture of the world as it stands. A different renderer takes over by replacing this function alone
   ZOOM = G.cam.zoom; SCALE = BASE * ZOOM * feelZoom();
@@ -1958,6 +1997,7 @@ function paint() {   // one picture of the world as it stands. A different rende
 const LIT = { lib: null, at: 0, drawn: 0, work: 0, tier: '', strip: null, env: false, on: false }, frame2D = frame, paint2D = paint;
 let last = 0;   // light.js reads the old loop's clock once, while it loads
 function litFrame(now) {
+  requestAnimationFrame(frame);   // first of all: whatever throws below costs one picture, not the game
   const L = LIT.lib, gap = now - LIT.at, c0 = performance.now(); LIT.at = now;
   advance(now); feelFrame(now);   // FEEL: on every beat, drawn or not
   const live = G.mode === 'play' && !G.paused, since = now - LIT.drawn, boot = L.boot(gap), lost = LIT.tier && LIT.tier !== '2d' && (L.now() === '2d' || !!L.gl && L.gl.isContextLost());   // boot: the first quarter second listens to the screen's own beat and paints nothing
@@ -1966,7 +2006,6 @@ function litFrame(now) {
   LIT.work += performance.now() - c0;
   if (!boot && (!idle || !live)) { L.pace(live ? since : gap, LIT.work); LIT.work = 0; }
   if (!LIT.env && G.mode !== 'play' && now > 1500 && L.warm()) { LIT.env = true; envBuild(); }   // the pictures of the 2D arena, for the picker's demos and for the day the context is lost: made while the title is up, not when they are needed
-  requestAnimationFrame(frame);
 }
 function litPaint() {   // one picture, by light.js
   ZOOM = G.cam.zoom; SCALE = BASE * ZOOM * feelZoom();
@@ -2114,10 +2153,10 @@ function stepWorld(dt) {
     m.x += (m.dir * sp + m.kx) * dt; m.kx *= FADE.prey;
     if (m.x < lo) { m.x = lo; if (roam) m.dir = 1; } if (m.x > hi) { m.x = hi; if (roam) m.dir = -1; }
     if (roam) { const g = gateOf(m.plat); if (g && (m.x - g.x) * g.dir < GATE.r + m.r + 10) { m.dir = g.dir; m.idle = false; } }   // a wandering scorpion never settles on a mirage gate
-    if (!weak && m.atkCd <= 0 && m.daze <= 0) for (const f of NETPLAY ? NETPLAY.nearest(m.x) : G.fighters) {
+    if (!weak && m.grow >= 1 && m.atkCd <= 0 && m.daze <= 0) for (const f of NETPLAY ? NETPLAY.nearest(m.x) : G.fighters) {
       if (f.onRope) continue;            // climbers are out of reach
       if (NETPLAY && !NETPLAY.fairBite(f, m)) continue;   // a remote player is bitten only by a scorpion that was also in reach on their own screen
-      if (f.gateCd > GATE.cd - GATE.safe) continue;   // just stepped out of a mirage gate: a moment to see where they are
+      if (f.gateCd > GATE.cd - GATE.safe || f.calm > G.clock) continue;   // just stepped out of a mirage gate: a moment to see where they are
       if (Math.abs(f.x - m.x) < m.r + 11 && f.y > m.y - m.r * 1.2 - 4 && f.y < m.y + 30) {
         if (hurtFighter(f, f.x === m.x ? m.dir : sign(f.x - m.x), m.def.aggro ? 0.55 : 0.35, 0 /* bites shove and stun, but only a bomb spills jewels */, 1.5)) { m.atkCd = 1.2; break; }
       }
@@ -2269,6 +2308,7 @@ function moveCamera(dt) {
   }
 }
 
+const END = { still: 700, lock: 1400 };   // ms after the clock has run out: until then the arena stands still under the gong; until then a last tap presses nothing
 function endRound() {
   if (NETPLAY) NETPLAY.over();
   G.mode = 'end'; G.time = 0; held.strike = false; joy.id = null; joy.x = joy.y = 0; G.endAt = performance.now();
@@ -2280,8 +2320,8 @@ function endRound() {
   for (let i = 1, got = false; i < order.length && !got; i++) {
     const a = order[i - 1], b = order[i]; if (a.jewels !== b.jewels || (tie && i !== me && i - 1 !== me)) continue;
     got = i === me || i - 1 === me;
-    if (rankCmp(a, b)) tie = 'Level on jewels: ' + (a.caught !== b.caught ? 'more creatures caught' : 'fewer bomb hits taken') + ' puts ' + a.name + ' above ' + b.name + '.';
-    else { const n = order.filter((f, k) => places[k] === places[i]).map(f => f.name); tie = n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] + ' share ' + ['1st', '2nd', '3rd', '4th'][places[i] - 1] + ' place, level on every count.'; }
+    if (rankCmp(a, b)) tie = 'Level on jewels: ' + (a.caught !== b.caught ? 'more creatures caught' : 'fewer bomb hits taken') + ' puts ' + (a === G.player ? 'you' : a.name) + ' above ' + (b === G.player ? 'you' : b.name) + '.';
+    else { const n = order.filter((f, k) => places[k] === places[i]).map((f, k) => k && f === G.player ? 'you' : f.name); tie = n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] + ' share ' + ['1st', '2nd', '3rd', '4th'][places[i] - 1] + ' place, level on every count.'; }
   }
   let best = 0;
   const bestKey = ROLE === 'solo' ? 'sandglass.best' : 'sandglass.best.online';
@@ -2292,7 +2332,7 @@ function endRound() {
     (mine > best && best > 0 ? ', a new personal best.' : best > mine ? '. Your best is ' + best + '.' : '.') + (tie ? ' ' + tie : '');
   const ol = document.getElementById('board'); ol.textContent = '';
   menusResult(ol, order, place, places);
-  document.getElementById('end').classList.add('show');
+  const at = G.endAt; setTimeout(() => { if (G.mode === 'end' && G.endAt === at) document.getElementById('end').classList.add('show'); }, END.still);
   if (place === 1) sfx.capture(); else sfx.horn();
 }
 
@@ -2336,6 +2376,11 @@ function fxJewelPath(x, y, s) {
 // A cut jewel: flat table, bevelled crown, pavilion running down to one sharp point.
 // `spin` turns the facets, `sweep` (0..1, or -1 for none) slides a glint across it.
 function fxJewel(x, y, s, ramp, spin, sweep) {
+  if (GEAR) {
+    ctx.save(); ctx.translate(x, y); GEAR.lay(ctx, 'j' + ((Math.round(spin / Math.PI * 16) % 16 + 16) % 16), s / 9.5);
+    if (sweep >= 0 && sweep < 1) { fxJewelPath(0, 0, s); ctx.clip(); const gx = -1.5 * s + 3 * s * sweep; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.moveTo(gx, -s); ctx.lineTo(gx + 0.34 * s, -s); ctx.lineTo(gx - 0.5 * s, s); ctx.lineTo(gx - 0.84 * s, s); ctx.closePath(); ctx.fill(); }
+    ctx.restore(); return;
+  }
   const gy = y - 0.36 * s, ty = y - 0.95 * s, by = y + s, hw = 0.84 * s;
   ctx.lineJoin = 'round';
   fxJewelPath(x, y, s); ctx.fillStyle = ramp[1]; ctx.fill();
@@ -2501,6 +2546,7 @@ function fxDrawShot(s) {
     ctx.scale(sign(s.vx) || 1, 1);
     ctx.fillStyle = 'rgba(255,244,220,.32)'; ctx.beginPath(); ctx.moveTo(-10, -3.2); ctx.lineTo(-10, 3.2); ctx.lineTo(-58, 0); ctx.closePath(); ctx.fill();   // tapered smear
     ctx.fillStyle = 'rgba(255,244,220,.6)'; ctx.beginPath(); ctx.moveTo(-12, -1.6); ctx.lineTo(-12, 1.6); ctx.lineTo(-40, 0); ctx.closePath(); ctx.fill();
+    if (GEAR) { ctx.translate(-18, 0); GEAR.lay(ctx, 'arrow'); ctx.globalAlpha = 0.75; ctx.fillStyle = (s.owner && s.owner.color) || '#7a4060'; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(0, -3.2); ctx.lineTo(-3.4, -3); ctx.lineTo(-2.4, 0); ctx.lineTo(-3.4, 3); ctx.lineTo(0, 3.2); ctx.closePath(); ctx.fill(); ctx.restore(); return; }   // its feathers in the archer's colour
     ctx.lineCap = 'round'; ctx.strokeStyle = fxINK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-15, 0); ctx.lineTo(7, 0); ctx.stroke();
     ctx.strokeStyle = '#bb7a4c'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-15, 0); ctx.lineTo(7, 0); ctx.stroke();
     ctx.strokeStyle = '#fbe3b0'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-9, -0.7); ctx.lineTo(5, -0.7); ctx.stroke();
@@ -2577,6 +2623,7 @@ function bombArt(x, y, r, lit, rot) {   // lit: 0 cold, 1 a glowing fuse, 2 burn
   const t = G.clock;
   ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const fx = r * 0.82, fy = -r * 1.86;                                 // fuse tip
+  if (GEAR) GEAR.lay(ctx, 'bomb', r / 12.5); else {
   ctx.beginPath(); ctx.moveTo(0, -r * 1.05); ctx.quadraticCurveTo(r * 0.1, -r * 1.8, fx, fy);
   ctx.lineWidth = r * 0.42 + 2.4; ctx.strokeStyle = fxINK; ctx.stroke(); ctx.lineWidth = r * 0.2; ctx.strokeStyle = '#fbe3b0'; ctx.stroke();
   ctx.beginPath(); ctx.roundRect(-r * 0.4, -r * 1.3, r * 0.8, r * 0.5, r * 0.14);   // brass stopper
@@ -2591,6 +2638,7 @@ function bombArt(x, y, r, lit, rot) {   // lit: 0 cold, 1 a glowing fuse, 2 burn
   ctx.beginPath(); ctx.moveTo(0, -r * 0.24); ctx.lineTo(r * 0.25, r * 0.03); ctx.lineTo(0, r * 0.3); ctx.lineTo(-r * 0.25, r * 0.03); ctx.closePath();   // the sandglass teal, as a stud on the band
   ctx.lineWidth = 1.6; ctx.strokeStyle = fxINK; ctx.stroke(); ctx.fillStyle = '#2fd0b8'; ctx.fill();
   ctx.fillStyle = 'rgba(255,244,220,.85)'; ctx.beginPath(); ctx.ellipse(r * 0.46, -r * 0.56, r * 0.2, r * 0.1, -0.6, 0, TAU); ctx.fill();
+  }
   if (lit) {                                                           // the spark at the fuse tip
     const fl = 0.75 + 0.25 * Math.sin(t * 31 + x * 0.1), k = (lit > 1 ? 1.55 : 1) * fl;
     glow(fx, fy, r * 1.5 * k, 'rgba(255,138,92,.7)');
@@ -3336,6 +3384,7 @@ function envDrawGate() {   // the still parts. Origin at the foot; fits x -32..3
   ctx.fillStyle = '#2c1a47'; ctx.beginPath(); ctx.ellipse(0, cy, rx, ry, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = '#48307a'; ctx.beginPath(); ctx.ellipse(-1.5, cy + 2.5, rx * 0.76, ry * 0.78, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = '#6a4aa8'; ctx.beginPath(); ctx.ellipse(-2.5, cy + 5, rx * 0.45, ry * 0.48, 0, 0, TAU); ctx.fill();
+  if (GEAR) { GEAR.lay(ctx, 'gate'); return; }
   // the hoop: ink, deep brass, brass, and one hard light along the upper right
   const hoop = (lw, col, a0, a1, grow) => { ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.beginPath(); ctx.ellipse(0, cy, rx + 2 + (grow || 0), ry + 2 + (grow || 0), 0, a0, a1); ctx.stroke(); };
   hoop(9.6, INK, 0, TAU); hoop(6.6, B[3], 0, TAU); hoop(4.6, B[2], 0, TAU); hoop(3, B[1], 0, TAU, 0.6); hoop(1.9, B[0], -1.95, -0.35, 1);
@@ -3614,6 +3663,12 @@ function eye(x, y, r, look, lid, iris, slit, lidFill, lw) {
   ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.stroke();
 }
 let drawPart = 0;   // 0 everything, 1 the body only, 2 the markers only: light.js lights bodies and keeps markers crisp
+const KEPT = new Map(); let keptAt = 0;
+function keptPicture(key, x, y, w, h, paint) {   // paints once what lies in this rectangle of the world, and lays that picture down from then on
+  const k = BASE * CAM.near * DPR; if (keptAt !== k) { KEPT.clear(); keptAt = k; } let p = KEPT.get(key);
+  if (!p) { if (KEPT.size > 240) KEPT.clear(); const c = document.createElement('canvas'), main = ctx; c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); ctx = c.getContext('2d'); ctx.setTransform(k, 0, 0, k, -x * k, -y * k); ctx.lineJoin = ctx.lineCap = 'round'; try { paint(); } finally { ctx = main; } KEPT.set(key, p = { im: c, w: c.width / k, h: c.height / k }); if (typeof createImageBitmap === 'function') createImageBitmap(c).then(b => { p.im = b; }, () => {}); }
+  ctx.drawImage(p.im, x, y, p.w, p.h);
+}
 function drawMonster(m) {
   if (Math.abs(m.x - G.cam.x) > W / SCALE / 2 + 120 || !beastNear(m)) return;   // BEASTS: nor far above or below it
   if (m.ghost) { if (drawPart !== 2) BEASTS.lib.paint(ctx, m, G); return; }   // BEASTS: caught or crumbling, no longer in the round
@@ -3741,11 +3796,12 @@ function drawMonster(m) {
     ctx.beginPath(); ctx.arc(0, 0, ringR + Math.sin(a * 7) * 2, 0, TAU); ctx.stroke();
     ctx.lineWidth = safe ? 4.4 : 2.4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
     const gx = m.x, gy = cy - ringR - 5 + Math.sin(a * 5) * 2.5;   // rides the top of the ring like a clasp
-    ctx.strokeStyle = INK;
+    const clasp = () => { ctx.strokeStyle = INK;
     ctx.beginPath(); ctx.arc(gx, gy, 6.5, 0, TAU); ctx.fillStyle = '#14937f'; ctx.fill(); ctx.lineWidth = 5.4; ctx.stroke();
     ctx.lineWidth = 2.6; ctx.strokeStyle = '#f5b93a'; ctx.stroke();
     ctx.lineWidth = 1.1; ctx.strokeStyle = '#c9fff2'; ctx.beginPath(); ctx.moveTo(gx - 4.6, gy); ctx.lineTo(gx + 4.6, gy); ctx.moveTo(gx, gy - 4.6); ctx.lineTo(gx, gy + 4.6); ctx.moveTo(gx - 3.2, gy - 3.2); ctx.lineTo(gx + 3.2, gy + 3.2); ctx.moveTo(gx + 3.2, gy - 3.2); ctx.lineTo(gx - 3.2, gy + 3.2); ctx.stroke();
-    ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(gx, gy, 6.9, -2.2, -0.9); ctx.stroke();
+    ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(gx, gy, 6.9, -2.2, -0.9); ctx.stroke(); };
+    if (lightTier()) keptPicture('clasp', gx - 11, gy - 11, 22, 22, clasp); else clasp();
   }
   if (dazed && !(beast && beast.stars)) for (let i = 0; i < 3; i++) {   // stars circling the head (BEASTS: unless the painting has its own)
     const sa = a * 6 + i * 2.094, back = Math.sin(sa) < 0, at = beast && beast.crown;
@@ -3754,6 +3810,7 @@ function drawMonster(m) {
   if (m.hp < m.maxHp) {   // brass-framed capsule with a notch where the snare starts to work
     const bw = Math.max(34, r * 2.1), bh = 5, bx = m.x - bw / 2, by = weak ? Math.max(topY - 11, cy - ringR + 10) : topY - 11, q = clamp(m.hp / m.maxHp, 0, 1), tx = bx + bw * weakAt(G.player);
     const lag = m.scorpionsLag = Math.max(q, (m.scorpionsLag === undefined ? 1 : m.scorpionsLag) - 0.012);
+    const hook = G.player.weapon.id === 'hook', bar = () => {
     ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(bx - 3.5, by - 3.5, bw + 7, bh + 7, 6); ctx.fill();
     ctx.fillStyle = '#c9822a'; ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 4.5); ctx.fill();
     ctx.fillStyle = '#ffe9a8'; ctx.fillRect(bx + 1.5, by - 2, bw - 3, 1);
@@ -3763,7 +3820,6 @@ function drawMonster(m) {
       ctx.fillStyle = weak ? '#14937f' : '#b3261e'; ctx.beginPath(); ctx.roundRect(bx, by, Math.max(3, bw * q), bh, 2.5); ctx.fill();
       ctx.fillStyle = weak ? '#2fd0b8' : '#ff5a3c'; ctx.beginPath(); ctx.roundRect(bx, by, Math.max(3, bw * q), bh - 1.6, 2.5); ctx.fill();
     }
-    const hook = G.player.weapon.id === 'hook';
     if (hook) {   // Lasso Hook: the stretch of the bar it adds to the snare, hatched in teal glass, from the usual 40% up to 65%
       const zx = bx + bw * WEAK_AT, zw = tx - zx;
       ctx.save(); ctx.beginPath(); ctx.rect(zx, by, zw, bh); ctx.clip();
@@ -3780,6 +3836,8 @@ function drawMonster(m) {
     } else {
       ctx.beginPath(); ctx.moveTo(tx - 3.6, by - 6.5); ctx.lineTo(tx + 3.6, by - 6.5); ctx.lineTo(tx, by - 1.5); ctx.closePath(); ctx.fillStyle = '#f5b93a'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = INK; ctx.stroke();
     }
+    };
+    if (lightTier() && !(lag > q + 0.005) && m.grow >= 1) keptPicture('bar' + Math.round(bw * 4) + (weak ? 'w' : 's') + (hook ? 'h' : '') + Math.round(q * bw * 2), bx - 8, by - 17, bw + 16, bh + 25, bar); else bar();
   }
 }
 
@@ -4103,7 +4161,43 @@ function drawHairBack(f, R, style) {      // the same haircuts seen from behind,
 }
 
 // weapons, drawn from the hand along +x. st is swing progress 0..1, or -1 at rest; flat draws it unrotated for the gear screen
+/* ---------- GEAR: the painted weapons, bomb, jewel, gate and shoes (cast/gear/gear.js) ---------- */
+let GEAR = null;   // null until the sheet is there: until then, and if it never comes, everything keeps the drawing below
+function gearPaint(id, idle, e, th, alt, t, flat, fade, streak) {   // drawWeapon() has turned to the weapon's own angle and laid its smear: here is the weapon itself. What moves in it (lash, string, arrow, the second blade) stays apart
+  const lay = GEAR.lay;
+  if (id === 'daggers') {
+    if (!flat) ctx.rotate(idle ? -0.35 + Math.sin(t * 2.6) * 0.035 : -0.06); else { ctx.translate(2, -5); ctx.scale(1.3, 1.3); }
+    for (let i = alt === 2 ? 1 : 0; i < 2; i++) { const one = alt === 2, k = one || (i ? !!alt : !alt) ? 1 : 0.2, x0 = th * 19 * k, oy = one || i ? 0 : 7.5; if (!idle && k === 1) { streak(x0 - 26, x0 + 26, oy, 3.6, '255,244,220', 0.6 * fade); streak(x0 - 8, x0 + 28, oy, 1.6, '255,255,255', 0.8 * fade); } ctx.translate(x0, oy); lay(ctx, 'dagger'); ctx.translate(-x0, -oy); }
+  } else if (id === 'whip') {
+    if (flat) { ctx.translate(2, -7); ctx.scale(1.18, 1.18); } else ctx.rotate(idle ? -0.5 + Math.sin(t * 2.6) * 0.035 : -0.12 - th * 0.1);
+    if (idle) { lay(ctx, 'whip'); return; }
+    const L = th < 0 ? 11 + 190 * th : 12 + 118 * th, wv = Math.cos(e * 7) * 20 * (1 - Math.max(0, th) * 0.5), ey = Math.sin(e * 9) * 5, x1 = L * 0.3, x2 = L * 0.65; ctx.lineCap = ctx.lineJoin = 'round';
+    for (let p = 0; p < 3; p++) { ctx.beginPath(); ctx.moveTo(11, 0); ctx.bezierCurveTo(x1, -wv, x2, wv, L, ey); ctx.lineWidth = [5.4, 3.1, 1.1][p]; ctx.strokeStyle = [nomadsInk, '#c08a42', '#f0d49a'][p]; if (p === 2) ctx.setLineDash([2.6, 2.2]); ctx.stroke(); } ctx.setLineDash([]);
+    ctx.save(); ctx.translate(L, ey); ctx.rotate(Math.atan2(ey - wv, L - x2)); lay(ctx, 'barb'); ctx.restore();
+    if (e > 0.34 && e < 0.72) { const k = (e - 0.34) / 0.38, r = 7 + 12 * nomadsOutCubic(k); ctx.globalAlpha *= 1 - k * k; nomadsStar(L + 5, ey, r, '#fff'); nomadsStar(L + 5, ey, r * 0.5, nomadsBrass[0]); ctx.globalAlpha /= 1 - k * k; }
+    lay(ctx, 'whipgrip');
+  } else if (id === 'bow') {
+    if (!flat) ctx.rotate(idle ? -0.3 + Math.sin(t * 2.6) * 0.035 : -th * 0.05); const twang = idle ? 0 : e < 0.2 ? nomadsOutCubic(e / 0.2) * 9 : Math.cos((e - 0.2) * 34) * 5 * Math.pow(1 - (e - 0.2) / 0.8, 2), tx = 13.216, ty = 19.717, sx = tx - 8 - twang;
+    ctx.beginPath(); ctx.moveTo(tx - 2.2, -ty - 6); ctx.lineTo(sx, 0); ctx.lineTo(tx - 2.2, ty + 6); ctx.lineWidth = 2; ctx.strokeStyle = nomadsInk; ctx.stroke(); ctx.lineWidth = 0.9; ctx.strokeStyle = '#fbe9c4'; ctx.stroke();
+    if (idle || e > 0.62) { const ap = idle ? 1 : nomadsOutBack((e - 0.62) / 0.38), al = ap > 0.99 ? 1 : clamp(ap, 0.001, 1), ax = sx + (1 - ap) * -6; ctx.globalAlpha *= al; ctx.translate(ax, 0); lay(ctx, 'arrow'); ctx.translate(-ax, 0); ctx.globalAlpha /= al; } else streak(sx + 4, 58, 0, 3, '255,244,220', 0.55 * (1 - e / 0.62));
+    lay(ctx, 'bow');
+  } else if (id === 'rod') {
+    if (!flat) ctx.rotate(idle ? -0.8 + Math.sin(t * 2.6) * 0.035 : -0.18 - th * 0.06 + Math.sin(e * 40) * 0.03);
+    if (!idle && fade > 0.03) { const fl = Math.floor(e * 14) % 2 ? 1 : -1, al = 0.9 * fade; ctx.beginPath(); ctx.moveTo(47, 0); ctx.lineTo(56, -8 * fl); ctx.lineTo(60, -1 * fl); ctx.lineTo(70, -7 * fl); ctx.lineTo(74, 1 * fl); ctx.lineTo(86, -2 * fl); ctx.lineTo(75, 5 * fl); ctx.lineTo(70, -1 * fl); ctx.lineTo(61, 6 * fl); ctx.lineTo(56, -1 * fl); ctx.closePath(); ctx.fillStyle = 'rgba(255,229,74,' + al.toFixed(3) + ')'; ctx.fill(); ctx.globalAlpha *= al; nomadsStar(86, -2 * fl, 6, '#fffbe0'); ctx.globalAlpha /= al; }
+    lay(ctx, 'rod');
+  } else if (id === 'rang') { if (flat) crescent(21, -3, 19); else crescent(16, 0, 13); }
+  else {
+    if (id === 'fan' && !idle && !flat && fade > 0.02) for (let i = 0; i < 3; i++) { const a = (i - 1) * 0.42, rr = 40 + 16 * nomadsOutCubic((e - 0.2) / 0.5); ctx.globalAlpha *= 0.85 * fade; nomadsStar(Math.cos(a) * rr, Math.sin(a) * rr, 3.4, '#eafaff'); ctx.globalAlpha /= 0.85 * fade; }
+    lay(ctx, id);
+  }
+}
+function gearPainted(g) {   // the sheet is there: whatever was kept as a picture with the old drawings in it is made anew
+  GEAR = g; for (const k in menusCache) delete menusCache[k]; for (const k in hudCache) delete hudCache[k]; gearS.ico = {}; hudS.gearKey = '';
+  for (const [id, list, icon] of [['shoeGrid', SHOES, shoeIcon], ['weaponGrid', WEAPONS, weaponIcon]]) [...document.getElementById(id).children].forEach((b, i) => { const w = b.querySelector('.menusWell'); if (w && list[i]) w.replaceChildren(icon(list[i])); });
+  if (LIT.lib && LIT.lib.regear) LIT.lib.regear(); if (DEMO.still && DEMO.cur) demoPoster(DEMO.cur);
+}
 function crescent(x, y, r) {              // the brass boomerang: also drawn spinning in flight
+  if (GEAR) { ctx.save(); ctx.translate(x, y); GEAR.lay(ctx, 'rang', r / 14); ctx.restore(); return; }
   const path = () => { ctx.beginPath(); ctx.arc(x, y, r, -2.3, 0.7); ctx.arc(x + r * 0.28, y + r * 0.22, r * 0.72, 0.45, -2.05, true); ctx.closePath(); };
   ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
   path(); ctx.lineWidth = 4.6; ctx.strokeStyle = nomadsInk; ctx.stroke(); ctx.fillStyle = nomadsBrass[1]; ctx.fill();
@@ -4202,6 +4296,7 @@ function drawWeapon(id, st, alt, t, flat) {
     }
     ctx.rotate(a);
   }
+  if (GEAR) { gearPaint(id, idle, e, th, alt, t, flat, fadeT, streak); ctx.restore(); return; }
   switch (id) {
     case 'staff':     // full spin: dune-wood staff with a little brass sandglass for a head
       wood(-9, 33, 3.6, '#bb7a4c', '#e2ae6e'); collar(-11, 3, 5.6);
@@ -4238,7 +4333,7 @@ function drawWeapon(id, st, alt, t, flat) {
         ctx.lineWidth = 1.1; ctx.strokeStyle = '#a9744a'; ctx.beginPath(); ctx.arc(15, 8, 7.5, 0.4, 2.6); ctx.moveTo(20 + Math.cos(0.4) * 7.5, 10.5 + Math.sin(0.4) * 7.5); ctx.arc(20, 10.5, 7.5, 0.4, 2.2); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(23.2, 25.2); ctx.lineTo(25.6, 30.5); ctx.lineTo(27, 25); ctx.closePath(); ink(3); ctx.fillStyle = B[1]; ctx.fill();
       } else {
-        const L = 12 + 118 * Math.max(0, th), wv = Math.cos(e * 7) * 20 * (1 - Math.max(0, th) * 0.5), ey = Math.sin(e * 9) * 5, n = 12;
+        const L = th < 0 ? 11 + 190 * th : 12 + 118 * th, wv = Math.cos(e * 7) * 20 * (1 - Math.max(0, th) * 0.5), ey = Math.sin(e * 9) * 5, n = 12;
         const px = k => { const q = 1 - k; return q * q * q * 11 + 3 * q * q * k * L * 0.3 + 3 * q * k * k * L * 0.65 + k * k * k * L; };
         const py = k => { const q = 1 - k; return 3 * q * q * k * -wv + 3 * q * k * k * wv + k * k * k * ey; };
         for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) {
@@ -4735,7 +4830,7 @@ function brassRing() {   // the player's ring at its middle width, painted once,
 function drawFighter(f) {
   const me = f === G.player, t = G.clock, I = nomadsInk;
   let fx = nomadsFx.get(f);
-  if (!fx) { fx = { t, fd: f.dir, pend: t, mv: 0, sd: f.dir, flow: 0, rise: 0, air: false, landT: -9, jumpT: -9, hitT: -9, stun: 0, jw: f.jewels, popT: -9, k: 0, lift: undefined }; nomadsFx.set(f, fx); }
+  if (!fx) { fx = { t, fd: f.dir, pend: t, mv: 0, sd: f.dir, flow: 0, rise: 0, air: false, landT: -9, jumpT: -9, hitT: -9, stun: 0, jw: f.jewels, popT: -9, k: 0, lift: undefined, digT: -9 }; nomadsFx.set(f, fx); }
   const rope = !!f.onRope, air = !f.grounded && !rope;
   { // drawing-only memory: things that lag about 80 ms behind the body, and the moments that trigger squash and stretch
     const gone = clamp(t - fx.t, 0, 0.05), k = 1 - Math.exp(-gone / 0.08); fx.t = t; fx.k = 1 - Math.exp(-gone * 17);
@@ -4761,14 +4856,15 @@ function drawFighter(f) {
     ctx.strokeStyle = nomadsBrass[2]; ctx.beginPath(); ctx.ellipse(f.x, cy, rx, ry, 0, 1.9, 3.0); ctx.stroke();
     stars();
   };
-  if (f.burrowT > 0) {   // only a moving mound of sand shows, with the tip of their hair poking through
+  if (f.burrowT > 0) fx.digT = t; const up0 = t - fx.digT, sunk = f.burrowT > 0 ? clamp((1.4 - f.burrowT) / 0.085, 0, 1) : up0 >= 0 && up0 < 0.1 && f.grounded ? 1 - up0 / 0.1 : 0;   // sunk: how far he is in the sand. On the way in and out body and mound show together for a few ticks
+  if (sunk > 0) {   // a moving mound of sand, with the tip of their hair poking through
     if (me) ring();
     const w = Math.sin(t * 15), w2 = Math.cos(t * 11);
-    ctx.save(); ctx.translate(f.x, f.y); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.save(); ctx.translate(f.x, f.y); if (sunk < 1) ctx.scale(0.55 + 0.45 * sunk, sunk); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     for (let i = 0; i < 3; i++) {   // the furrow left behind
       ctx.fillStyle = i ? '#d9a964' : '#a9744a'; ctx.beginPath(); ctx.ellipse(-d * (27 + i * 9), -1, 6 - i * 1.5, 2.6 - i * 0.6, 0, 0, TAU); ctx.fill();
     }
-    ctx.save(); ctx.translate(-d * 3, -11 - w); const tip = CAST.lib && CAST.lib.tip(ctx, f, t); ctx.restore();
+    ctx.save(); ctx.translate(-d * 3, -11 - w); const tip = sunk < 1 || CAST.lib && CAST.lib.tip(ctx, f, t); ctx.restore();
     if (!tip) { const hk = nomadsLook(f); ctx.beginPath();
       if (hk.k === 1 || hk.k === 2) ctx.arc(-d * 4, -13 - w * 0.8, hk.k === 2 ? 7.4 : 6, Math.PI, TAU); else { ctx.moveTo(-d * 3 - 2.5, -13); ctx.lineTo(-d * 6, -23 - w * 1.5); ctx.lineTo(-d * 3 + 3, -13); if (hk.k === 3) { ctx.lineTo(-d * 11, -20 - w); ctx.lineTo(-d * 3 - 5, -12); } }
       ctx.closePath(); ctx.lineWidth = 4.4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = hk.hair[0]; ctx.fill(); }
@@ -4783,13 +4879,14 @@ function drawFighter(f) {
       const k = (t * 2.6 + i * 0.27) % 1, gx = (i - 1.5) * 9 - d * k * 16, gy = -13 - Math.sin(k * Math.PI) * 11;
       ctx.fillStyle = i % 2 ? '#fff0c4' : '#d9a964'; ctx.fillRect(gx - 1.3, gy - 1.3, 2.6, 2.6);
     }
-    if (f.bomb) bombArt(d * 12, -20 - w, 9, 1, d * 0.3);   // the bomb they carry rides on top of the mound
+    if (f.bomb && f.burrowT > 0) bombArt(d * 12, -20 - w, 9, 1, d * 0.3);   // the bomb they carry rides on top of the mound
     ctx.restore();
-    return;
+    if (sunk >= 1) return;
   }
-  const safe = f.inv > 0 && f.stun <= 0, faint = safe && (CALM.on || Math.floor(t * 18) % 2 > 0);   // cannot be hurt just now: see-through and solid in turn, never gone. With reduced motion see-through all the while, without the flicker
+  const safe = f.inv > 0 && f.stun <= 0, faint = safe && G.mode !== 'end' && (CALM.on || Math.floor(t * 18) % 2 > 0);   // cannot be hurt just now: see-through and solid in turn, never gone. With reduced motion see-through all the while, without the flicker
   if (f.grounded) shadow(f.x, f.y, 16);
-  if (me) ring();
+  if (me && !(sunk > 0)) ring();
+  if (sunk > 0) { ctx.save(); ctx.beginPath(); ctx.rect(f.x - 96, f.y - 150, 192, 151); ctx.clip(); ctx.translate(0, 86 * sunk * sunk); }
   {
     // squash and stretch, always about the feet
     let sx = 1, sy = 1;
@@ -4832,6 +4929,7 @@ function drawFighter(f) {
       ctx.globalAlpha = 1;
     } else { ctx.save(); ctx.translate(f.x, f.y); pose(); ctx.restore(); }
   }
+  if (sunk > 0) ctx.restore();
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (f.chill > 0) {   // frost: shards of ice at the feet and a few drifting flakes
     for (const [ix, ih, iw] of [[-17, 13, 4.5], [-10, 8, 3.6], [13, 10, 4], [20, 6.5, 3.2]]) {
@@ -4852,11 +4950,12 @@ function drawFighter(f) {
   } if (drawPart === 1) return;
   // name and jewel tally: a night-glass capsule with a brass edge, sized so its text never drops under 10 px on a phone
   if (G.mode !== 'play') return;   // title and result screens have their own lettering
+  const dim = me || DEMO.busy || LIT.lib && !LIT.lib.castGL && LIT.lib.now() !== '2d' ? 1 : tagAlpha(f, f.y - 108 - (fx.lift || 0) * 22); if (dim < 1) { ctx.save(); ctx.globalAlpha = dim; }   // where a tag is a picture of its own, light.js asks for itself
   const fs = clamp(10.5 / SCALE, 12, 15), u = fs / 12;
   fx.lift = (fx.lift || 0) + ((nomadsTagRow.get(f) || 0) - (fx.lift || 0)) * fx.k;
   const font = ctx.font = '800 ' + fs.toFixed(1) + 'px Nunito, system-ui, sans-serif'; ctx.textAlign = 'left';
   const num = String(f.jewels), nw = inkWidth(font, f.name), cw = inkWidth(font, num);
-  const kit = me ? 0 : 35 * u;   // rivals carry a gear badge on the end of the tag: what they wear, what they swing
+  const kit = me || G.intro > 0 && !G.recount ? 0 : 35 * u;   // rivals carry a gear badge on the end of the tag: what they wear, what they swing
   const bw = f.bomb ? 17 * u : 0;   // and anyone holding a bomb shows it beside their jewel count
   const tw = nw + cw + 44 * u + kit + bw, th = 19 * u, ly = f.y - 108 - fx.lift * 22 * u, x0 = clamp(f.x - tw / 2, 3, Math.max(3, WW - tw - 3)), y0 = ly - th / 2;   // kept inside the arena wall: a nomad at a mirage gate stands right against it
   ctx.fillStyle = 'rgba(43,26,51,.86)'; ctx.beginPath(); ctx.roundRect(x0, y0, tw, th, th / 2); ctx.fill();
@@ -4876,6 +4975,7 @@ function drawFighter(f) {
     ctx.fillStyle = '#f1dcb4'; ctx.beginPath(); ctx.arc(kx + 10 * u, ly, 7.6 * u, 0, TAU); ctx.arc(kx + 26.5 * u, ly, 7.6 * u, 0, TAU); ctx.fill();
     ctx.drawImage(gearIco('s', f.shoe), kx + 2.6 * u, ly - 7.6 * u, 14.8 * u, 14.8 * u); ctx.drawImage(gearIco('w', f.weapon), kx + 19.1 * u, ly - 7.4 * u, 14.8 * u, 14.8 * u);
   }
+  if (dim < 1) ctx.restore();
   if (me) {   // a brass pointer bobbing over the player's tag
     const by = y0 - 9 + Math.sin(t * 5) * 2;
     ctx.beginPath(); ctx.moveTo(f.x - 7, by - 7); ctx.lineTo(f.x + 7, by - 7); ctx.lineTo(f.x, by + 3); ctx.closePath(); ctx.lineWidth = 4.4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = nomadsBrass[1]; ctx.fill();
@@ -4887,17 +4987,29 @@ const nomadsTagRow = new WeakMap();
 // how wide a word is: asked once for each font and word, not in every picture. Forgotten when the lettering arrives
 const inkWidths = new Map(); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => inkWidths.clear());
 function inkWidth(font, text) { let of = inkWidths.get(font); if (!of) inkWidths.set(font, of = new Map()); let w = of.get(text); if (w === undefined) { if (of.size > 300) of.clear(); of.set(text, w = ctx.measureText(text).width); } return w; }      // font: what ctx.font has just been set to
+const hudTops = { key: '', list: [] };   // the panels at the top, in screen pixels: left, top, right, bottom
+function tagAlpha(f, y) {   // how plainly a rival's tag is painted, asked for once a picture: it fades and comes back within a few pictures
+  const to = tagClear(f, y), fx = nomadsFx.get(f); if (!fx || f === G.player) return to; return fx.dim = fx.dim === undefined ? to : fx.dim + clamp(to - fx.dim, -0.2, 0.12);
+}
+function tagClear(f, y) {   // y: its middle, in the world. Looks only
+  const pl = G.player; if (f === pl || !pl) return 1; const u = clamp(10.5 / SCALE, 12, 15) / 12, half = (G.intro > 0 && !G.recount ? 48 : 64) * u, x = clamp(f.x, half, WW - half);
+  for (const g of G.fighters) if (g !== f && !(g.burrowT > 0) && Math.abs(x - g.x) < half + 13 && y + 9 * u > g.y - 86 && y - 9 * u < g.y - 50) return 0.3;   // over your face, or anybody's
+  const key = W + 'x' + H; if (hudTops.key !== key) { const sw = clamp(Math.floor((W - HUD_TW) / 2 - 16), 84, 118), sh = 13 + G.fighters.length * (H < 480 ? 15 : 18); hudTops.key = key; hudTops.list = [8, 12, 8 + sw, 12 + sh, (W - HUD_TW) / 2, 12, (W + HUD_TW) / 2, 12 + HUD_TH, W - 8 - sw, 12, W - 8, 78]; }
+  const b = hudTops.list, sx = W / 2 + (x - G.cam.x) * SCALE, sy = H / 2 + (y - G.cam.y) * SCALE, hw = half * SCALE, hh = 9 * u * SCALE; for (let i = 0; i < b.length; i += 4) if (sx + hw > b[i] + 3 && sx - hw < b[i + 2] - 3 && sy + hh > b[i + 1] + 2 && sy - hh < b[i + 3] - 2) return 0.3;
+  if (G.banner && G.intro <= 0) { const by = (hudLow() ? hudCount().cy + 8 : H < 480 ? 88 : 170) - 8, w = Math.min(W / 2 - 32, G.banner.text.length * 5.2) + 16; if (Math.abs(sx - W / 2) < w + hw && Math.abs(sy - by) < 13 + hh) return 0.3; }   // or under a banner: its words are read, not two texts in one place
+  return 1;
+}
 function nomadsTagRows() {   // drawing only: crowded name tags step up a row instead of covering each other
-  const placed = [], list = G.fighters.filter(f => f !== G.player).sort((a, b) => a.x - b.x);
+  const placed = [], room = G.intro > 0 && !G.recount ? 122 : 122 * clamp(10.5 / SCALE, 12, 15) / 12, list = G.fighters.filter(f => f !== G.player).sort((a, b) => a.x - b.x);
   if (G.player) list.unshift(G.player);
   for (const f of list) {
     let row = 0;
     const tx = clamp(f.x, 78, WW - 78);   // roughly where the tag sits once it is kept inside the arena wall
-    while (row < 3 && placed.some(q => q.row === row && Math.abs(clamp(q.f.x, 78, WW - 78) - tx) < 122 && Math.abs(q.f.y - f.y) < 30)) row++;
+    while (row < 3 && placed.some(q => q.row === row && Math.abs(clamp(q.f.x, 78, WW - 78) - tx) < room && Math.abs(q.f.y - f.y) < 30)) row++;
     let lift = row; const pl = placed[0] || { f: null };
     if (row === 1 && pl.f && pl.f === G.player && pl.row === 0 && Math.abs(tx - clamp(pl.f.x, 78, WW - 78)) < 72 && Math.abs(pl.f.y - f.y) < 30 && H / 2 + (f.y - 156 - G.cam.y) * SCALE > 98) lift = 1.65;   // right over your own tag: clear of the pointer that bobs there, unless that is where the standings are (98 pixels down)
     else if (!row && f.bomb && castOf(f)) lift = 0.7;   // a painted nomad carries the bomb higher than the old drawings did
-    for (const q of placed) if (q.row < row && Math.abs(clamp(q.f.x, 78, WW - 78) - tx) < 122 && Math.abs(q.f.y - f.y) < 30) lift = Math.max(lift, q.lift + 1);   // whoever is stacked on a tag that made room moves up with it
+    for (const q of placed) if (q.row < row && Math.abs(clamp(q.f.x, 78, WW - 78) - tx) < room && Math.abs(q.f.y - f.y) < 30) lift = Math.max(lift, q.lift + 1);   // whoever is stacked on a tag that made room moves up with it
     placed.push({ f, row, lift }); nomadsTagRow.set(f, lift);
   }
 }
@@ -4907,7 +5019,7 @@ const gearSHOE = {      // short name, and the power in a few words
   blink:  ['BLINK',    'Teleport a short way'],   ghost:  ['GHOST',    'Untouchable for 5 s'],
   spring: ['SPRING',   'Jumps twice as high'],    twin:   ['TWIN HOP', 'Second jump in the air'],
   dash:   ['DASH',     'Burst of speed'],         gecko:  ['GECKO',    'Fast, safe on ropes'],
-  glide:  ['FEATHER',  'Hold JUMP to glide'],     stomp:  ['STOMPER',  'Down in the air: slam'],
+  glide:  ['FEATHER',  'Hold JUMP to glide'],     stomp:  ['STOMPER',  'Slams creatures below'],
   run:    ['RUNNER',   'Runs 35% faster'],        anchor: ['ANCHOR',   'Slow, firm, keeps half'],
   burrow: ['BURROW',   'Dig under the sand'],     swap:   ['SWAP',     'Swap with a rival'],
 };
@@ -5312,7 +5424,7 @@ function drawWorld(back) {   // `back` lets the demo sandbox paint its own small
   ctx.translate(W / 2 + sx, H / 2 + sy); ctx.scale(SCALE, SCALE); ctx.translate(-G.cam.x, -G.cam.y);
   drawTiers();
   drawGates();
-  for (const m of beastCast()) drawMonster(m);   // BEASTS
+  for (const m of beastCast()) if (!(m.atkCd > 1)) drawMonster(m);   // BEASTS
   const cullX = W / SCALE / 2 + 60, cullY = H / SCALE / 2 + 80;
   for (const p of G.pickups) if (Math.abs(p.x - G.cam.x) < cullX && Math.abs(p.y - G.cam.y) < cullY) fxDrawPickup(p);   // only the jewels in view are painted
   for (const b of G.bombs) if (Math.abs(b.x - G.cam.x) < cullX + 20) bombDrawLying(b);
@@ -5320,6 +5432,7 @@ function drawWorld(back) {   // `back` lets the demo sandbox paint its own small
   if (G.mode === 'play' && !(G.intro > 0)) bombDrawAim(G.player);
   for (const f of G.fighters) if (f !== G.player) drawFighter(f);
   if (G.player) drawFighter(G.player);
+  for (const m of beastCast()) if (m.atkCd > 1) drawMonster(m);   // whoever bites right now comes in front of the one it bites
   for (const b of G.flying) bombDrawFlying(b);
   for (const s of G.snares) fxDrawSnare(s);
   for (const s of G.shots) fxDrawShot(s);
@@ -5499,7 +5612,7 @@ function hudCount() {
   if (G.recount) return { land, k: 1, drop: 74, cx: W / 2, cy: H * 0.34, rw: 166 };
   return { land, k: 0.66, drop: 46, cx: Math.max(224, Math.min(W / 2, W - 415)), cy: Math.min(H - 46, deck + 80), rw: 166 };
 }
-const hudLow = () => H >= 480 && !!G.player.plat.start && G.player.y < P[5].y + 20;   // you are up on the starting deck: a banner goes under it
+const hudLow = () => !!G.player.plat.start && G.player.y < P[5].y + 20;   // you are up on the starting deck: a banner goes under it
 function hudFoot() {   // how far down the screen the count, the plates or a banner reach right now, in css px. For a renderer that keeps the panels at the top on a layer of their own
   if (G.intro > 0) { const o = hudCount(); return Math.min(H, Math.ceil(o.land && !G.recount ? o.cy + 46 : o.cy + o.drop + HUD_KH + 40)); }
   return G.banner && hudLow() ? Math.ceil(hudCount().cy + 30) : 212;
@@ -5531,7 +5644,7 @@ function hudReveal(pl, i, rw) {   // one plate of the loadout reveal shown durin
     hudWell(k, 28, gh / 2, 20); k.drawImage(gearIco(i ? 'w' : 's', it), 28 - 19, gh / 2 - 20, 38, 38);
     k.textAlign = 'left'; k.textBaseline = 'alphabetic';
     k.font = '900 9.5px ' + HUD_T; k.fillStyle = '#f5b93a';
-    k.fillText(i ? 'YOUR WEAPON' : it.active ? 'TAP ' + it.label + (it.cd > 999 ? ' · ONCE' : '') : 'SHOES · ALWAYS ON', 55, 16.5);
+    k.fillText(i ? 'YOUR WEAPON' : it.active ? 'TAP ' + it.label + (it.cd > 999 ? ' · ONCE' : '') : it.id === 'stomp' ? 'SHOES · DOWN IN THE AIR' : 'SHOES · ALWAYS ON', 55, 16.5);
     let fs = 15.5; k.font = '400 ' + fs + 'px ' + HUD_D;
     while (k.measureText(it.name).width > rw - 63 && fs > 11) { fs -= 0.5; k.font = '400 ' + fs + 'px ' + HUD_D; }
     k.fillStyle = '#fff4dc'; k.fillText(it.name, 55, 33.5);
@@ -5578,7 +5691,7 @@ function hudMiddle() {   // the start count with the loadout plates, and the ban
   }
 
   // ---- banner ----
-  if (G.banner) {
+  if (G.banner && G.intro <= 0) {
     const low = hudLow(); if (hudS.ban !== G.banner) { hudS.ban = G.banner; hudS.banLow = low; hudS.banT = -9; } else if (hudS.banLow !== low) { hudS.banLow = low; hudS.banT = t; }   // it pops up again in its usual place once you have left the deck
     const age = Math.min(G.banner.max - G.banner.t, t - hudS.banT), by = low ? hudCount().cy + 8 : H < 480 ? top + 76 : top + 158;
     const sIn = 0.55 + 0.45 * hudBack(age / 0.2), out = hudCubic(1 - G.banner.t / 0.14);
@@ -5594,17 +5707,27 @@ function hudMiddle() {   // the start count with the loadout plates, and the ban
     ctx.restore();
   }
 }
+const PADS = { key: '', list: [] };
+function hudPadSee(pl) {   // looks only, a dozen times a second on a phone: is somebody or something that matters behind a button? Then it turns glassier. Where the buttons are is asked of the page once a screen size
+  const key = W + 'x' + H + document.body.classList.contains('playing') + elBomb.classList.contains('off') + (elShoe.disabled ? 1 : 0); if (PADS.key !== key) { PADS.key = key; PADS.list = [...document.querySelectorAll('#pad .btn')].map(el => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2, on: false, t: -9 }; }); }
+  const now = G.clock; for (const b of PADS.list) {
+    if (!b.r) continue; const wx = G.cam.x + (b.x - W / 2) / SCALE, wy = G.cam.y + (b.y - H / 2) / SCALE, r = b.r / SCALE, hit = (x, y, q) => (x - wx) * (x - wx) + (y - wy) * (y - wy) < (r + q) * (r + q); let on = hit(pl.x, pl.y - 26, 8) || hit(pl.x, pl.y - 62, 8);
+    if (!on) for (const m of G.monsters) if (weakFor(pl, m) && hit(m.x, m.y - m.r, m.r * 0.5)) { on = true; break; } if (!on) for (const q of G.bombs) if (hit(q.x, q.y - 14, 6)) { on = true; break; } if (!on) for (const q of G.flying) if (hit(q.x, q.y, 6)) { on = true; break; }
+    if (on) b.t = now; else if (b.on && now - b.t < 0.25 && now >= b.t) on = true; if (on !== b.on) { b.on = on; b.el.classList.toggle('over', on); }
+  }
+}
 function drawHUD() {
   if (G.mode !== 'play') return;
   const top = 12, t = G.clock, pl = G.player;
   const hdt = clamp(t - hudS.clock, 0, 0.05); hudS.clock = t;
   if (hudS.gearKey !== pl.shoe.id + '|' + pl.weapon.id) hudGear(pl);
+  hudPadSee(pl);
   ctx.lineJoin = ctx.lineCap = 'round'; ctx.textBaseline = 'alphabetic';
 
   // ---- last ten seconds: the edge of the screen beats with the clock ----
   const danger = G.time <= 10 && G.intro <= 0, beat = 1 - (G.time - Math.floor(G.time));   // 0 just after a tick
   if (danger) {
-    const a = 0.34 * (1 - hudCubic(beat / 0.6));
+    const a = CALM.on ? 0.16 : 0.34 * (1 - hudCubic(beat / 0.6));
     if (a > 0.01) { ctx.strokeStyle = 'rgba(255,90,60,' + a.toFixed(3) + ')'; ctx.lineWidth = 10; ctx.strokeRect(0, 0, W, H); }
   }
 
@@ -5729,10 +5852,10 @@ function drawHUD() {
       const fx = W / 2 + (f.x - G.cam.x) * SCALE, fy = H / 2 + (f.y - G.cam.y) * SCALE;
       if (fx > gx - 50 && fx < gx + gw + 50 && fy - 122 * SCALE < gy + gh && fy - 12 * SCALE > gy) { under = true; break; }
     }
-    hudS.kitA += ((under ? 0.3 : 1) - hudS.kitA) * Math.min(1, hdt * 9);
+    hudS.kitA += ((under ? 0 : 1) - hudS.kitA) * Math.min(1, hdt * 9);
     const first = G.intro > 0 && !G.recount, kin = first ? hudBack((3 - G.intro - 2.72) / 0.28) : 1;   // only the round's first count flies the plates in; a count after a pause leaves the panel where it is
     ctx.save(); ctx.translate(gx + gw / 2, gy + gh / 2); ctx.scale(kin, kin); ctx.translate(-gx - gw / 2, -gy - gh / 2); ctx.globalAlpha = (first ? 1 : hudS.kitA) * Math.min(1, kin);
-    if (kin > 0.01) {
+    if (kin > 0.01 && (first || hudS.kitA > 0.02)) {
     ctx.drawImage(hudKit(pl), gx - 6, gy - 6, gw + 12, gh + 15);
     // a row lights for a moment whenever its power takes effect
     const sf = Math.max(clamp(1 - (t - gearS.shoeT) / 0.5, 0, 1), !sh.active && gearS.live ? 0.55 : 0), wf = clamp(1 - (t - gearS.edgeT) / 0.5, 0, 1);
@@ -5771,12 +5894,12 @@ function drawHUD() {
   {
     const secs = Math.ceil(G.time), label = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
     const state = danger ? 'd' : G.time <= 30 ? 'w' : 'n';
-    const pulse = danger && beat < 0.14 ? 1 + 0.08 * Math.sin(Math.PI * beat / 0.14) : 1;
+    const pulse = danger && beat < 0.14 && !CALM.on ? 1 + 0.08 * Math.sin(Math.PI * beat / 0.14) : 1;
     const cx = W / 2, cy = top + HUD_TH / 2;
     ctx.save(); ctx.translate(cx, cy); ctx.scale(pulse, pulse); ctx.translate(-HUD_TW / 2, -HUD_TH / 2);
     ctx.drawImage(hudTimerSprite(label, state), -HUD_TM, -HUD_TM, HUD_TW + HUD_TM * 2, HUD_TH + HUD_TM * 2 + 3);
     hudSand(25, HUD_TH / 2, G.time / ROUND_TIME, t, danger);
-    if (danger && beat < 0.3) {   // hot flash on the tick
+    if (danger && beat < 0.3 && !CALM.on) {   // hot flash on the tick
       ctx.globalAlpha = 0.26 * (1 - beat / 0.3); ctx.fillStyle = '#ffe9a8';
       ctx.beginPath(); ctx.roundRect(6.2, 6.2, HUD_TW - 12.4, HUD_TH - 12.4, HUD_TH / 2 - 6.2); ctx.fill(); ctx.globalAlpha = 1;
     }
@@ -5870,6 +5993,7 @@ function menusMix(hex, into, t) {   // t = share of `into`
 }
 // twelve shoes, each with its own silhouette; toe points right
 function menusShoe(k, sh) {
+  if (GEAR) { k.save(); k.translate(20, 38); GEAR.lay(k, 's_' + sh.id, 2); k.restore(); return; }
   const id = sh.id, C = sh.color, A = sh.accent === '#fff' ? '#fffaf0' : sh.accent;
   const kind = { blink: 'sandal', ghost: 'slip', glide: 'slip', swap: 'slip', twin: 'wrap', gecko: 'low', run: 'low', burrow: 'clog' }[id] || 'boot';
   const top = kind === 'boot' ? 6 : kind === 'wrap' ? 9 : kind === 'clog' ? 17 : 18, by = 35;
@@ -5969,7 +6093,7 @@ function buildGear() {
     const show = () => {
       [...grid.children].forEach((b, i) => b.setAttribute('aria-pressed', i === G.pick[key]));
       const it = list[G.pick[key]], head = menusEl('span', 'menusDh'), b = menusEl('b', '', it.name);
-      if (key === 's') head.append(b, menusEl('span', 'menusChip' + (it.active ? ' menusOn' : ''), !it.active ? 'PASSIVE' : it.label + ' BUTTON · ' + (it.cd > 999 ? 'ONCE' : it.cd + 's')));
+      if (key === 's') head.append(b, menusEl('span', 'menusChip' + (it.active ? ' menusOn' : ''), !it.active ? (it.id === 'stomp' ? 'DOWN IN THE AIR' : 'ALWAYS ON') : it.label + ' BUTTON · ' + (it.cd > 999 ? 'ONCE' : it.cd + 's')));
       else {
         const stats = menusEl('span', 'menusStats');
         stats.append(menusPips('SPD', clamp(Math.round(6 - it.cd * 10), 1, 5)), menusPips('PWR', clamp(Math.round(it.dmg / 4.4), 1, 5), 'menusPow'));
@@ -6027,7 +6151,7 @@ function menusResult(ol, order, place, places) {
   document.getElementById('end').dataset.place = place;
   const medal = document.getElementById('menusPlace'); if (medal) medal.textContent = place;
   order.forEach((f, i) => {
-    const li = menusEl('li', (i < 3 ? 'pod p' + (i + 1) : 'row') + (f === G.player ? ' me' : '')); li.style.setProperty('--i', i);
+    const li = menusEl('li', (i < 3 ? 'pod p' + (i + 1) : 'row') + (f === G.player ? ' me' : '')); li.style.setProperty('--i', (order.length - 1 - i) * 2.2);   // the last place comes first and the champion at the end
     const rank = menusEl('span', 'rank', places ? places[i] : i + 1), kitText = f.shoe.name + ' · ' + f.weapon.name;
     const pts = menusEl('span', 'pts'); pts.append(menusGem(), String(f.jewels)); pts.title = f.jewels + (f.jewels === 1 ? ' jewel' : ' jewels');
     if (i < 3) {
@@ -6249,7 +6373,7 @@ function demoScoop(h, i, maxX) {   // walk to the nearest loose jewel (that lies
   if (best && bd > 5) i.mx = sign(best.x - h.x);
   return i;
 }
-const demoFLOOR = [330, 812, 870, 1026], demoWIDE = [305, 812, 905, 1026], demoTALL = [70, 738, 570, 1026], demoLEAP = [80, 700, 560, 1026];
+const demoFLOOR = [330, 812, 870, 1026], demoWIDE = [305, 812, 905, 1026], demoTALL = [70, 694, 570, 1020], demoLEAP = [80, 672, 560, 1020];
 const DEMOS = {
   /* ----- shoes ----- */
   's.blink': { cap: 'Up + BLINK: appear on the tier above', len: 3.3, view: demoTALL, hero: { x: 150, s: 'blink' }, mon: [{ t: 'imp', x: 430 }],
@@ -6303,8 +6427,7 @@ const DEMOS = {
       const i = demoI(), o = r[0]; if (D.t < 0.35) return i;
       D.rin[0] = o.plat === P[1] && o.grounded ? (o.x >= 452 ? demoRJ : demoR) : o.y < 830 ? demoR : NONE;
       if (h.plat === P[1] && h.grounded) { i.mx = 1; if (h.x >= 452) { i.jump = i.hold = true; demoCue(D, 'HOLD JUMP'); } }
-      else if (!h.grounded) { i.mx = 1; i.hold = true; D.cueT = D.t; }
-      else if (h.x < 800) i.mx = 1;
+      else if (!h.grounded) { i.mx = h.x < 782 ? 1 : 0; i.hold = true; D.cueT = D.t; }
       return i; },
     ok: (D, h, m, r) => h.grounded && h.plat === P[2] && r[0].y > 900 },
   's.stomp': { cap: 'Slam a bomb down: 40% wider blast', len: 4.2, view: [300, 790, 900, 1026], hero: { x: 600, s: 'stomp', bomb: true }, riv: [{ who: 3, x: 482, j: 4, s: 'run' }], mon: [{ x: 552, dir: 1 }, { x: 660 }],
@@ -6428,7 +6551,7 @@ const DEMOS = {
       D.beat = 2; return demoScoop(h, i, 850); },
     pose: D => G.flying.length > 0 && G.flying[0].t > 0.3,   // the still frame: the bomb in the air, on its way to the rival
     ok: (D, h, m, r) => !!D.v.all && D.v.far > 200 && h.jewels >= 2 && r[0].jewels === 0 },
-  'g.climb': { len: 4.6, view: [150, 738, 650, 1026], hero: { x: 290, w: 'staff' }, mon: [{ t: 'imp', x: 250, p: 1, hp: 20 }],
+  'g.climb': { len: 4.6, view: [150, 690, 650, 1022], hero: { x: 290, w: 'staff' }, mon: [{ t: 'imp', x: 250, p: 1, hp: 20 }],
     run(D, h) {
       const i = demoI(), v = D.v; if (D.t < 0.5) return i;
       if (h.plat === P[1] && h.grounded) { if (!v.t) v.t = D.t; D.beat = 1; if (D.t - v.t > 0.6 && !D.m[0].dead) demoSnare(D, h); }
@@ -6566,7 +6689,7 @@ guideEl('gearBack').addEventListener('click', () => { if (NETPLAY) NETPLAY.geare
 soundSync();
 
 /* ---------- online: nothing of it is fetched until someone asks for it, or arrives by a room link ---------- */
-const ONLINE = { home: '', base: '../', v: '6385048032', files: ['net.js', 'arena.js', 'lobby.js'], loading: null };
+const ONLINE = { home: '', base: '../', v: 'c231f99ea6', files: ['net.js', 'arena.js', 'lobby.js'], loading: null };
 function onlineLoad() {
   return ONLINE.loading = ONLINE.loading || ONLINE.files.reduce((p, file) => p.then(() => new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = ONLINE.base + file + '?v=' + ONLINE.v; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(file)); };
@@ -6581,7 +6704,7 @@ guideEl('online').addEventListener('click', () => { initAudio(); openOnline('');
 function modeArt() {   // two little scenes painted by the game itself: you against bots, and four nomads together. Once with the old drawings, and again as soon as the painted figures are in
   if (G.mode === 'play' || DEMO.busy) { setTimeout(modeArt, 1000); return; } DEMO.busy = true;   // as in the picker's demos: small, on a canvas of their own, wherever the camera is
   try { modeArtPaint(); } finally { DEMO.busy = false; }
-  if (!modeArt.t && !(CAST.ready && BEASTS.ready)) modeArt.t = setInterval(() => { if (CAST.ready && BEASTS.ready) { clearInterval(modeArt.t); modeArt(); } }, 120);
+  if (!modeArt.t && !(CAST.ready && BEASTS.ready && GEAR)) modeArt.t = setInterval(() => { if (CAST.ready && BEASTS.ready && (GEAR || performance.now() > 20000)) { clearInterval(modeArt.t); modeArt(); } }, 120);
 }
 function modeArtPaint() {
   for (const [id, seats] of [['modeSolo', [0]], ['modeOnline', [3, 1, 2, 0]]]) {
@@ -6603,16 +6726,20 @@ document.addEventListener('visibilitychange', () => { LOOP.last = performance.no
 addEventListener('resize', () => { if (G.mode === 'play' && G.paused) moveCamera(1); });   // the phone was turned while the round waits: the view follows at once. No step runs that would move it, and you could stand outside the picture
 
 import('./cast/cast.js').then(m => m.loadCast({
+  live: () => G.mode === 'play' && !(G.intro > 0) && !DEMO.busy, quiet: async () => { while (G.mode === 'play' && !G.paused && !(G.intro > 0.4)) await new Promise(r => setTimeout(r, 250)); },   // live: no nomad may change his body now. quiet: waits until unpacking a painting (a tenth of a second and more) hurts nobody
   slow: f => { if (DEMO.busy || !LIT.lib) return false; const t = LIT.lib.now(); return t === 'mini' || t === 'low' && (!f || f !== G.player); },   // there everybody is painted 30 times a second at most, you on low excepted: hair and cloth need no more steps than that. Asked without a nomad: is this one of the two light tiers?
-  weapon(c, id, st, alt, t) { const main = ctx; ctx = c; try { drawWeapon(id, st, alt, t); } finally { ctx = main; } }, weaponTilt, weaponAngle: weaponTilt, weaponThrust: nomadsThrust,
+  weapon(c, id, st, alt, t) { const main = ctx; ctx = c; try { drawWeapon(id, st, alt, t); } finally { ctx = main; } }, weaponTilt, weaponAngle: weaponTilt, weaponThrust: nomadsThrust, gear: () => GEAR, shoes: () => GEAR && GEAR.feet,
   bomb(c, x, y, r, lit, rot) { const main = ctx; ctx = c; try { bombArt(x, y, r, lit, rot); } finally { ctx = main; } },
   hold: f => IMPACT && IMPACT.held ? IMPACT.stage(f) : 0, contact: id => IMPACT ? IMPACT.contact(id) : 0.5,   // FEEL: caught in a blow? 1 hurry to the moment it touches, 2 rest there
   near: f => DEMO.busy || Math.abs(f.x - G.cam.x) < W / SCALE / 2 + (LIT.lib && (LIT.lib.now() === 'low' || LIT.lib.now() === 'mini') ? 130 : 170) && Math.abs(f.y - 40 - G.cam.y) < H / SCALE / 2 + 150, alpha: () => CAST.a, clock: () => G.clock, thrift: () => !!LIT.lib && LIT.lib.now() === 'mini', scale: () => BASE * CAM.near * Math.min(window.devicePixelRatio || 1, 2.5),   // scale: the most device pixels a step of the arena is ever shown at
-})).then(lib => { CAST.lib = lib; CAST.ready = true; }, e => { CAST.ready = true; console.warn('no painted cast: ' + e.message); });
+})).then(lib => { CAST.lib = lib; return lib.ready; }).then(() => { CAST.ready = true; }, e => { CAST.ready = true; console.warn('no painted cast: ' + e.message); });
 import('./cast/beasts.js').then(m => { BEASTS.lib = m.loadBeasts({   // BEASTS
   slow: () => !DEMO.busy && !!LIT.lib && (LIT.lib.now() === 'low' || LIT.lib.now() === 'mini'),   // the tiers of a phone: a calm one's steps wait until it is painted, and small dust and grains are left out
   near: beastNear, soft: isWeak, ring: m => weakFor(G.player, m), alpha: () => CAST.a, clock: () => G.clock, thrift: () => !!LIT.lib && LIT.lib.now() === 'mini', phone: () => !(LIT.lib && LIT.lib.castGL), cell: () => DEMO.busy ? 0 : BASE * CAM.near * DPR,
 }); return BEASTS.lib.ready; }).then(() => { BEASTS.ready = true; }, e => { BEASTS.ready = true; console.warn('no painted beasts: ' + e.message); });
+
+const gearCalm = async g => { while (G.mode === 'play' && !G.paused && !(G.intro > 0.4)) await new Promise(r => setTimeout(r, 250)); return g; };
+import('./cast/gear/gear.js').then(m => m.load(gearCalm)).then(gearCalm).then(gearPainted).catch(e => console.warn('the gear keeps its old drawings: ' + (e && e.message)));   // GEAR
 
 feelLoad();   // FEEL
 

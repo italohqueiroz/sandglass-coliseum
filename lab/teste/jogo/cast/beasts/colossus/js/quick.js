@@ -9,20 +9,22 @@ export async function loadSheet() {
 }
 // what the figure takes for its renderer: only the scale is asked for, and the cut at the ground while it climbs out of the sand
 export class Ink {
-  constructor(im) { this.im = im; this.c = null; this.a = this.d = 1; this.b = this.f = this.x = this.y = 0; this.al = -1; this.add = false; this.view = { s: 1 }; this.cut = false; this.calls = 0; }
+  constructor(im) { this.im = im; this.c = null; this.a = this.d = 1; this.b = this.f = this.x = this.y = 0; this.al = -1; this.add = false; this.view = { s: 1 }; this.cut = false; this.calls = 0; this.icy = false; this.ice = im; }
   on(c) { const m = c.getTransform(); this.c = c; this.a = m.a; this.b = m.b; this.f = m.c; this.d = m.d; this.x = m.e; this.y = m.f; this.view.s = Math.hypot(m.a, m.b); c.save(); this.fresh(); return this; }
   fresh() { this.al = 1; this.c.globalAlpha = 1; this.add = false; this.c.globalCompositeOperation = 'source-over'; }
-  off() { if (this.cut) this.endFigure(); this.c.restore(); this.c = null; }
+  off() { this.icy = false; if (this.cut) this.endFigure(); this.c.restore(); this.c = null; }
   beginFigure(x, y, w, h, cut) { if (!cut) return; const c = this.c; c.save(); this.cut = true; c.setTransform(this.a, this.b, this.f, this.d, this.x, this.y); c.beginPath(); c.rect(x, y, w, h); c.clip(); }
   endFigure() { if (!this.cut) return; this.cut = false; this.c.restore(); this.fresh(); }
   // the piece q, its joint at (px, py) of the world, (ux, uy) and (vx, vy) world units to a texel along and down
   lay(q, ux, uy, vx, vy, px, py, alpha, add) {
     const c = this.c; if (alpha !== this.al) c.globalAlpha = this.al = alpha; if (add !== this.add) c.globalCompositeOperation = (this.add = add) ? 'lighter' : 'source-over'; px -= ux * q.ox + vx * q.oy; py -= uy * q.ox + vy * q.oy; const a = this.a, d = this.d;
     if (this.b || this.f) { const b = this.b, f = this.f; c.setTransform(a * ux + f * uy, b * ux + d * uy, a * vx + f * vy, b * vx + d * vy, a * px + f * py + this.x, b * px + d * py + this.y); } else c.setTransform(a * ux, d * uy, a * vx, d * vy, a * px + this.x, d * py + this.y);
-    c.drawImage(this.im, q.x, q.y, q.w, q.h, 0, 0, q.w, q.h); this.calls++;
+    c.drawImage(this.icy ? this.ice : this.im, q.x, q.y, q.w, q.h, 0, 0, q.w, q.h); this.calls++;
   }
 }
 
+// black glass under rime: multiplying shows nothing on it, so the pale blue lies over the stones
+export function rime(im, k) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(172,220,255,${k})`; g.fillRect(0, 0, c.width, c.height); return c; }
 export class QuickColossus extends Colossus {
   constructor(sheet) { super(sheet.M, null); this.Z = sheet.P; this.few = false; this.hk = this.X = this.Y = this.pl = this.F = this.ky = this.kx = this.cy = this.turn = this.lat = this.sF = 0; this.UI = this.R = this.pale = this.k = this.q1 = this.wide = this.far = this.hurtK = this.hit = this.pEnd = this.goal = this.rec = this.bits = this.done = undefined; }
   // clear() leaves these three from the life before: the chain would be jerked over from there, and a turn or a birth finished that never began

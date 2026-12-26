@@ -548,9 +548,9 @@ function* building() {   // once per screen size
     small(k); yield* assemble();
   }
   // jewels: sixteen turns of one stone
-  { const kj = Math.min(near() * Math.min(dd, 2.2) * 1.12, 2.3), c = document.createElement('canvas'), n = Math.ceil(34 * kj); c.width = n * 16; c.height = n; const x = c.getContext('2d'), main = ctx; ctx = x; try { for (let i = 0; i < 16; i++) { x.setTransform(kj, 0, 0, kj, (i + 0.5) * n, n / 2); fxJewel(0, 0, 9.5, L.castGL ? fxJEWEL : ['#ffc0e2', '#ff58aa', '#cf3288'], i / 16 * Math.PI, -1); } } finally { ctx = main; }
+  const jewels = () => { const kj = Math.min(near() * Math.min(dd, 2.2) * 1.12, 2.3), c = document.createElement('canvas'), n = Math.ceil(34 * kj); c.width = n * 16; c.height = n; const x = c.getContext('2d'), main = ctx; ctx = x; try { for (let i = 0; i < 16; i++) { x.setTransform(kj, 0, 0, kj, (i + 0.5) * n, n / 2); fxJewel(0, 0, 9.5, L.castGL ? fxJEWEL : ['#ffc0e2', '#ff58aa', '#cf3288'], i / 16 * Math.PI, -1); } } finally { ctx = main; }
     if (!L.castGL) { const r = document.createElement('canvas'), q = r.getContext('2d'), d = Math.max(1, Math.round(1.1 * kj / near())); r.width = c.width; r.height = n; q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#ffd6ea'; q.fillRect(0, 0, r.width, n); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-over'; for (const [u, v] of [[d, -d], [d, 0], [0, -d]]) x.drawImage(r, u, v); x.globalCompositeOperation = 'source-over'; }   // their rim of light is painted once, here
-    GEMS.cv = c; GEMS.n = n; GEMS.u = n / kj; if (L.castGL) { const s = { alb: upload(c, true), w: c.width, h: n, mode: 1, px: kj, uw: c.width / kj, uh: n / kj }, t = target(s.w, n, 'srgb', 1); expose(s, { arena: 0, recv: 0, emis: 1.0, sat: 1.05, rim: 0.3, glow: 0.7, noao: 1 }, 0, 0, s.uw, s.uh, t, 0, 0, s.w, n); drop(s); finish('gems', t, {}); } }
+    GEMS.cv = c; GEMS.n = n; GEMS.u = n / kj; if (L.castGL) { const s = { alb: upload(c, true), w: c.width, h: n, mode: 1, px: kj, uw: c.width / kj, uh: n / kj }, t = target(s.w, n, 'srgb', 1); expose(s, { arena: 0, recv: 0, emis: 1.0, sat: 1.05, rim: 0.3, glow: 0.7, noao: 1 }, 0, 0, s.uw, s.uh, t, 0, 0, s.w, n); drop(s); finish('gems', t, {}); } }; jewels(); L.regear = () => { HOOP.k = 0; inkKey = 0; if (!L.castGL) jewels(); };   // regear: the painted gear came in after this
   if (L.castGL) {   // the cast on a sheet: only where a canvas reaches the GPU in no time
     cast.k = Math.min(near() * Math.min(DPR, 2.2) * 1.12, 2.3); cast.H = cast.k > 1.75 ? 1536 : 1024; cast.cv.width = 2048; cast.cv.height = cast.H; cast.used = cast.prev = 0; tex.cast = { alb: emptyTex(2048, cast.H, true), w: 2048, h: cast.H, mode: 1 };
     under.k = Math.min(DPR, 1.5); under.cv.width = Math.round(W * under.k); under.cv.height = Math.round(H * under.k); tex.under = { alb: emptyTex(under.cv.width, under.cv.height, false), w: under.cv.width, h: under.cv.height, mode: 2 };
@@ -764,7 +764,7 @@ function collectLights(t) {
   for (const m of G.monsters) { if (m.type === 'beetle') continue; const q = beastLight(m, m.type === 'imp' ? 26 : m.type === 'scarab' ? 18 : 24); if (m.type === 'imp') light(q.x, q.y, 22, 80, D2.fuse, 0.32 * q.k); if (m.type === 'scarab') light(q.x, q.y, 26, 130, D2.lamp, 0.8 * q.k); if (m.type === 'golem') light(q.x, q.y, 20, 70, beastOf(m) ? D2.lamp : D2.gate, 0.22 * q.k); }   // BEASTS
   for (const f of G.fighters) {
     if (f.bomb && f.burrowT <= 0) light(f.x + 8, f.y - 96, 28, 140, D2.fuse, 0.8 + 0.2 * Math.sin(t * 31));
-    if (f.swingT > 0) light(f.x + f.dir * 42, f.y - 30, 34, 170, f === pl ? D2.player : glc3(f.color), (f === pl ? 1.5 : 0.8) * f.swingT / f.swingDur);
+    if (f.swingT > 0 && !tossing(f) && f.swingT / f.swingDur < 0.76) light(f.x + f.dir * 42, f.y - 30, 34, 170, f === pl ? D2.player : glc3(f.color), (f === pl ? 1.5 : 0.8) * f.swingT / f.swingDur);
   }
   for (const p of G.parts) {   // a burst lights the arena for as long as it is on screen
     if (p.delay > 0) continue; const a = clamp(p.life / p.max, 0, 1);
@@ -861,7 +861,7 @@ function drawCast(t) {   // everything the GPU adds round the cast; the bodies t
     for (let j = 0; j < 7; j++) { const q = (t * 1.7 + j * 0.143) % 1; wf(m.x - m.dir * (12 + q * 70), m.y - 10 - Math.sin(j * 2.3 + q * 4) * 9 - q * 7, 3.4 * (1 - q * 0.6), 3.4 * (1 - q * 0.6), D2.torch, (1 - q) * 3.2 * n, 0, S_GLOW, 0, 1); }
   }
   for (const m of G.monsters) if (weakFor(pl, m)) wf(m.x, m.y - m.r, m.r * 1.5 + 26, m.r * 1.5 + 26, D2.teal, 0.10, 0, S_GLOW, 0, 1);
-  if (onGPU) for (const q of CAST.mon) { const m = q.m; put(bent(q.c, m), { recv: m.type === 'golem' ? 0.8 : 1.15, moon: m.type === 'golem' ? 0.5 : 0.75, sat: 0.95, r: m.type === 'golem' ? 0.72 : 1, b: m.type === 'golem' ? 1.1 : 1, rim: m.type === 'golem' ? 1.7 : 1.2, relief: 0.8, noao: 1, emis: (m.type === 'golem' ? 0.05 : 0.13) + (m.flash > 0.06 ? 0.8 : 0), glow: m.type === 'imp' ? 0.16 : m.type === 'scarab' ? 0.3 : m.type === 'golem' ? 0.2 : 0.03, ...beastLook(m) /* BEASTS */ }); }
+  const beast = q => { const m = q.m; put(bent(q.c, m), { recv: m.type === 'golem' ? 0.8 : 1.15, moon: m.type === 'golem' ? 0.5 : 0.75, sat: 0.95, r: m.type === 'golem' ? 0.72 : 1, b: m.type === 'golem' ? 1.1 : 1, rim: m.type === 'golem' ? 1.7 : 1.2, relief: 0.8, noao: 1, emis: (m.type === 'golem' ? 0.05 : 0.13) + (m.flash > 0.06 ? 0.8 : 0), glow: m.type === 'imp' ? 0.16 : m.type === 'scarab' ? 0.3 : m.type === 'golem' ? 0.2 : 0.03, ...beastLook(m) /* BEASTS */ }); }; if (onGPU) for (const q of CAST.mon) if (!(q.m.atkCd > 1)) beast(q);
   if (onGPU) for (const p of CAST.pick) { const q = turn(p); back(tex.gems, X(p.x - q.sz / 2), Y(q.y - q.sz / 2), q.sz * SCALE, q.sz * SCALE, 0, 0.1, 0, q.i / 16, 0, (q.i + 1) / 16, 1, q.a); }
   if (onGPU) { for (const q of CAST.bomb) put(q.c, { recv: 1.1, emis: 0.10, sat: 1, rim: 1.0, glow: 0.45, noao: 1 });
     if (under.on) spr(tex.under, 0, 0, W, H, { emis: 0.9, recv: 0.25, a: 0.85 });
@@ -874,7 +874,7 @@ function drawCast(t) {   // everything the GPU adds round the cast; the bodies t
     if (onGPU) { const pq = CAST.fight.find(q => q.f === pl); if (pq) put(pq.c, { recv: 0.12, moon: 0.5, emis: LOOK.playerK * 0.62, sat: 1.2, rim: 1.0, glow: 0.04, noao: 1, relief: 0.7 }); }
     if (LOOK.haloK > 0 && pl.burrowT <= 0) for (let i = 0; i < 9; i++) { const q = (t * (0.5 + (i % 3) * 0.13) + i * 0.377) % 1, an = i * 2.4 + t * 0.9, r = 20 - q * 8; wf(pl.x + Math.cos(an) * r - pl.dir * (pl.moving ? q * 16 : 0), pl.y - q * 74, 2.6 * (1 - q * 0.5), 2.6 * (1 - q * 0.5), D2.halo, Math.sin(q * Math.PI) * 2.6, 0, S_GLOW, 0, 1); }   // rose sand that rises from your feet
   }
-  if (onGPU) { for (const q of CAST.fly) put(q.c, { recv: 0.35, emis: 0.16, sat: 1, rim: 1.2, glow: 0.45, noao: 1 }); for (const q of CAST.snare) put(q.c, { recv: 0.5, emis: 0.9, sat: 1, rim: 0.4, glow: 1, noao: 1 });
+  if (onGPU) { for (const q of CAST.mon) if (q.m.atkCd > 1) beast(q); for (const q of CAST.fly) put(q.c, { recv: 0.35, emis: 0.16, sat: 1, rim: 1.2, glow: 0.45, noao: 1 }); for (const q of CAST.snare) put(q.c, { recv: 0.5, emis: 0.9, sat: 1, rim: 0.4, glow: 1, noao: 1 });
     for (const q of CAST.shot) put(q.c, { recv: 0.6, emis: 0.8, sat: 1, rim: 0.4, glow: 0.5, noao: 1 }); for (const q of CAST.gemf) put(q.c, { recv: 0.4, emis: 0.9, sat: 1, rim: 0.3, glow: 0.8, noao: 1 }); }
 }
 
@@ -919,7 +919,7 @@ function stage(T, who, x, y, l, r, t, b, sig, every, draw, cost, shade, rim, lan
   const k = near() * DPR, L0 = Math.ceil(l * k), T0 = Math.ceil(t * k), w = L0 + Math.ceil(r * k), h = T0 + Math.ceil(b * k); let c = CELLS.get(who);
   if (!c) { let i = 0; for (let j = 1; j < T.parts; j++) if (partOf(T, j).n < partOf(T, i).n) i = j; CELLS.set(who, c = { T, who, i, at: -9, sig: -1, w: 0, h: 0, L0: 0, T0: 0, X: 0, Y: 0, S: null, ok: false, one: false }); }   // a newcomer joins the part with the fewest
   if (lane !== undefined) c.i = lane; if (c.i >= T.parts) c.i %= T.parts; c.quick = every < T.parts / 30 - 0.004; c.seen = tick; c.x = x; c.y = y; c.t = t; c.draw = draw; c.cost = cost; c.shade = shade; c.stale = false; c.next = [sig, w, h, L0, T0, rim]; const now = c.sig !== sig || c.w !== w || c.h !== h || c.rim !== rim || !c.S;
-  for (const g of c.quick ? T.part : [partOf(T, c.i)]) { if (g.i >= T.parts) continue; g.n++; g.cost += cost; g.every = Math.min(g.every, c.quick ? T.parts / 30 : every); if (now) g.want = c.S ? Math.max(g.want, 1) : 9; } STAGE.push(c); return c;   // whoever is quick is painted with every part of his troupe
+  for (const g of c.quick ? T.part : [partOf(T, c.i)]) { if (g.i >= T.parts) continue; g.n++; g.cost += cost; g.every = Math.min(g.every, c.quick ? T.parts / 30 : every); if (now) g.want = c.S && G.mode !== 'end' && !(T === MEN && (c.sig ^ sig) & 256) ? Math.max(g.want, 1) : 9; } STAGE.push(c); return c;   // whoever is quick is painted with every part of his troupe
 }
 const curtain = () => { STAGE.length = 0; for (const T of ALL) for (const g of T.part) { g.n = g.cost = g.want = 0; g.every = 1; g.go = false; } };
 let stageAt = 0;
@@ -972,18 +972,18 @@ function castOver() {
   if (!L.hideTags) { for (const f of G.fighters) if (f !== pl && seen(f.x, 140)) tag(f); if (pl) tag(pl); }   // yours last: nobody's name covers it
   glow = noop; shadow = noop; scorpionsTones = nightTones; drawPart = 1;
   try {
-    rehearse(); hoops(); trails(); ctx.globalAlpha = 1; for (const c of mon) enter(c);
+    rehearse(); hoops(); trails(); ctx.globalAlpha = 1; for (const c of mon) if (!(c.who.atkCd > 1)) enter(c);
     for (const p of CAST.pick) { const q = turn(p); ctx.globalAlpha = q.a; ctx.drawImage(GEMS.cv, q.i * GEMS.n, 0, GEMS.n, GEMS.n, p.x - q.sz / 2, q.y - q.sz / 2, q.sz, q.sz); } ctx.globalAlpha = 1;   // loose jewels in front of the scorpions: they are what you are here for
-    for (const c of bom) enter(c); for (const c of men) enter(c); if (me) enter(me); else if (pl) drawFighter(pl); ctx.globalAlpha = 1;
+    for (const c of bom) enter(c); for (const c of men) enter(c); if (me) enter(me); else if (pl) drawFighter(pl); for (const c of mon) if (c.who.atkCd > 1) enter(c); ctx.globalAlpha = 1;   // the sting and the fists come down in front of the one they hit
     for (const b of G.flying) bombArt(b.x, b.y, 11.5, 2, b.spin); for (const q of G.snares) fxDrawSnare(q); for (const q of G.shots) fxDrawShot(q); for (const p of G.parts) if (p.gem && !(p.delay > 0)) fxDrawFlyGem(p);
   } finally { glow = g0; shadow = s0; scorpionsTones = tones0; drawPart = 0; }
 }
-const reach = f => { const r = (f.swingT > 0 && (REACH[f.weapon.id] || 84) + 20) || 84; return [r, r, f.bomb ? 134 : 128, f.swingT > 0 ? 52 : 34]; }, looks = f => bits(f.dir > 0, f.grounded, f.stun > 0, f.bomb, f.burrowT > 0, f.ghostT > 0, f.chill > 0, f.onRope, f.inv > 0 && Math.floor(G.clock * 18) % 2, f.swingT > 0, f.aimT > 0, feelWhite(f));   // FEEL
+const reach = f => { const r = (f.swingT > 0 && (REACH[f.weapon.id] || 84) + 20) || 84; return [r, r, f.bomb ? 134 : 128, f.swingT > 0 ? 52 : 34]; }, looks = f => bits(f.dir > 0, f.grounded, f.stun > 0, f.bomb, f.burrowT > 0, f.ghostT > 0, f.chill > 0, f.onRope, G.mode !== 'end' && f.inv > 0 && Math.floor(G.clock * 18) % 2, f.swingT > 0, f.aimT > 0, feelWhite(f));   // FEEL
 const nomad = (f, rim, every) => stage(MEN, f, f.x, f.y, ...reach(f), looks(f), f.swingT > 0 || f.aimT > 0 ? 1 / 30 : every, () => drawFighter(f), 88, q => dusk(q, f.x - 58, f.y - 92, 116, 100, 0.36), rim);   // a rival
 function tag(f) {   // a name tag: a rival's is shaped again only when what it says changes, yours fifteen times a second for the little arrow that bobs over it
   const m = nomadsFx.get(f), row = nomadsTagRow.get(f) || 0, me = f === G.player; if (!m || G.mode !== 'play' || f.burrowT > 0 || f.x < 120 || f.x > WW - 120) { TAGS.push(f); return; }   // against the arena wall the tag stops and its nomad does not
   const u = clamp(10.5 / wide(), 12, 15) / 12, was = m.lift || 0, lift = was + (row - was) * 0.25, y = f.y - 108 - lift * 22 * u;
-  const c = stage(TAGGED, m, f.x, y, me ? 70 : 112, me ? 70 : 112, (me ? 34 : 15) * u, 15 * u, f.jewels * 2 + (f.bomb ? 1 : 0), G.clock - m.popT < 0.22 ? 1 / 30 : me ? 1 / 15 : 1, () => { m.lift = was; drawPart = 2; try { drawFighter(f); } finally { drawPart = 1; } }, 15, null, ''); c.lift = [m, lift]; TAGS.push(c);
+  const c = stage(TAGGED, m, f.x, y, me ? 70 : 112, me ? 70 : 112, (me ? 34 : 15) * u, 15 * u, (f.jewels * 2 + (f.bomb ? 1 : 0)) * 2 + (G.intro > 0 && !G.recount ? 1 : 0), G.clock - m.popT < 0.22 ? 1 / 30 : me ? 1 / 15 : 1, () => { m.lift = was; drawPart = 2; try { drawFighter(f); } finally { drawPart = 1; } }, 15, null, ''); c.lift = [m, lift, tagAlpha(f, y)]; TAGS.push(c);
 }
 // the GPU's light is all behind the cast now. What has to strike in front of it, the streak of a thrust and the burst where a blow lands, is a picture painted once per colour and added on top
 const LUX = new Map();
@@ -995,7 +995,7 @@ function lux(kind, col) {
 }
 function frontLight() {
   const pl = G.player; ctx.globalCompositeOperation = 'lighter';
-  for (const f of G.fighters) { const w = f.weapon; if (!(f.swingT > 0) || w.shot || !(w.id === 'daggers' || w.id === 'hook' || w.id === 'whip')) continue; const u = 1 - f.swingT / f.swingDur, me = f === pl, R = Math.min(w.reach || 74, 150) * 1.05, h = 12 + 10 * (1 - u); ctx.globalAlpha = Math.min(1, (me ? 1.6 : 0.8) * (1 - u * u) * (0.4 + 0.6 * u)); ctx.save(); ctx.translate(f.x + f.dir * R * 0.55, f.y - 27); ctx.scale(f.dir, 1); ctx.drawImage(lux('beam', me ? '#ffd3e2' : f.color), -R * 0.55, -h / 2, R * 1.1, h); ctx.restore(); }
+  for (const f of G.fighters) { const w = f.weapon; if (!(f.swingT > 0) || w.shot || tossing(f) || f.swingT / f.swingDur > 0.76 || !(w.id === 'daggers' || w.id === 'rod' || w.id === 'whip')) continue; const u = 1 - f.swingT / f.swingDur, me = f === pl, R = Math.min(w.reach || 74, 150) * 1.05, h = 12 + 10 * (1 - u); ctx.globalAlpha = Math.min(1, (me ? 1.6 : 0.8) * (1 - u * u) * (0.4 + 0.6 * u)); ctx.save(); ctx.translate(f.x + f.dir * R * 0.55, f.y - 27); ctx.scale(f.dir, 1); ctx.drawImage(lux('beam', me ? '#ffd3e2' : f.color), -R * 0.55, -h / 2, R * 1.1, h); ctx.restore(); }
   for (const p of G.parts) {
     if (p.delay > 0 || p.gem || !(p.k === 'burst' && p.r <= 60 || p.k === 'flash' && p.r <= 40 && !CALM)) continue; const a = clamp(p.life / p.max, 0, 1), R = p.k === 'burst' ? p.r * (0.8 + 0.6 * fxOutCubic(1 - a)) : p.r * 1.7; ctx.globalAlpha = Math.min(1, a * 1.15) * away(p.x, p.y) * (p.k === 'burst' ? 0.9 : 0.75);
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot || 0); ctx.drawImage(lux('star', p.k === 'burst' && fxParseCol(p.color) ? p.color : '#ffd8c4'), -R, -R, R * 2, R * 2); ctx.restore();
@@ -1008,11 +1008,12 @@ function drawBlasts() {   // the body of an explosion, painted after the stone a
     const R = p.r * (0.7 + 0.6 * fxOutCubic(q)), z = a * a * a * (CALM ? 0.4 : 1); wf(p.x, p.y, R * 1.2, R * 1.2, D2.blast, z * 1.35, p.rot, S_STAR, 9, 1); wf(p.x, p.y, R * 0.75, R * 0.75, c, z * 0.9, p.rot + Math.PI / 4, S_STAR, 14, 1); wf(p.x, p.y, R * 1.1, R * 1.1, D2.blast, z * 0.62, 0, S_GLOW, 0, 1); wf(p.x, p.y, 210, 185, D2.blast, a * 0.26, 0, S_GLOW, 0, 1);
   }
 }
+const tossing = f => f.swingDur > 0.156 && f.swingDur < 0.164;   // a bomb leaves the hand: throwBomb() borrows the swing for it, 0.16 s, which no weapon has
 function drawEnergy(t) {
   const pl = G.player;
   for (const f of G.fighters) {   // the arc of a blow, in the light of whoever strikes
-    if (!(f.swingT > 0) || f.weapon.shot) continue; const u = 1 - f.swingT / f.swingDur, me = f === pl, w = f.weapon, R = Math.min(w.reach || 74, 150) * (w.id === 'whip' ? 1 : 1.05), c = me ? D2.player : glc3(f.color), a = (me ? 2.4 : 1.1) * (1 - u * u) * (0.4 + u);
-    if (w.id === 'staff') for (const s of [1, -1]) wf(f.x, f.y - 26, f.dir * s * 66, 60, c, a, f.dir * s * (-1.2 + u * 2.2), S_ARC, 0, 1); else if (w.id === 'daggers' || w.id === 'hook' || w.id === 'whip') wf(f.x + f.dir * R * 0.55, f.y - 27, R * 0.55 * f.dir, 5 + 5 * (1 - u), c, a * 1.2, 0, S_BEAM, 0.9, 1); else wf(f.x + f.dir * 6, f.y - 32, f.dir * R, R * 0.92, c, a, f.dir * (-1.15 + u * 1.75), S_ARC, 0, 1);
+    if (!(f.swingT > 0) || f.weapon.shot || tossing(f)) continue; const u0 = 1 - f.swingT / f.swingDur; if (u0 < 0.24) continue; const u = (u0 - 0.24) / 0.76, me = f === pl, w = f.weapon, R = Math.min(w.reach || 74, 150) * (w.id === 'whip' ? 1 : 1.05), c = me ? D2.player : glc3(f.color), a = (me ? 2.4 : 1.1) * (1 - u * u) * (0.4 + u);
+    if (w.id === 'staff') for (const s of [1, -1]) wf(f.x, f.y - 26, f.dir * s * 66, 60, c, a, f.dir * s * (-1.2 + u * 2.2), S_ARC, 0, 1); else if (w.id === 'daggers' || w.id === 'rod' || w.id === 'whip') wf(f.x + f.dir * R * 0.55, f.y - 27, R * 0.55 * f.dir, 5 + 5 * (1 - u), c, a * 1.2, 0, S_BEAM, 0.9, 1); else wf(f.x + f.dir * 6, f.y - 32, f.dir * R, R * 0.92, c, a, f.dir * (w.id === 'sickle' ? 0.6 - u * 1.75 : -1.15 + u * 1.75), S_ARC, 0, 1);
   }
   for (const b of G.flying) { const d = Math.hypot(b.vx, b.vy) || 1; wf(b.x - b.vx / d * 26, b.y - b.vy / d * 26, 30, 7, D2.fuse, 1.1, Math.atan2(b.vy, b.vx), S_BEAM, 1, 1); }
   for (const p of G.pickups) { const ph = (G.clock + p.bob * 0.2) * 1.4, i = Math.floor(ph) % 3, q = ph - Math.floor(ph), k = Math.sin(q * Math.PI), gy = p.y - 14; if (k > 0.05) wf(p.x + (i === 0 ? 9 : i === 1 ? -10 : 3), gy + (i === 0 ? -9 : i === 1 ? -3 : 9), 7 * k, 7 * k, [1, 0.9, 0.95], 1.5, q * 1.2, S_STAR, 26, 1);
@@ -1095,7 +1096,7 @@ function overlay() {   // the cast, then what must stay crisp and unlit: aim, he
   if (!L.castGL) { castOver(); frontLight(); }
   if (G.mode === 'play' && !(G.intro > 0)) bombDrawAim(pl);
   for (const b of G.flying) if (b.land) { const k = 0.75 + 0.25 * Math.sin(t * 22); ctx.globalAlpha = 0.8; ctx.setLineDash([8, 6]); ctx.lineCap = 'butt'; ctx.beginPath(); ctx.ellipse(b.lx, b.ly + 1, b.R * 0.96, b.R * 0.2, 0, 0, TAU); ctx.lineWidth = 2.4; ctx.strokeStyle = '#ff8a5c'; ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.globalAlpha = 0.9 * k; ctx.fillStyle = '#ff5a3c'; ctx.beginPath(); ctx.ellipse(b.lx, b.ly + 1, 9 * k, 3 * k, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
-  drawPart = 2; try { const sight = W / SCALE / 2 + 60; for (const m of G.monsters) if (Math.abs(m.x - G.cam.x) < sight) drawMonster(m); if (!L.hideTags) { if (L.castGL) { for (const f of G.fighters) if (f !== pl) drawFighter(f); } else for (const f of TAGS) { if (f.draw) { if (!f.stale) f.lift[0].lift = f.lift[1]; enter(f); } else drawFighter(f); } if (pl && L.castGL) drawFighter(pl); } } finally { drawPart = 0; }
+  drawPart = 2; try { const sight = W / SCALE / 2 + 60; for (const m of G.monsters) if (Math.abs(m.x - G.cam.x) < sight) drawMonster(m); if (!L.hideTags) { if (L.castGL) { for (const f of G.fighters) if (f !== pl) drawFighter(f); } else for (const f of TAGS) { if (f.draw) { if (!f.stale) f.lift[0].lift = f.lift[1]; ctx.globalAlpha = f.lift[2]; enter(f); ctx.globalAlpha = 1; } else drawFighter(f); } if (pl && L.castGL) drawFighter(pl); } } finally { drawPart = 0; }
   if (missed.length) { drawPart = 1; try { for (const f of missed) { ctx.save(); f(); ctx.restore(); } } finally { drawPart = 0; } }
   for (const p of CAST.pick) { const v = p.v || 1, sz = 9.5 + Math.min(3, v - 1) * 1.5, gy = p.y - 14 + (p.grounded ? Math.sin(p.bob) * 3 : 0);
     if (p.life < JEWEL_FADE) { ctx.globalAlpha = 1; ctx.lineCap = 'butt'; ctx.lineWidth = 2.4; ctx.strokeStyle = '#ff5a3c'; ctx.beginPath(); ctx.arc(p.x, gy, sz + 8, -TAU / 4, -TAU / 4 + TAU * clamp(p.life / JEWEL_FADE, 0, 1)); ctx.stroke(); ctx.lineCap = 'round'; }
@@ -1122,7 +1123,7 @@ function panelsShow(on) { if (HUD.up !== on && HUD.cv) { HUD.up = on; HUD.cv.sty
 function panels() {
   if (G.mode !== 'play') { panelsShow(false); HUD.at = -9; return; }
   if (!HUD.cv) { HUD.cv = document.createElement('canvas'); HUD.cv.id = 'hud'; HUD.cv.setAttribute('aria-hidden', 'true'); HUD.cv.style.cssText = 'position:fixed;left:0;top:0;display:none;pointer-events:none'; cv.after(HUD.cv); HUD.x = HUD.cv.getContext('2d'); }
-  const t = G.clock, d = deviceDpr(), last = G.time <= 10, tall = G.intro > 0, loud = tall || last || !!G.banner, h = Math.min(H, tall ? Math.ceil(H * 0.34 + (H < 480 ? 0 : 26) + 74 + (typeof HUD_KH === 'undefined' ? 60 : HUD_KH) + 40) : 212), w = Math.round(W * d), ph = Math.round(h * d), age = t - HUD.at, wait = 1 / (loud || HUD.loud ? 30 : TIERS[L.tier].hud) - 0.004;
+  const t = G.clock, d = deviceDpr(), last = G.time <= 10, tall = G.intro > 0, loud = tall || last || !!G.banner, h = Math.min(H, tall ? Math.ceil(H * 0.34 + (H < 480 ? 0 : 26) + 74 + (typeof HUD_KH === 'undefined' ? 60 : HUD_KH) + 40) : 212), w = Math.round(W * d), ph = Math.round(h * d), age = t - HUD.at, wait = 1 / (loud || HUD.loud ? (tall || last || L.tier !== 'low' && L.tier !== 'mini' ? 30 : 18) : TIERS[L.tier].hud) - 0.004;
   let fresh = age < 0 || age > wait && (loud ? !L.stats.men : L.stats.load < 150) || age > wait + 0.04, cd = G.player.strikeCd + G.player.snareCd + G.player.shoeCd; if (cd > HUD.cd + 0.05 && age > 1 / 60) fresh = true; HUD.cd = cd;   // a button you have just used answers at once. Otherwise on one of the lighter frames if there is one: it is the heaviest frame that misses the beat
   if (HUD.cv.width !== w || HUD.cv.height !== ph) { HUD.cv.width = w; HUD.cv.height = ph; HUD.cv.style.width = W + 'px'; HUD.cv.style.height = h + 'px'; fresh = true; }
   if (fresh) {
@@ -1130,7 +1131,7 @@ function panels() {
     ctx = HUD.x; DPR = d; joy.id = null; if (mv) mv.done = true; try { drawHUD(); } finally { ctx = main; DPR = keep; joy.id = id; if (mv) mv.done = done; }
   }
   panelsShow(true); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1;
-  if (last && !tall) { const b = 1 - (G.time - Math.floor(G.time)), a = 0.34 * (1 - hudCubic(b / 0.6)); if (a > 0.01) { ctx.save(); ctx.beginPath(); ctx.rect(0, h, W, H - h); ctx.clip(); ctx.strokeStyle = `rgba(255,90,60,${a.toFixed(3)})`; ctx.lineWidth = 10; ctx.lineJoin = 'round'; ctx.strokeRect(0, 0, W, H); ctx.restore(); } }   // the beating edge, below the strip
+  if (last && !tall) { const b = 1 - (G.time - Math.floor(G.time)), a = CALM ? 0.16 : 0.34 * (1 - hudCubic(b / 0.6)); if (a > 0.01) { ctx.save(); ctx.beginPath(); ctx.rect(0, h, W, H - h); ctx.clip(); ctx.strokeStyle = `rgba(255,90,60,${a.toFixed(3)})`; ctx.lineWidth = 10; ctx.lineJoin = 'round'; ctx.strokeRect(0, 0, W, H); ctx.restore(); } }   // the beating edge, below the strip
   stick(t);
 }
 function stick(t) {   // the thumb's stick, or the ghost of it that shows how: the block of drawHUD(), every frame, under the thumb
@@ -1162,7 +1163,7 @@ function setup() {
   noiseT = gl.createTexture(); bindT(4, noiseT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 256, 256, 0, gl.RGBA, gl.FLOAT, noiseSheet()); gl.generateMipmap(gl.TEXTURE_2D); par(gl.LINEAR, gl.REPEAT, gl.LINEAR_MIPMAP_LINEAR);
   parseLook(); return !gl.isContextLost();
 }
-L.show = on => { glc.style.display = on ? 'block' : 'none'; };
+L.show = on => { glc.style.display = on && pics > 0 ? 'block' : 'none'; };
 L.start = () => { const t0 = performance.now(); try { L.ok = QQ !== '2d' && setup(); if (L.ok && !GOV.log.length) recall(); } catch (e) { console.error('light compositor off:', e.message); L.err = e.message; L.ok = false; } L.stats.setupMs = Math.round(performance.now() - t0); L.show(L.ok && L.on); L.fit(); return L.ok; };
 L.fit = () => { const d = Math.min(window.devicePixelRatio || 1, L.ok && L.on ? TIERS[L.tier].dpr : 2.5); if (DPR !== d) { DPR = d; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); } };   // the 2D layer a little coarser on the lowest tier
 addEventListener('resize', L.fit);
@@ -1172,7 +1173,7 @@ glc.addEventListener('webglcontextrestored', () => { if (L.on || L.auto) L.start
 let die = 0; const roll = () => { die = (die + 0x6D2B79F5) | 0; let t = Math.imul(die ^ (die >>> 15), 1 | die); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 L.draw = () => { const keep = Math.random; die = Math.imul(Math.round(G.clock * 1e4) + 1, 0x9E3779B1); Math.random = roll; try { return picture(); } finally { Math.random = keep; } };
 const picture = () => {   // one picture; true when it was made by the GPU
-  pics++;
+  if (!pics++) L.show(L.ok && L.on);
   if (L.ok && L.on && !gl.isContextLost()) { try { world(); overlay(); if (L.hideHud) panelsShow(false); else panels(); return true; } catch (e) { if (gl && gl.isContextLost()) L.ok = false; else { console.error(e); L.err = String(e.stack || e); L.ok = false; } L.show(false); } }
   panelsShow(false); L.fit(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawWorld(); if (!L.hideHud) drawHUD(); return false;   // fit: the game's own picture at its own sharpness, however we got here
 };

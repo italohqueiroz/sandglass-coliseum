@@ -19,16 +19,17 @@
     opt = opt || {};
     const weakAt = opt.weakAt || (f => f && f.weapon.id === 'hook' ? (f.isBot ? 0.5 : 0.65) : 0.4), phase = opt.phase || (() => -1), rules = opt.rules || (() => true);
     const men = new Map(), nets = new Map(), bolts = new Set(), lying = new Map(), flying = new Map(), list = [], told = [], bitten = [], threw = []; let beasts = [];
-    let mode = '', blasts = 0, introTick = 0, lastTick = 0, intro = 0, gilt = false, player = null, paused = false, clock = 0;
+    let lead = false, leadAt = -9, moved = false, mode = '', blasts = 0, introTick = 0, lastTick = 0, intro = 0, gilt = false, player = null, paused = false, clock = 0;
     const say = (k, o) => { o.k = k; o.me = !!o.f && o.f === player; list.push(o); };
     const half = f => { const p = phase(f); return p < 0 ? -1 : Math.floor(p * 2); };
     const memo = f => ({ x: f.x, y: f.y, g: !!f.grounded, rope: f.onRope, vy: f.vy, top: f.y, walk: 0, climb: 0, stk: f.strikeCd, shoe: f.shoeCd, net: f.snareCd, stun: f.stun, inv: f.inv, jw: f.jewels, ct: f.caught, bm: f.bombed, bomb: !!f.bomb, gt: f.gated, rang: !!f.rangOut, aj: f.airJumps, slam: !!f.slam, sc: f.slamCd || 0, ghost: f.ghostT > 0, bur: f.burrowT > 0, run: 0, runT: -9, plat: f.plat, foot: half(f) });
     const beast = m => ({ m, hp: m.hp, cd: m.atkCd, fl: m.flash, weak: false, mute: 0 });
     function reset(G) {   // a new round, or a scene that was swapped whole: take stock and say nothing
-      men.clear(); nets.clear(); bolts.clear(); lying.clear(); flying.clear(); beasts = []; player = G.player; blasts = G.stat ? G.stat.blasts : 0; lastTick = G.lastTick; gilt = G.scarabDone; clock = G.clock;
+      men.clear(); nets.clear(); bolts.clear(); lying.clear(); flying.clear(); beasts = []; player = G.player; blasts = G.stat ? G.stat.blasts : 0; lastTick = G.lastTick; gilt = G.scarabDone; clock = G.clock; lead = leads(G); leadAt = -9; moved = false;
       for (const f of G.fighters) men.set(f, memo(f)); for (const m of G.monsters) beasts.push(beast(m));
       for (const s of G.snares) nets.set(s, s.owner); for (const b of G.bombs) lying.set(b, b.tele); for (const b of G.flying) flying.set(b, { x: b.x, y: b.y, bat: b.bat });
     }
+    const leads = G => { const p = G.player; if (!p || !(p.jewels > 0)) return false; for (let i = 0; i < G.fighters.length; i++) if (G.fighters[i] !== p && rankCmp(G.fighters[i], p) <= 0) return false; return true; };      // alone at the top, with something in the bag
     const captureLeft = () => { for (let i = 0; i < list.length; i++) if (list[i].k === 'capture' && !list[i].m) return list[i]; return null; }, didCapture = f => { for (let i = 0; i < list.length; i++) if (list[i].k === 'capture' && list[i].f === f) return true; return false; }, blasted = () => { for (let i = 0; i < list.length; i++) if (list[i].blast) return list[i].f; return null; };
     let slammer = null, slamBomb = false, dropped = null, many = null;
 
@@ -63,6 +64,7 @@
       if (s.ghost && !(f.ghostT > 0)) say('shoeoff', { f, id: 'ghost', x: f.x, y: f.y });
       if (s.bur && !(f.burrowT > 0)) say('shoeoff', { f, id: 'burrow', x: f.x, y: f.y });
       if (s.rang && !f.rangOut) say('rang', { f, x: f.x, y: f.y });
+      if (f.jewels !== s.jw || f.caught !== s.ct || f.bombed !== s.bm) moved = true;
       const spent = f.bombed > s.bm; if (s.bomb && !f.bomb && !spent) dropped = f;
       if (f.bomb && !s.bomb) say('bombget', { f, x: f.x, y: f.y });
       if (spent && f.jewels < s.jw) say('spill', { f, x: f.x, y: f.y, n: s.jw - f.jewels });
@@ -120,13 +122,14 @@
       for (let i = 0; i < U.length; i++) { const b = U[i], s = flying.get(b); if (!s) { flying.set(b, { x: b.x, y: b.y, bat: b.bat }); say('throw', { f: b.owner, x: b.x, y: b.y }); } else { if (b.bat && b.bat !== s.bat) say('bat', { f: b.bat, x: b.x, y: b.y, dir: b.vx < 0 ? -1 : 1 }); s.bat = b.bat; s.x = b.x; s.y = b.y; } }
       if (flying.size > U.length) for (const b of flying.keys()) if (!U.includes(b)) { flying.delete(b); say('blast', { x: b.x, y: b.y, by: b.owner, f: null, big: false, hitme: false }); }   // a thrown bomb leaves the air in one way only
       const tally = G.stat ? G.stat.blasts : 0; if (tally > blasts) { let heard = slammer && slamBomb ? 1 : 0; for (const e of list) if (e.k === 'blast') heard++; if (tally > blasts + heard) { const at = dropped || blasted(); if (at) say('blast', { x: at.x, y: at.y - 40, by: dropped, f: null, big: false, hitme: false }); } } blasts = tally;   // thrown point-blank: it burst within the step it was thrown, and was never seen in the air
+      if (moved && G.clock - leadAt > 4) { moved = false; const now = leads(G); if (now !== lead) { lead = now; leadAt = G.clock; say('lead', { f: player, x: player.x, y: player.y, up: now }); } }      // at most once in four seconds: a race of two is not a siren
       if (slammer && slamBomb) say('blast', { x: slammer.x, y: slammer.y - 8, by: slammer, f: null, big: true, hitme: false });
       if (list.length > 1) { let me = false; for (const h of list) if ((h.k === 'hurt' || h.k === 'held') && h.blast && h.me) me = true; if (me) for (const e of list) if (e.k === 'blast') e.hitme = true; }
       return list;
     }
     /* tell({ k: 'hit', f, m, w, x, y, type, dir }): something that is known before the round shows it, such as an online guest's own blow, heard at once instead of after the trip to the host and back.
        The same beast's next loss of health within 0.4 s is then taken as this one, and is not said twice */
-    const tell = e => { told.push(e); if (e.k === 'hit' && e.m) for (const s of beasts) if (s.m === e.m) s.mute = clock + 0.4; };
+    const tell = e => { told.push(e); if (e.k === 'hit' && e.m && !e.numb) for (const s of beasts) if (s.m === e.m) s.mute = clock + 0.4; };
     return { frame, reset, tell, STRIDE };
   }
   root.SandWatch = { create, surface };

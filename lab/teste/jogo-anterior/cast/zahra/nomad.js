@@ -1,13 +1,13 @@
 // Zahra in the game. js/ and art/ are copies of lab/zahra (three lines of js/zahra.js differ, see lab/game/a2/tools/sync-zahra.mjs); this file adds what the lab's sandbox has no need for and the arena does:
 // the rope, a bomb on her head, the throw, the snare, a dash, frost, being dug in, and a strike of its own for each of the eleven weapons that are not her staff.
 // It never edits the lab's pose: it bends the finished channels in pickHead(), the one place the figure passes them on before hair and cloth are hung from them.
+import { DT, part, rest, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
 import { Zahra, HOLD, K, RUN, createFigure } from './js/zahra.js';      // K: figure units (100 tall) to the arena's
 import { C2Renderer } from './js/render.js';
-import { quill, still } from '../quill.js';
-const TAU = Math.PI * 2, DT = 1 / 60;
+import { quill, still } from '../quill.js'; import { lithe, limbs } from '../lithe.js';
+const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const px = 0, py = 1, lean = 2, curl = 3, hx = 4, hy = 5, hr = 6, hp = 7, nfx = 8, nfy = 9, nfr = 10, ffx = 11, ffy = 12, ffr = 13, nhx = 14, nhy = 15, fhx = 16, fhy = 17, st = 18, sq = 19, tw = 20, hold = 21, slide = 22, hip = 23;     // the channels of js/zahra.js
-const spring = (o, k, goal, om) => { const v = k + 'V', w = om * DT, e = 1 / (1 + w + 0.48 * w * w + 0.235 * w * w * w), x = o[k] - goal, t = (o[v] + om * x) * DT; o[v] = (o[v] - om * t) * e; o[k] = goal + (x + t) * e; };      // arrives without overshooting, whatever its speed
 
 // up a rope: she hangs beside it, at arm's length, so it never runs down her face. The far hand is always the high one; hands and feet change over with the distance climbed
 const ASIDE = 16.6;
@@ -24,28 +24,30 @@ const SWING = {
 };
 const END = 1.55;
 
-class Nomad extends Zahra {
+class Nomad extends lithe(Zahra, { tex: 'zahra', torso: 5, stiff: 1 }) {
   constructor(M, img, env) {
-    super(M, img); this.env = env; this.split = true; this.rope = this.ropeV = this.off = this.offV = this.pOff = 0; this.ph = 0; this.up = 0; this.jar = this.jarV = 0; this.aim = 0; this.tossT = 9; this.netT = 9; this.dash = this.dashV = 0; this.sk = 9; this.alt = 0; this.stab = 0; this.real = 'staff'; this.T2 = new Float64Array(24); this.hung = false; this.back = this.backV = 0; this.wasBack = false;
+    super(M, img); this.env = env; this.split = true; this.rope = this.ropeV = this.off = this.offV = this.pOff = 0; this.ph = 0; this.up = 0; this.jar = this.jarV = 0; this.aim = 0; this.tossT = 9; this.netT = 9; this.dash = this.dashV = 0; this.sk = 9; this.alt = 0; this.stab = 0; this.real = 'staff'; this.T2 = new Float64Array(24); this.hung = false; this.side = null; this.back = this.backV = 0; this.wasBack = false;
+    this.x = this.y = this.px = this.py = this.energy = this.ox = this.oy = this.HF = this.HY = this.FA = this.X = this.Y = this.F = this.miss = 0; this.hangs = this.names = this.f = this.rt = this.arcOf = this.climbing = this.R = this.s = this.UI = this.L = this.grip = this.shown = this.starAt = this.force = this.ex = this.dP = this.dev = this.mid = this.wd = this.ab = undefined;      // what is only known later, named here: every figure of a kind then has the same fields in the same order (see chain.js)
   }
   reset(S) { this.real = this.weapon; const f = S.f; this.rope = f.onRope ? 1 : 0; this.off = this.pOff = f.onRope ? ASIDE : 0; this.jar = f.bomb ? 1 : 0; if (this.rope > 0.5) this.weapon = 'staff'; super.reset(S);
     for (const t of this.trail) { t.p = []; t.h = null; t.old = 0; } this.fx.length = 0; this.arcOf = null; this.strikeK = this.sk = this.tossT = this.netT = this.landT = this.jumpT = 9; this.spin = this.pSpin = this.bank = this.pBank = 0; for (const k in this.w) { this.w[k] = k === 'idle' ? 1 : 0; this.wv[k] = 0; } }      // nothing of what went on before, wherever that was
   event(e, S) {
     if (e.k === 'throw') { this.tossT = 0; return; } if (e.k === 'snare') { this.netT = 0; return; }
-    if (e.k === 'strike' && HOLD[this.weapon].kind !== 'plant') { this.sk = 0; this.alt = S.f.stabAlt; return; }
+    if (e.k === 'strike' && HOLD[this.weapon].kind !== 'plant') { this.sk = 0; this.side = null; this.alt = S.f.stabAlt; return; }
     super.event(e, S); if (e.k === 'teleport' || e.k === 'hurt') this.fx.pop();      // the arena has flashes of its own for these
   }
   step(S) {
     const f = S.f, rope = !!f.onRope, x = f.x; this.real = this.weapon; this.f = f;
-    spring(this, 'rope', rope ? 1 : 0, rope ? 34 : 30); this.pOff = this.off; spring(this, 'off', rope ? ASIDE : 0, 26); spring(this, 'jar', f.bomb && f.stun <= 0 ? 1 : 0, 22); spring(this, 'dash', f.dashT > 0 ? 1 : 0, 70);
-    if (rope) { const dy = f.y - this.y, m = Math.abs(dy) < 30 ? dy : 0; this.ph += Math.abs(m) / (59.5 * K); this.up += (clamp(-m / 2.4, -1, 1) - this.up) * 0.2; } else this.up *= 0.8;
+    glide(this.rope, this.ropeV, rope ? 1 : 0, rope ? 34 : 30); this.rope = GO.x; this.ropeV = GO.v; this.pOff = this.off; glide(this.off, this.offV, rope ? ASIDE : 0, 26); this.off = GO.x; this.offV = GO.v; glide(this.jar, this.jarV, f.bomb && f.stun <= 0 ? 1 : 0, 22); this.jar = GO.x; this.jarV = GO.v; glide(this.dash, this.dashV, f.dashT > 0 ? 1 : 0, 70); this.dash = GO.x; this.dashV = GO.v;
+    if (rope) { const dy = f.y - this.y, m = Math.abs(dy) < 30 ? dy : 0; this.ph += Math.abs(m) / (59.5 * K); this.up += (clamp(-m / 2.4, -1, 1) - this.up) * part(0.2); } else this.up *= rest(0.8);
     this.aim = f.bomb && f.aimT > 0 ? 1 - f.aimT / (f.aimLen || 0.26) : 0; this.tossT += DT; this.netT += DT; this.sk += DT / Math.max(0.1, f.swingDur || 0.18);
     this.climbing = this.rope > 0.35; if (this.climbing) this.weapon = 'staff';                                                     // both hands are busy: whatever she carries goes on her back, and the arms are free of any hold
     this.force = f.stun > 0 ? null : this.sk < 1.2 || this.aim > 0 || this.tossT < 0.2 ? 'focus' : null;
     // rivals often give ground with their eyes on whoever they back away from. The lab knows no such thing and would hold the wide stance of a turn while the floor slides by: here her stride runs backwards instead, and she leans away
-    const vx = f.vx, back = f.grounded && !rope && f.stun <= 0 && !f.turning && vx * f.dir < -40; spring(this, 'back', back ? 1 : 0, 30); if (back !== this.wasBack) { this.pvx = -this.pvx; this.wasBack = back; } if (back) { f.vx = -vx; this.phase -= 2 * Math.abs(vx) * DT / (RUN.len * K); if (this.phase < 1) this.phase += 8; }
+    const vx = f.vx, back = f.grounded && !rope && f.stun <= 0 && !f.turning && vx * f.dir < -40; glide(this.back, this.backV, back ? 1 : 0, 30); this.back = GO.x; this.backV = GO.v; if (back !== this.wasBack) { this.pvx = -this.pvx; this.wasBack = back; } if (back) { f.vx = -vx; this.phase -= 2 * Math.abs(vx) * DT / (RUN.len * K); if (this.phase < 1) this.phase += 8; }
     f.x = x - this.off * K * this.face; super.step(S); f.x = x; f.vx = vx; this.weapon = this.real;
   }
+  blow(t, ...a) { if (!this.env.thrift()) { super.blow(t, ...a); return; } if (t.h) { t.p.length = 0; t.h = null; t.al = t.old = 0; } }      // on the lightest tier nobody sees these ribbons: they are not worked out either
   pickHead(P) { this.bend(P); super.pickHead(P); }
   bend(P) {
     const f = this.f, H = HOLD[this.real], plant = H.kind === 'plant'; if (this.back > 0.01) { const k = clamp(this.back); P[lean] -= 0.36 * k; P[hr] += 0.16 * k; P[px] -= 1.6 * k; }
@@ -74,11 +76,13 @@ class Nomad extends Zahra {
     if (W.jab !== undefined) {      // thrust, shot, crack: out and back
       const th = this.env.weaponThrust(e), arm = th * W.jab, far = this.real === 'daggers' && !this.alt; const X = far ? fhx : nhx, Y = far ? fhy : nhy;
       if (this.real === 'whip') { const u = sst(0.18, 0.4, k), an = mix(-2.35, 1.5, u), r = 15.5; P[X] = mix(P[X], Math.sin(an) * r, g); P[Y] = mix(P[Y], -Math.cos(an) * r, g); } else { P[X] += arm * g; P[Y] = mix(P[Y], this.real === 'bow' ? P[Y] : 4.5, g * clamp(Math.abs(th))); }
-      P[st] = near(P[st], a + Math.PI / 2, g); return;
+      this.turn(P, a + Math.PI / 2, g); return;
     }
-    const x = Math.cos(a) * W.r, y = Math.sin(a) * W.r + 1.5; P[nhx] = mix(P[nhx], x, g); P[nhy] = mix(P[nhy], y, g); P[st] = near(P[st], a + Math.PI / 2, g);
+    const x = Math.cos(a) * W.r, y = Math.sin(a) * W.r + 1.5; P[nhx] = mix(P[nhx], x, g); P[nhy] = mix(P[nhy], y, g); this.turn(P, a + Math.PI / 2, g);
     if (H.kind === 'one') { P[fhx] = mix(P[fhx], 8 - 12 * go, g * 0.8); P[fhy] = mix(P[fhy], 10 - 3 * wind, g * 0.8); }      // the other arm swings against it
   }
+  // which way round is the short one is settled as the swing begins and again only while the pose does not show: when a jump turned the pose under a swing that was ending, the short way changed sides and the hook leapt across (found by Odo's joins.mjs)
+  turn(P, to, k) { if (this.side === null || k > 0.98) this.side = Math.round((P[st] - to) / TAU); P[st] = mix(P[st], to + this.side * TAU, k); }
   /* ---------- drawing ---------- */
   draw(R, S, x, y, al, alV) {
     const f = S.f; this.f = f; this.ox = x; this.oy = y; this.arcOf = null; this.weapon = this.climbing ? 'staff' : this.real; const jump = this.pP[st] - this.P[st]; if (Math.abs(jump) > 2.6) this.pP[st] = this.P[st];      // from one strike straight into the next the angle starts again: never drawn halfway
@@ -101,7 +105,7 @@ class Nomad extends Zahra {
   // her wind and the dust of a landing, on the arena itself. The ribbons are two filled shapes each, wide and blue, thin and pale: the lab's texture, cut into bands, showed its cuts
   air(R, over, al) {
     const c = R.c, v = R.off, f = this.f, E = (this.energy || 0) * (this.climbing ? 0.25 : 1); c.setTransform(v.s, 0, 0, v.s, v.x, v.y); c.globalCompositeOperation = 'source-over';
-    for (let i = 0; i < 2; i++) { const t = this.trail[i], q = t.p, n = q.length, e = E * (t.al || 0); if (n < 6 || e < 0.05) continue; let a = 0; while (a < n - 1) { const s = q[a][2] >= 0; let b = a; while (b < n - 1 && q[b][2] >= 0 === s) b++; if ((s && !i && this.airT <= 0 && this.landT > 0.42) === !!over && b - a > 1) { this.wisp2(c, q, a, b, n, i ? 2.1 : 2.7, 'rgb(84,170,246)', 0.62 * e); if (!this.env.thrift()) this.wisp2(c, q, a, b, n, i ? 0.8 : 1.05, 'rgb(222,243,255)', 0.8 * e); } a = Math.max(b, a + 1); } }
+    for (let i = 0; i < 2; i++) { const t = this.trail[i], q = t.p, n = q.length, e = E * (t.al || 0); if (n < 6 || e < 0.05) continue; let a = 0; while (a < n - 1) { const s = q[a][2] >= 0; let b = a; while (b < n - 1 && q[b][2] >= 0 === s) b++; if ((s && !i && this.airT <= 0 && this.landT > 0.42) === !!over && b - a > 1) { this.wisp2(c, q, a, b, n, i ? 2.1 : 2.7, 'rgb(84,170,246)', 0.62 * e); if (!this.env.slow()) this.wisp2(c, q, a, b, n, i ? 0.8 : 1.05, 'rgb(222,243,255)', 0.8 * e); } a = Math.max(b, a + 1); } }
     if (over) for (const e of this.fx) if (e.k === 'puff') {      // a take-off or a landing throws up two little curls of wind
       const k = clamp((e.t + al * DT) / e.d), o = 1 - Math.pow(1 - k, 2.4); c.globalAlpha = (1 - k) * 0.85; c.fillStyle = 'rgb(168,220,252)';
       for (let s = -1; s <= 1; s += 2) { c.beginPath(); for (let side = 1; side >= -1; side -= 2) for (let j = 0; j <= 8; j++) { const u = (side > 0 ? j : 8 - j) / 8, x = e.x + s * (6 + (16 + 26 * o) * u) * e.s, y = e.y - Math.sin(u * 2.6) * 11 * o * e.s - 1.5 + side * 2.4 * (1 - k) * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.1)); if (side > 0 && !j) c.moveTo(x, y); else c.lineTo(x, y); } c.closePath(); c.fill(); } }
@@ -117,16 +121,18 @@ class Nomad extends Zahra {
     const s = this.s; if (!s) return null; const c = Math.cos(s.ha), q = Math.sin(s.ha), aim = this.aim, a = what === 'bomb' ? -1 - 5 * aim : 0, b = what === 'bomb' ? -42.5 - 7 * aim + Math.sin(this.t * 9) * 0.8 : what === 'crown' ? -51 : -22, y = (s.hy + a * q + b * c) * s.ky;
     return [this.X - this.ox + (s.hx + a * c - b * q) * this.F * s.kx, what === 'bomb' ? Math.max(-94, y) : y, s.ha * (this.F < 0 ? -1 : 1)];      // it sits in her hair, not on top of it, and never rises past -94: light.js gives a rival 128 units above his feet, spark and all
   }
+  // both hands and both feet in the picture painted last, from the feet: the pads of the Gecko Soles are drawn there
+  grips() { const s = this.s, J = this.J, L = this.L; if (!s || !L) return null; const at = (h, r) => { const a = Math.atan2(h.y - h.jy, h.x - h.jx); return [this.X - this.ox + (h.x + (r ? Math.cos(a) * r : 1.5)) * this.F * s.kx, (h.y + (r ? Math.sin(a) * r : 2.6)) * s.ky]; }; return [at(J.n, 3.2), at(J.f, 3.2), at(L.n, 0), at(L.f, 0)]; }
   // dug in: the end of her braid, with its gold band, is all that sticks out of the sand
   tip(R, t) { const p = this.M.parts.braid, A = this.M.A, w = p.W / this.S * K, y0 = p.H * 0.70, h = (p.H - y0) / this.S * K, a = Math.sin(t * 9) * 0.22 - 0.35, c = Math.cos(a), q = Math.sin(a), V = new Float32Array(16), I = new Uint16Array([0, 1, 3, 0, 3, 2]); [[-w / 2, 0, 0, y0], [w / 2, 0, p.W, y0], [-w / 2, -h, 0, p.H], [w / 2, -h, p.W, p.H]].forEach(([x, y, u, v], i) => V.set([x * c - y * q, x * q + y * c, (p.x + u) / A, (p.y + v) / A], i * 4)); R.mesh('zahra', V, I, 6, undefined, 1, 1); }
 }
-const near = (from, to, k) => mix(from, to + Math.round((from - to) / TAU) * TAU, k);      // the short way round
 
 export async function load(env) {
-  const Z = await createFigure(), R = new (quill(C2Renderer))(document.createElement('canvas')); Z.upload(R);
+  const Z = await createFigure(), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); alike(Z.M); Z.upload(R);
   // the painting at full size is only for a figure five times as large as the arena ever shows one: let the browser have those 16 MB back. On a phone the half-size copies are never reached either
-  const T = R.tex.zahra; if (T && T.lv && T.lv.length > 2) { T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
+  const T = R.tex.zahra; if (T && T.lv && T.lv.length > 2) { limbs(R, 'zahra', Z.M, env); T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
   await still(R);
+  Z.img = null;      // the painting itself, 16 MB unpacked: nobody asks for it again
   const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); await face.decode().catch(() => {});      // head and shoulders of the portrait (lab/zahra/art/zahra-portrait.webp), for the podium
-  return { R, make: () => new Nomad(Z.M, Z.img, env), face: face.naturalWidth ? face : null };
+  return { R, make: () => new Nomad(Z.M, null, env), face: face.naturalWidth ? face : null };
 }

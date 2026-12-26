@@ -1,9 +1,9 @@
 // Plugs the Nightglass Colossus in as MONSTERS.golem (tier Obsidian, worth 4). See lab/integrate/BEAST-HOOKS.md.
 // js/colossus.js and js/snare.js are the lab's (lab/cast/enemy-obsidian), byte for byte. js/quick.js is the game's: the same figure, one stroke a stone, from the ready-made sheet in art/.
-import { turn } from '../../lean.js'; import { TOP } from './js/colossus.js'; import { loadSheet, Ink, QuickColossus } from './js/quick.js';
+import { turn } from '../../lean.js'; import { TOP } from './js/colossus.js'; import { loadSheet, Ink, QuickColossus, rime } from './js/quick.js';
 const unit = v => v < 0 ? 0 : v > 1 ? 1 : v;
 export async function load(env) {
-  const sheet = await loadSheet(); await turn(); const ink = new Ink(sheet.im); let veil = 0.3;
+  const sheet = await loadSheet(); await turn(); const ink = new Ink(sheet.im); { const c = rime(sheet.im, 0.42); ink.ice = c; if (typeof createImageBitmap === 'function') createImageBitmap(c).then(b => { ink.ice = b; }, () => {}); } let veil = 0.3;
   class Figure {
     constructor() { this.waited = false; this.f = new QuickColossus(sheet); }
     // painted at the full rate only while something would be missed: the fists going up at somebody, the slam and the third of a second after it, a turn, the start of the roar, the light spreading through it. A blow, a shove and a birth the game sees by itself; walking, breathing, fists held high and lowered again read as well at half of it
@@ -14,7 +14,7 @@ export async function load(env) {
     step(S) { this.f.few = env.slow(); this.f.step(S); }                              // it reads blows, bites and turns off S.m by itself
     end(how, S) { this.f.event({ k: how === 'caught' ? 'captured' : 'crumble' }, S); }
     paint(c, S, x, y, a) {
-      const f = this.f; ink.on(c); try { f.body(ink, S, x, y, a, a); } finally { ink.off(); }
+      const f = this.f; ink.on(c); ink.icy = !f.end && f.sp.ice.at(a) > 0.35; try { f.body(ink, S, x, y, a, a); } finally { ink.off(); }
       veil = 0.3 - 0.25 * this.shine();
     }
     shine() { const f = this.f; return unit(Math.max(f.litL, 0.6 * f.hot)); }

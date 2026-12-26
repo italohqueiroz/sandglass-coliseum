@@ -2,7 +2,7 @@
 // The lab's figure already climbs, slings his staff, carries a bomb and throws it. Added here: a strike of its own for each of the eleven weapons that are not his staff, those weapons on his back while he climbs and in his hand under a bomb,
 // a strike with a bomb on his head, the snare, a dash, the step backwards, being dug in. It never edits the lab's pose: it bends the finished channels in pickHead(), the one place the figure passes them on before scarf and cloth are hung from them.
 // This is the nomad the player steers: nothing glows on him and nothing circles him. His sand is dust off his boots, and only while he moves.
-import { DT, TICKS, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
+import { DT, TICKS, stunned, wield, mantle, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
 import { You } from './js/you.js';
 import { HOLD, K, RUN, TAU, C, clamp, mix, sst, loadFigure } from './js/zahra.js';      // K: figure units (100 tall) to the arena's
 import { C2Renderer } from './js/render.js';
@@ -22,10 +22,10 @@ const TUFT = 0.88;                                                              
 const END = 1.55, STAFF_END = 1.66;                                                        // how long a strike is seen, against the game's own swing (1); the staff's is the lab's
 
 class Nomad extends lithe(You, { tex: 'you', torso: 5, stiff: 1 }) {
-  constructor(M, img, env) { super(M, img, 'you'); this.env = env; this.split = true; this.rs = this.rsV = this.prs = this.up = 0; this.held0 = new Float64Array(5); this.dash = this.dashV = 0; this.back = this.backV = 0; this.wasBack = false; this.sk = this.tossT = this.netT = 9; this.alt = 0; this.hung = false; this.loud = false;
+  constructor(M, img, env) { super(M, img, 'you'); this.env = env; this.split = true; this.st0 = 1e9; this.rs = this.rsV = this.prs = this.up = 0; this.held0 = new Float64Array(5); this.dash = this.dashV = 0; this.back = this.backV = 0; this.wasBack = false; this.sk = this.tossT = this.netT = 9; this.alt = 0; this.hung = false; this.loud = false;
     this.f0 = this.x = this.y = this.px = this.py = this.energy = this.th = this.ox = this.oy = this.HF = this.HY = this.FA = this.X = this.Y = this.F = this.miss = 0; this.hangs = this.names = this.f = this.rt = this.arcOf = this.R = this.s = this.UI = this.L = this.grip = this.tu = this.shown = this.half = this.starAt = this.force = this.ex = this.ab = this.tv = this.dev = this.mid = this.wd = undefined;      // what is only known later, named here: every figure of a kind then has the same fields in the same order (see chain.js)
   }
-  reset(S) {      // nothing of what went on before, wherever that was
+  reset(S) { this.st0 = 1e9;      // nothing of what went on before, wherever that was
     const f = S.f, rope = !!f.onRope; this.f = f; this.f0 = f.bomb && f.stun <= 0 ? 1 : 0; super.reset(S);
     for (const t of this.trail) { t.p = []; t.h = null; t.old = 0; t.al = 0; } this.fx.length = 0; this.arcOf = null; this.bombAt = null; this.strikeK = this.sk = this.throwK = this.tossT = this.netT = this.landT = this.jumpT = this.brakeT = 9;
     this.spin = this.pSpin = this.bank = this.pBank = this.give = this.giveV = this.dip = this.dipV = this.nod = this.tall = this.th = this.aim = this.pAim = this.cu = this.energy = this.dash = this.dashV = this.back = this.backV = this.rsV = this.airT = 0; this.wasBack = false; this.pvx = f.vx;
@@ -44,7 +44,7 @@ class Nomad extends lithe(You, { tex: 'you', torso: 5, stiff: 1 }) {
     super.step(S); f.vx = vx; if (this.state === 'idle' || this.state === 'climb') this.energy = Math.max(0, this.energy - 0.1 * TICKS);      // standing or climbing, no sand flies: nothing may circle him
   }
   blow(t, ...a) { if (!this.env.thrift()) { super.blow(t, ...a); return; } if (t.h) { t.p.length = 0; t.h = null; t.al = t.old = 0; } }      // on the lightest tier nobody sees these ribbons: they are not worked out either
-  pickHead(P) { this.bend(P); super.pickHead(P); }
+  pickHead(P) { this.bend(P); const f = this.f, k = HOLD[this.weapon].kind; stunned(P, f, this.w, this.t); mantle(P, f, this.w.climb); wield(this, P, (k === 'one' || k === 'dual') && this.sk >= END && !f.onRope && this.w.climb < 0.4); super.pickHead(P); }
   bend(P) {
     const f = this.f, H = HOLD[this.weapon], plant = H.kind === 'plant', climbs = this.rs > 0.35;
     if (this.back > 0.01) { const k = clamp(this.back); P[lean] -= 0.44 * k; P[hr] += 0.16 * k; P[px] -= 2 * k; }
@@ -66,12 +66,12 @@ class Nomad extends lithe(You, { tex: 'you', torso: 5, stiff: 1 }) {
   }
   // a strike with any weapon but the staff. The game says where the weapon points (weaponAngle: pulled back, a fast arc, past the end and home); his arm goes out along it and his weight follows, onto the foot that is in front
   swingArm(P, k, H) {
-    const W = SWING[this.weapon] || SWING.mace, e = Math.min(1, k), a = this.env.weaponAngle(this.weapon, e), g = sst(-0.05, 0.12, k) * (1 - sst(1.0, END, k)), wind = sst(0, 0.16, k) * (1 - sst(0.2, 0.36, k)), go = sst(0.2, 0.48, k) * (1 - sst(0.9, END, k)), L = W.load;
+    const W = SWING[this.weapon] || SWING.mace, e = Math.min(1, k), a = this.env.weaponAngle(this.weapon, Math.min(e, 0.62)), g = sst(-0.05, 0.12, k) * (1 - sst(0.72, 1.44, k)), wind = sst(0, 0.16, k) * (1 - sst(0.2, 0.36, k)), go = sst(0.2, 0.48, k) * (1 - sst(0.9, END, k)), L = W.load;
     P[lean] += (-0.26 * wind + 0.32 * go) * L; P[px] += (-2.8 * wind + 5 * go) * L; P[tw] += (-0.42 * wind + 0.4 * go) * L; P[hr] -= (-0.1 * wind + 0.14 * go) * L; if (this.f.grounded) P[py] += (0.8 * wind + 3.4 * go) * Math.abs(L);
     if (this.w.idle > 0.6) { P[nfx] += 5 * go * L; P[ffx] -= 4 * go * L; P[nfy] -= 2.6 * wind; }
     if (W.jab !== undefined) {      // thrust, shot, crack: out and back
       const th = this.env.weaponThrust(e), arm = th * W.jab, far = this.weapon === 'daggers' && !this.alt, X = far ? fhx : nhx, Y = far ? fhy : nhy;
-      if (this.weapon === 'whip') { const u = sst(0.18, 0.4, k), an = mix(-2.35, 1.5, u), r = 15.5; P[X] = mix(P[X], Math.sin(an) * r, g); P[Y] = mix(P[Y], -Math.cos(an) * r, g); } else { P[X] += arm * g; P[Y] = mix(P[Y], this.weapon === 'bow' ? P[Y] : 4.5, g * clamp(Math.abs(th))); }
+      if (this.weapon === 'whip') { const u = sst(0.18, 0.4, k), an = mix(-2.35, -4.78, u), r = 15.5; P[X] = mix(P[X], Math.sin(an) * r, g); P[Y] = mix(P[Y], -Math.cos(an) * r, g); } else { P[X] += arm * g; P[Y] = mix(P[Y], this.weapon === 'bow' ? P[Y] : 4.5, g * clamp(Math.abs(th))); }
       P[st] = near(P[st], a + Math.PI / 2, g); return;
     }
     P[nhx] = mix(P[nhx], Math.cos(a) * W.r, g); P[nhy] = mix(P[nhy], Math.sin(a) * W.r + 1.5, g); P[st] = near(P[st], a + Math.PI / 2, g);
@@ -139,11 +139,11 @@ class Nomad extends lithe(You, { tex: 'you', torso: 5, stiff: 1 }) {
 const QUAD = new Uint16Array([0, 1, 3, 0, 3, 2]);
 
 export async function load(env) {
-  const Y = await loadFigure(You, '../art/', 'you'), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); alike(Y.M); Y.upload(R);
+  const Y = await loadFigure(You, '../art/', 'you', env.scale() < 2.6 ? 'atlas-half.webp' : 'atlas.webp'), R = new (quill(C2Renderer))(document.createElement('canvas')); await env.quiet(); await turn(); alike(Y.M); Y.upload(R);
   // the painting at full size is only for a figure five times as large as the arena ever shows one: let the browser have those 16 MB back. On a phone the half-size copies are never reached either
   const T = R.tex.you; if (T && T.lv && T.lv.length > 2) { limbs(R, 'you', Y.M, env); T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
   await still(R);
   Y.img = null;      // the painting itself, 16 MB unpacked: nobody asks for it again
-  const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); await face.decode().catch(() => {});      // head and shoulders, painted once from this same atlas (lab/integrate/you/tools/face.mjs), for the podium
-  return { R, make: () => new Nomad(Y.M, null, env), face: face.naturalWidth ? face : null };
+  const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); face.decode().catch(() => {});      // head and shoulders, painted once from this same atlas (lab/integrate/you/tools/face.mjs), for the podium
+  return { R, make: () => new Nomad(Y.M, null, env), get face() { return face.naturalWidth ? face : null; } };
 }

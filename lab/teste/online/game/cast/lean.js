@@ -30,6 +30,26 @@ export const on = L => L[ia] * wa + L[ib] * wb + L[ic] * wc + L[id] * wd, at = (
 // something on its way to goal, critically damped: it arrives without overshooting, whatever its speed. The new place and speed are left in GO
 export const GO = { x: 0, v: 0 }; export function glide(x, v, goal, om) { const w = om * DT, e = 1 / (1 + w + 0.48 * w * w + 0.235 * w * w * w), d = x - goal, t = (v + om * d) * DT; GO.v = (v - om * t) * e; GO.x = goal + (d + t) * e; }
 export const hyp = (a, b) => Math.sqrt(a * a + b * b);       // Math.hypot guards against numbers no figure has, and takes ten times as long
+// The channels all four have in the same place: 0 px, 1 py, 2 lean, 3 curl, 6 and 7 the head, 8 to 10 the near foot (x, y, turn), 11 to 13 the far one, 14 to 17 the hands, 18 the weapon's angle
+// stunned: up he is bent back and trails his limbs, down he falls on his seat with hands and feet in the air, and on the floor he sits it out, swaying. w: the shares of the poses
+const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
+export function stunned(P, f, w, t) {
+  if (!(f.stun > 0)) return; const k = w.hurt;
+  if (!f.grounded && k > 0.02) { const up = cl(-f.vy / 300) * k, dn = cl(f.vy / 330) * k; P[2] -= 0.2 * up + 0.12 * dn; P[3] += 0.12 * dn; P[1] += 2.5 * dn; P[6] += 0.1 * up + 0.16 * dn; P[8] += 3 * dn; P[9] += 4 * up - 9 * dn; P[10] -= 0.35 * dn; P[11] += 4 * dn; P[12] += 6 * up - 7 * dn; P[13] -= 0.25 * dn; P[15] += 5 * up - 11 * dn; P[17] += 6 * up - 9 * dn; }
+  if (f.grounded) { const g = w.land, a = Math.sin(t * 6.4) * g; P[2] += 0.09 * a + 0.05 * g; P[0] += 1.5 * a; P[6] += 0.12 * Math.sin(t * 6.4 + 0.9) * g + 0.06 * g; P[14] += 1.2 * a; P[16] += 1.2 * a; }
+}
+// a weapon carried in one hand turns half a radian a tick at most, always by way of the front: at a take-off it used to hang down behind from one picture to the next. g.st0: where it was, 1e9 when nowhere
+export function wield(g, P, on) {
+  const q = g.st0; if (!on) { g.st0 = 1e9; return; }
+  if (q < 1e8) { let d = P[18] - q; d -= Math.round(d / 6.283185307179586) * 6.283185307179586; if (d < -2.4) d += 6.283185307179586; const m = 0.5 * TICKS; if (d > m) P[18] = q + m; else if (d < -m) P[18] = q - m; } g.st0 = P[18];
+}
+// the end of a climb: the rope ends at the deck, so the hands stay on its edge while the body rises past them, a foot comes up onto it, and he pushes himself over. k: how much of the climbing pose shows. The shoulders hang 56 units over the feet
+export function mantle(P, f, k) {
+  const r = f.onRope, top = r ? (f.y - r.y1) / 0.88 : f.grounded ? 0 : 99; if (top > 82 || k < 0.02) return;
+  const s = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, on = k * s(82, 70, top), up = k * s(48, 12, top), foot = k * s(36, 22, top); P[2] += 0.4 * up; P[1] += 8 * up; P[6] -= 0.12 * up; const y = Math.max(-19, Math.min(17.5, 55 - top - P[1]));      // y: the deck's edge, seen from the shoulder
+  if (P[15] < y) { P[15] += (y - P[15]) * on; P[14] += (12.5 - P[14]) * on; } if (P[17] < y) { P[17] += (y - P[17]) * on; P[16] += (16.5 - P[16]) * on; }
+  P[8] += (9 - P[8]) * foot; P[9] += (-top - P[9]) * foot; P[10] -= P[10] * foot;
+}
 // The parts of an atlas come out of a file, some with a grid, some with a joint: here they all get the same fields in the same order (see chain.js), with room for what lithe.js notes down about each
 export function alike(M) { for (const n in M.parts) { const p = M.parts[n]; M.parts[n] = { x: p.x, y: p.y, W: p.W, H: p.H, ox: p.ox, oy: p.oy, ax: p.ax, ay: p.ay, a0: p.a0, a1: p.a1, grid: p.grid, root: p.root, len: p.len, cut: undefined, foot: undefined, shaft: undefined, ...p }; } return M; }
 export const V = new Float32Array(4 * 400), I = new Uint16Array(6 * 400);

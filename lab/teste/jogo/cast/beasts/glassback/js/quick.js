@@ -23,8 +23,8 @@ function film(art, R, kind, eye, crack, scale) {
 }
 
 export class Pen {
-  constructor() { this.c = null; this.k = 1; this.al = -1; this.a = this.d = 1; this.b = this.f = this.x = this.y = 0; this.kept = new Map(); this.times = new Map(); this.films = new Map(); this.shown = 0; this.calls = 0; this.made = 0; }
-  async ink(art) { this.art = art; const full = half(art.img, 1), a = half(art.img, 0.5); this.lv = await Promise.all([full, a, half(a, 0.5)].map(freeze)); this.white = await freeze(art.white); this.zw = art.white.width / art.img.width; art.img = art.white = null; return this; }      // the shrunk copies stand in for mipmaps
+  constructor() { this.c = null; this.k = 1; this.al = -1; this.a = this.d = 1; this.b = this.f = this.x = this.y = 0; this.kept = new Map(); this.times = new Map(); this.films = new Map(); this.shown = 0; this.calls = 0; this.made = 0; this.icy = false; this.cold = null; }
+  async ink(art) { this.art = art; const full = half(art.img, 1), a = half(art.img, 0.5); this.lv = await Promise.all([full, a, half(a, 0.5)].map(freeze)); { const c = half(a, 1), g = c.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(178,226,255,.55)'; g.fillRect(0, 0, c.width, c.height); this.cold = await freeze(c); } this.white = await freeze(art.white); this.zw = art.white.width / art.img.width; art.img = art.white = null; return this; }      // the shrunk copies stand in for mipmaps
   use(ctx) { const m = ctx.getTransform(); this.at(ctx, m.a, m.b, m.c, m.d, m.e, m.f); ctx.save(); return this; }
   at(ctx, a, b, f, d, x, y) { this.c = ctx; this.a = a; this.b = b; this.f = f; this.d = d; this.x = x; this.y = y; this.k = Math.sqrt(a * a + b * b); this.al = -1; }
   done() { this.c.restore(); }
@@ -57,8 +57,8 @@ export class QuickGlass extends Glassback {
     super.draw(R, S, x, y, al, alV, UI);
   }
   rect(m, x0, y0, x1, y1, u0, v0, u1, v1, alpha, tex) {
-    const R = this.R, w = u1 - u0, h = v1 - v0, kx = (x1 - x0) / w, ky = (y1 - y0) / h, a = alpha * this.fade, l = R.level(m, kx), g = 1 << l; this.n++;
-    if (l) R.blit(R.lv[l], m, x0, y0, kx * g, ky * g, u0 / g, v0 / g, w / g, h / g, a); else R.blit(R.lv[0], m, x0, y0, kx, ky, u0, v0, w, h, a);
+    const R = this.R, w = u1 - u0, h = v1 - v0, kx = (x1 - x0) / w, ky = (y1 - y0) / h, a = alpha * this.fade, l = R.icy ? 1 : R.level(m, kx), g = 1 << l; this.n++;
+    if (l) R.blit(R.icy ? R.cold : R.lv[l], m, x0, y0, kx * g, ky * g, u0 / g, v0 / g, w / g, h / g, a); else R.blit(R.lv[0], m, x0, y0, kx, ky, u0, v0, w, h, a);
     if (this.white > 0.02) { const z = R.zw; R.blit(R.white, m, x0, y0, kx / z, ky / z, u0 * z, v0 * z, w * z, h * z, a * this.white); }
   }
   body(...a) { this.whole = true; try { super.body(...a); } finally { this.whole = false; } }
@@ -68,7 +68,7 @@ export class QuickGlass extends Glassback {
   }
   sand(part, m, level, tilt, alpha) {
     if (!this.whole) { super.sand(part, m, level, tilt, alpha); return; }
-    const ball = part === 'ballSand', crack = ball || this.hurt <= 0.01 ? 0 : this.soft ? 2 : 1, far = this.far, ql = far ? 0.8 : 0.25, qt = far ? 0.06 : 0.02, i = Math.round(level / ql), j = Math.round(tilt / qt), key = ((ball ? 1 : 0) + (far ? 2 : 0) + crack * 4) * 65536 + (i + 128) * 256 + j + 128, R = this.R, kept = R.kept; let q = kept.get(key);
+    const ball = part === 'ballSand', crack = ball || this.hurt <= 0.01 ? 0 : this.soft ? 2 : 1, far = this.far, ql = far ? 0.8 : 0.25, qt = far ? 0.06 : 0.02, i = Math.round(level / ql), j = Math.round(tilt / qt), key = ((ball ? 1 : 0) + (far ? 2 : 0) + crack * 4 + (this.R.icy ? 16 : 0)) * 65536 + (i + 128) * 256 + j + 128, R = this.R, kept = R.kept; let q = kept.get(key);
     if (!q) { const n = (R.times.get(key) || 0) + 1; if (R.times.size > 900) R.times.clear(); R.times.set(key, n); if (n > 5) { R.times.delete(key); q = this.make(part, i * ql, j * qt, crack); kept.set(key, q); if (kept.size > KEEP) kept.delete(kept.keys().next().value); } }      // seen a few times only: it is just passing by, and making a picture costs more than painting it
     if (q) { if (++q.used % 64 === 0) { kept.delete(key); kept.set(key, q); } R.blit(q.im, m, q.x, q.y, 1 / q.s, 1 / q.s, 0, 0, q.w, q.h, alpha * this.fade); if (this.white > 0.02) { if (!q.pale) this.pale(q); R.blit(q.pale, m, q.x, q.y, 2 / q.s, 2 / q.s, 0, 0, q.pale.width, q.pale.height, alpha * this.fade * this.white); } this.shown = !ball; return; }
     this.shown = false; if (ball) super.put('ballBack', this.back); super.sand(part, m, level, tilt, alpha);

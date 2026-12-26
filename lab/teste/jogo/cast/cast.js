@@ -36,7 +36,7 @@ class Actor {
   }
   // back in view after a while: she stands where she is now, hair and cloth hang, and a few steps along her way here set them going
   wake(f, calm) { this.away = false; this.still = this.led = false; this.beat = 9; this.fd = f.dir; this.wait = 0; this.S.calm = calm; this.look(f); this.fig.weapon = f.weapon.id; this.fig.reset(this.S); const m = this.me; for (let i = 5; i > 0; i--) { m.x = f.x - m.vx * DT * i; if (!f.grounded && !f.onRope) m.y = f.y - m.vy * DT * i; this.fig.step(this.S); } this.note(f); }
-  note(f) { const w = this.was; w.g = f.grounded; w.rope = !!f.onRope; w.vy = f.vy; w.alt = f.stabAlt; w.threw = f.threw; w.cuts = f.cuts; w.stun = f.stun; w.net = f.snareCd; }
+  note(f) { const w = this.was; w.g = f.grounded; w.rope = !!f.onRope; w.vy = f.vy; w.alt = f.stabAlt; w.threw = f.threw; w.cuts = f.cuts; w.stun = f.stun; w.net = f.snareCd; w.bur = f.burrowT > 0; }
   // n: how many ticks of the game a step of the figure takes. 2: every second tick is skipped (the nomads take turns at that), unless something has just happened that must show at once. late: one was skipped since the last step
   // hold: this nomad is caught in a blow (impact.js). The rules land a blow on the first tick of a swing, with the weapon still behind the head: the figure snaps to where it touches (up to four steps a tick; touch: how far through the swing that is), then takes none until it is let go. The round knows nothing of it. beat: how far through its swing it is; still: it rests
   step(f, calm, n, hold, touch) {
@@ -51,7 +51,7 @@ class Actor {
     else if (!f.grounded && !f.onRope && f.vy < -120) { if (w.g || w.rope) e.push({ k: 'jump', y: f.y }); else if (f.vy < w.vy - 160) e.push({ k: 'hop' }); }
     if (f.grounded && !w.g && !w.rope && f.cuts === w.cuts) e.push({ k: 'land', v: w.vy });
     if (f.threw !== w.threw) e.push({ k: 'throw' }); else if (f.stabAlt !== w.alt) e.push({ k: 'strike' });
-    if (f.snareCd > w.net + 0.2) e.push({ k: 'snare' });
+    if (f.snareCd > w.net + 0.2) e.push({ k: 'snare' }); if (w.bur && !(f.burrowT > 0) && f.grounded) e.push({ k: 'land', v: 420 });      // out of the sand: he comes up from a crouch
     this.note(f); this.fig.weapon = f.weapon.id; for (const q of e) { this.fig.event(q, this.S); if (q.k === 'strike') { this.beat = 0; this.led = false; } } if (rush && this.beat < touch) this.led = true;
     const m = this.me, gone = DT / Math.max(0.1, f.swingDur || 0.18); let k = !rush ? 1 : this.beat < touch ? 4 : 2; do { if (this.beat < 9) { this.beat += gone; if (this.led) m.swingT = Math.max(0, f.swingDur * (1 - this.beat)); } this.fig.step(this.S); } while (--k > 0 && (this.beat < touch || this.beat > 1.2));   // led: its swing runs ahead of the rules', and what the weapon itself shows (a lash, a spark) goes with it
   }
@@ -60,9 +60,9 @@ class Actor {
 // On low and mini a weapon at rest is a picture: the game's own drawing of it (some eighty strokes, the same every time but for a slow sway) painted once at twice the size it is shown at, laid along +x, and turned from there. A swing is drawn as before
 function racks(env) {
   const draw = env.weapon, kept = new Map(), tool = { on: false };
-  const make = (id, alt) => { const k = 2 * env.scale(), q = { x: -34, y: -34, w: 100, h: 68, k, im: null }, c = document.createElement('canvas'); c.width = Math.ceil(q.w * k); c.height = Math.ceil(q.h * k); const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, -q.x * k, -q.y * k); g.rotate(-env.weaponTilt(id, -1)); draw(g, id, -1, alt, 0); q.im = c; q.w = c.width / k; q.h = c.height / k; if (typeof createImageBitmap === 'function') createImageBitmap(c).then(b => { q.im = b; }, () => {}); return q; };
+  const make = (id, alt) => { const k = 2 * env.scale(), q = { x: -34, y: -34, w: 100, h: 68, k, im: null, g: env.gear() }, c = document.createElement('canvas'); c.width = Math.ceil(q.w * k); c.height = Math.ceil(q.h * k); const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, -q.x * k, -q.y * k); g.rotate(-env.weaponTilt(id, -1)); draw(g, id, -1, alt, 0); q.im = c; q.w = c.width / k; q.h = c.height / k; if (typeof createImageBitmap === 'function') createImageBitmap(c).then(b => { q.im = b; }, () => {}); return q; };
   env.weapon = (c, id, st, alt, t) => {
-    if (!tool.on || st >= 0) { draw(c, id, st, alt, t); return; } const one = id !== 'daggers' ? 0 : alt === 2 ? 2 : alt ? 1 : 0, key = id + one; let q = kept.get(key); if (q && Math.abs(q.k - 2 * env.scale()) > 0.01) q = null; if (!q) kept.set(key, q = make(id, one));
+    if (!tool.on || st >= 0) { draw(c, id, st, alt, t); return; } const one = id !== 'daggers' ? 0 : alt === 2 ? 2 : alt ? 1 : 0, key = id + one; let q = kept.get(key); if (q && Math.abs(q.k - 2 * env.scale()) > 0.01) q = null; if (q && q.g !== env.gear()) q = null; if (!q) kept.set(key, q = make(id, one));
     c.rotate(env.weaponTilt(id, -1) + Math.sin(t * 2.6) * 0.035); c.drawImage(q.im, q.x, q.y, q.w, q.h);
   }; return tool;
 }
@@ -70,8 +70,10 @@ function racks(env) {
 export async function loadCast(env) {
   const tool = racks(env);
   const kits = new Map(), actors = new WeakMap(); let acc = 0;
-  await Promise.all(Object.entries(WHO).map(async ([seat, file]) => { try { const m = await import(file), kit = await m.load(env); kit.brush = new Brush(kit.R); kits.set(+seat, kit); } catch (e) { console.warn('painted nomad ' + seat + ' did not load, the old drawing stays: ' + e.message); } }));
-  const of = f => { let a = actors.get(f); if (a !== undefined) return a; const kit = kits.get(f.id); a = kit ? new Actor(kit, f) : null; actors.set(f, a); return a; };
+  const once = async (seat, file) => { const m = await import(file), kit = await m.load(env); kit.brush = new Brush(kit.R); kits.set(+seat, kit); };
+  const ready = Promise.all(Object.entries(WHO).map(async ([seat, file]) => { for (let n = 0; ; n++) try { await once(seat, n ? file + '?again=' + n : file); return; } catch (e) { if (n === 2) { console.warn('painted nomad ' + seat + ' did not load, the old drawing stays: ' + (e && e.message)); return; } await new Promise(r => setTimeout(r, 1500 * (n + 1))); } }));      // again: a browser hands a module that failed back as failed, unless it is asked for by another name
+  const lost = (f, e, when) => { kits.delete(f.id); actors.set(f, null); console.warn('painted nomad ' + f.id + ' failed (' + when + '), the old drawing stands in: ' + (e && e.stack || e)); };
+  const of = f => { let a = actors.get(f); if (a || a === null && env.live()) return a; const kit = kits.get(f.id); if (!kit) { if (a === undefined && env.live()) actors.set(f, null); return null; } a = new Actor(kit, f); actors.set(f, a); return a; };      // null: he began this stretch of the round in the old drawing and keeps it until the next count
   const ticks = f => env.slow && env.slow(f) ? 2 : 1, set = f => { const n = ticks(f); pace(n); return n; }, part = (a, n) => a.still ? 1 : n > 1 ? ((a.late ? 1 : 0) + env.alpha()) / 2 : env.alpha();      // part: how far the picture lies between the figure's own last two steps
   const seen = f => f.burrowT <= 0 && f.ghostT <= 0;
   // on low and mini that flat shape is a picture too, taken anew fifteen times a second: it is seen for a third of a second, fading. One for each of the four, in the colour asked for last
@@ -90,13 +92,13 @@ export async function loadCast(env) {
   const view = { s: 1, x: 0, y: 0 }, air = (ctx, G, over, half) => { const bare = env.thrift(), light = env.slow(); let on = false;      // bare: on the lightest tier only the sweep of a strike is left of it
     try { for (const f of G.fighters) { const a = of(f); if (!a || !a.fig.air || a.away || !seen(f) || Math.abs(f.x - G.cam.x) > half || bare && !(a.fig.strikeK < 1.3) || light && !stirs(a.fig, over)) continue; if (!on) { on = true; const t = ctx.getTransform(); view.s = t.a; view.x = t.e; view.y = t.f; ctx.save(); } const R = a.kit.R, c = R.c, top = R.top, v = R.view, o = R.off; R.c = R.top = ctx; R.view = R.off = view; const n = set(f); R.coarse(); try { a.fig.air(R, over, part(a, n)); } finally { R.c = c; R.top = top; R.view = v; R.off = o; } } } finally { if (on) ctx.restore(); } };
   return {
-    kits, of,
+    kits, of, ready,
     // at the end of every step of a round, of its count and of a demo. Whoever is well off the screen rests: nobody sees that hair move, and on a phone held upright that is about half of the time
-    step(G, calm) { for (const f of G.fighters) { const a = of(f); if (!a) continue; if (!env.near(f)) { a.away = true; continue; } const n = set(f); if (a.away) a.wake(f, calm); const h = env.hold ? env.hold(f) : 0; a.step(f, calm, n, h, h ? env.contact(f.weapon.id) : 0); } },
+    step(G, calm) { for (const f of G.fighters) { const a = of(f); if (!a) continue; if (!env.near(f)) { a.away = true; continue; } try { const n = set(f); if (a.away) a.wake(f, calm); const h = env.hold ? env.hold(f) : 0; a.step(f, calm, n, h, h ? env.contact(f.weapon.id) : 0); } catch (e) { lost(f, e, 'step'); } } },
     idle(G, dt, calm) { acc = Math.min(acc + dt, 0.1); while (acc >= 1 / 60) { acc -= 1 / 60; this.step(G, calm); } },                    // the title's scene has no steps of its own
     // the body, with the feet at the origin of the present transform. o: { own, wash }
     paint(ctx, f, o) { const a = of(f), k = part(a, set(f)); if ((o.lithe = env.slow()) && !o.own && !o.wash) o.own = ctx.getTransform().a < 2.4;      // low and mini: laid straight down, wherever it is. Only a tint over the whole of it needs a layer, and the shadows between the parts, which there are none of under 2.4 pixels to a unit
-      o.grow = f.swingT > 0 ? Math.max(24, (f.weapon.reach || 0) - 76) : 0; if (a.away) { if (!env.near(f)) return; a.wake(f, a.S.calm); } tool.on = o.lithe; try { a.kit.brush.on(ctx, f.x, f.y, o, R => { a.fig.split = !(o && o.whole) && !(f.ghostT > 0); a.fig.draw(R, a.S, f.x, f.y, k, k); }); } finally { tool.on = false; } },
+      o.grow = f.swingT > 0 ? Math.max(24, (f.weapon.reach || 0) - 76) : 0; if (a.away) { if (!env.near(f)) return; a.wake(f, a.S.calm); } tool.on = o.lithe; try { a.kit.brush.on(ctx, f.x, f.y, o, R => { a.fig.split = !(o && o.whole) && !(f.ghostT > 0); a.fig.draw(R, a.S, f.x, f.y, k, k); }); } catch (e) { lost(f, e, 'draw'); } finally { tool.on = false; } },
     // the same body as one flat colour, its feet at (x, y): what a gate or a fast shoe leaves behind
     shade(ctx, f, x, y, col) { const a = of(f); if (!a) return false; if (env.slow() && ghost(ctx, a, f, x, y, col)) return true; const k = part(a, set(f)); a.kit.brush.on(ctx, 0, 0, { flat: col, lithe: env.slow() }, R => { a.fig.split = true; a.fig.draw(R, a.S, x, y, k, k); }); return true; },
     under: (ctx, G, half) => air(ctx, G, 0, half), over: (ctx, G, half) => air(ctx, G, 1, half),                                   // what flies round a figure: on the arena, never in a cell

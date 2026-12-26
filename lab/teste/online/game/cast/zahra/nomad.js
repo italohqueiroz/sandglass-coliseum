@@ -1,7 +1,7 @@
 // Zahra in the game. js/ and art/ are copies of lab/zahra (three lines of js/zahra.js differ, see lab/game/a2/tools/sync-zahra.mjs); this file adds what the lab's sandbox has no need for and the arena does:
 // the rope, a bomb on her head, the throw, the snare, a dash, frost, being dug in, and a strike of its own for each of the eleven weapons that are not her staff.
 // It never edits the lab's pose: it bends the finished channels in pickHead(), the one place the figure passes them on before hair and cloth are hung from them.
-import { DT, part, rest, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
+import { DT, part, rest, stunned, wield, mantle, turn, glide, GO, alike } from '../lean.js';      // the game: the clock of the figures
 import { Zahra, HOLD, K, RUN, createFigure } from './js/zahra.js';      // K: figure units (100 tall) to the arena's
 import { C2Renderer } from './js/render.js';
 import { quill, still } from '../quill.js'; import { lithe, limbs } from '../lithe.js';
@@ -26,10 +26,10 @@ const END = 1.55;
 
 class Nomad extends lithe(Zahra, { tex: 'zahra', torso: 5, stiff: 1 }) {
   constructor(M, img, env) {
-    super(M, img); this.env = env; this.split = true; this.rope = this.ropeV = this.off = this.offV = this.pOff = 0; this.ph = 0; this.up = 0; this.jar = this.jarV = 0; this.aim = 0; this.tossT = 9; this.netT = 9; this.dash = this.dashV = 0; this.sk = 9; this.alt = 0; this.stab = 0; this.real = 'staff'; this.T2 = new Float64Array(24); this.hung = false; this.side = null; this.back = this.backV = 0; this.wasBack = false;
+    super(M, img); this.env = env; this.split = true; this.st0 = 1e9; this.rope = this.ropeV = this.off = this.offV = this.pOff = 0; this.ph = 0; this.up = 0; this.jar = this.jarV = 0; this.aim = 0; this.tossT = 9; this.netT = 9; this.dash = this.dashV = 0; this.sk = 9; this.alt = 0; this.stab = 0; this.real = 'staff'; this.T2 = new Float64Array(24); this.hung = false; this.side = null; this.back = this.backV = 0; this.wasBack = false;
     this.x = this.y = this.px = this.py = this.energy = this.ox = this.oy = this.HF = this.HY = this.FA = this.X = this.Y = this.F = this.miss = 0; this.hangs = this.names = this.f = this.rt = this.arcOf = this.climbing = this.R = this.s = this.UI = this.L = this.grip = this.shown = this.starAt = this.force = this.ex = this.dP = this.dev = this.mid = this.wd = this.ab = undefined;      // what is only known later, named here: every figure of a kind then has the same fields in the same order (see chain.js)
   }
-  reset(S) { this.real = this.weapon; const f = S.f; this.rope = f.onRope ? 1 : 0; this.off = this.pOff = f.onRope ? ASIDE : 0; this.jar = f.bomb ? 1 : 0; if (this.rope > 0.5) this.weapon = 'staff'; super.reset(S);
+  reset(S) { this.st0 = 1e9; this.real = this.weapon; const f = S.f; this.rope = f.onRope ? 1 : 0; this.off = this.pOff = f.onRope ? ASIDE : 0; this.jar = f.bomb ? 1 : 0; if (this.rope > 0.5) this.weapon = 'staff'; super.reset(S);
     for (const t of this.trail) { t.p = []; t.h = null; t.old = 0; } this.fx.length = 0; this.arcOf = null; this.strikeK = this.sk = this.tossT = this.netT = this.landT = this.jumpT = 9; this.spin = this.pSpin = this.bank = this.pBank = 0; for (const k in this.w) { this.w[k] = k === 'idle' ? 1 : 0; this.wv[k] = 0; } }      // nothing of what went on before, wherever that was
   event(e, S) {
     if (e.k === 'throw') { this.tossT = 0; return; } if (e.k === 'snare') { this.netT = 0; return; }
@@ -48,7 +48,7 @@ class Nomad extends lithe(Zahra, { tex: 'zahra', torso: 5, stiff: 1 }) {
     f.x = x - this.off * K * this.face; super.step(S); f.x = x; f.vx = vx; this.weapon = this.real;
   }
   blow(t, ...a) { if (!this.env.thrift()) { super.blow(t, ...a); return; } if (t.h) { t.p.length = 0; t.h = null; t.al = t.old = 0; } }      // on the lightest tier nobody sees these ribbons: they are not worked out either
-  pickHead(P) { this.bend(P); super.pickHead(P); }
+  pickHead(P) { this.bend(P); const f = this.f, k = HOLD[this.real].kind; stunned(P, f, this.w, this.t); wield(this, P, (k === 'one' || k === 'dual') && this.sk >= END && !this.climbing); super.pickHead(P); }
   bend(P) {
     const f = this.f, H = HOLD[this.real], plant = H.kind === 'plant'; if (this.back > 0.01) { const k = clamp(this.back); P[lean] -= 0.36 * k; P[hr] += 0.16 * k; P[px] -= 1.6 * k; }
     if (this.dash > 0.02 && !this.climbing) { const k = clamp(this.dash), q = [[lean, 0.72], [curl, -0.24], [hp, 0.24], [px, 5], [py, 3], [nfx, -15], [nfy, -8], [nfr, 1.05], [ffx, -7], [ffy, -3], [ffr, 0.7]]; for (const [i, v] of q) P[i] = mix(P[i], v, k * 0.85); if (plant) { P[nhx] = mix(P[nhx], -15, k); P[nhy] = mix(P[nhy], 1, k); } }
@@ -59,7 +59,7 @@ class Nomad extends lithe(Zahra, { tex: 'zahra', torso: 5, stiff: 1 }) {
       if (!this.climbing) { const wob = Math.sin(this.t * 4.3) * 0.7; if (plant) { P[nhx] = mix(P[nhx], mix(-15.5, -12, aim), jar); P[nhy] = mix(P[nhy], mix(4.2, -9, aim) + wob, jar); } else if (H.kind === 'one') { P[fhx] = mix(P[fhx], mix(16, 17, aim), jar); P[fhy] = mix(P[fhy], mix(4, -3, aim) + wob, jar); } }
     }
     this.fling(P, this.tossT / 0.32, 1, plant, H); this.fling(P, this.netT / 0.26, 0.6, plant, H);
-    if (this.rope > 0.002) { const T = this.T2, k = clamp(this.rope); T.set(P); climbPose(T, this.ph, this.up); for (let i = 0; i < 24; i++) if (i !== st) P[i] = mix(P[i], T[i], k); }
+    if (this.rope > 0.002) { const T = this.T2, k = clamp(this.rope); T.set(P); climbPose(T, this.ph, this.up); mantle(T, f, 1); for (let i = 0; i < 24; i++) if (i !== st) P[i] = mix(P[i], T[i], k); }
   }
   // the end of a throw: the bomb, or the net, has left on the tick the game says; the arm that is free follows it through
   fling(P, k, size, plant, H) {
@@ -69,13 +69,13 @@ class Nomad extends lithe(Zahra, { tex: 'zahra', torso: 5, stiff: 1 }) {
   }
   // a strike with any weapon but the staff. The game says where the weapon points (weaponAngle: pulled back, a fast arc, past the end and home); her arm goes out along it and her weight follows
   swingArm(P, k, H) {
-    const W = SWING[this.real] || SWING.mace, e = Math.min(1, k), a = this.env.weaponAngle(this.real, e), g = sst(-0.05, 0.12, k) * (1 - sst(1.0, END, k)), wind = sst(0, 0.16, k) * (1 - sst(0.2, 0.36, k)), go = sst(0.2, 0.48, k) * (1 - sst(0.9, END, k)), L = W.load;
+    const W = SWING[this.real] || SWING.mace, e = Math.min(1, k), a = this.env.weaponAngle(this.real, Math.min(e, 0.62)), g = sst(-0.05, 0.12, k) * (1 - sst(0.72, 1.44, k)), wind = sst(0, 0.16, k) * (1 - sst(0.2, 0.36, k)), go = sst(0.2, 0.48, k) * (1 - sst(0.9, END, k)), L = W.load;
     const legs = this.w.idle > 0.6;
     P[lean] += (-0.24 * wind + 0.36 * go) * L; P[px] += (-2.6 * wind + 5 * go) * L; P[tw] += (-0.42 * wind + 0.4 * go) * L; P[hr] -= (-0.1 * wind + 0.14 * go) * L; if (this.f.grounded) P[py] += (0.8 * wind + 3.6 * go) * Math.abs(L);
     if (legs) { P[nfx] -= 4.5 * go * L; P[ffx] += 5 * go * L; P[ffy] -= 2.4 * wind; }
     if (W.jab !== undefined) {      // thrust, shot, crack: out and back
       const th = this.env.weaponThrust(e), arm = th * W.jab, far = this.real === 'daggers' && !this.alt; const X = far ? fhx : nhx, Y = far ? fhy : nhy;
-      if (this.real === 'whip') { const u = sst(0.18, 0.4, k), an = mix(-2.35, 1.5, u), r = 15.5; P[X] = mix(P[X], Math.sin(an) * r, g); P[Y] = mix(P[Y], -Math.cos(an) * r, g); } else { P[X] += arm * g; P[Y] = mix(P[Y], this.real === 'bow' ? P[Y] : 4.5, g * clamp(Math.abs(th))); }
+      if (this.real === 'whip') { const u = sst(0.18, 0.4, k), an = mix(-2.35, -4.78, u), r = 15.5; P[X] = mix(P[X], Math.sin(an) * r, g); P[Y] = mix(P[Y], -Math.cos(an) * r, g); } else { P[X] += arm * g; P[Y] = mix(P[Y], this.real === 'bow' ? P[Y] : 4.5, g * clamp(Math.abs(th))); }
       this.turn(P, a + Math.PI / 2, g); return;
     }
     const x = Math.cos(a) * W.r, y = Math.sin(a) * W.r + 1.5; P[nhx] = mix(P[nhx], x, g); P[nhy] = mix(P[nhy], y, g); this.turn(P, a + Math.PI / 2, g);
@@ -88,11 +88,11 @@ class Nomad extends lithe(Zahra, { tex: 'zahra', torso: 5, stiff: 1 }) {
     const f = S.f; this.f = f; this.ox = x; this.oy = y; this.arcOf = null; this.weapon = this.climbing ? 'staff' : this.real; const jump = this.pP[st] - this.P[st]; if (Math.abs(jump) > 2.6) this.pP[st] = this.P[st];      // from one strike straight into the next the angle starts again: never drawn halfway
     try { super.draw(R, S, x - mix(this.pOff, this.off, alV) * K * mix(this.pFace, this.face, alV), y, al, alV); } finally { this.weapon = this.real; }
   }
-  cloth(name, B, F) { if (this.climbing) { this.hung = true; const s = this.s, x = s.cx - 4.5, y = s.cy + 3; if (HOLD[this.real].kind === 'plant') super.staff(x, y, -0.95, 0, -13, 1); else if (!(this.real === 'rang' && this.f.rangOut)) this.held(HOLD[this.real], x + 1, y + 4, -0.95); this.hung = false; } super.cloth(name, B, F); }      // on the rope the weapon hangs across her back: under the cape, and out over the shoulder
+  cloth(name, B, F) { if (this.climbing) { this.hung = true; const s = this.s, u = sst(0.35, 0.96, this.rope), x = mix(this.grip[0], s.cx - 4.5, u), y = mix(this.grip[1], s.cy + 3, u), a0 = this.grip[2], a = mix(a0 - TAU * Math.round((a0 + 0.95) / TAU), -0.95, u); if (HOLD[this.real].kind === 'plant') super.staff(x, y, a, 0, -13 * u, 1); else if (!(this.real === 'rang' && this.f.rangOut)) this.held(HOLD[this.real], x + u, y + 4 * u, a); this.hung = false; } super.cloth(name, B, F); }      // on the rope the weapon hangs across her back: under the cape, and out over the shoulder
   staff(...a) { if (!this.climbing) super.staff(...a); }
   hand(side, j, name) { super.hand(side, j, this.climbing ? 'hand_grip' : (this.tossT < 0.24 || this.netT < 0.2 || this.jar > 0.5) && name === 'hand_open' ? 'hand_fan' : side === 'n' && HOLD[this.weapon].kind === 'plant' && (this.jar > 0.5 || this.tossT < 0.24 || this.netT < 0.2) && this.sk > 1 && this.strikeK > 1.4 ? 'hand_fan' : name); }
   // the weapons are the game's own drawings, painted by the game at her hand: their grip at the origin, pointing along +x
-  head(P, s, alV) { const H = HOLD[this.real]; if (!this.climbing && this.sk < END && (H.kind === 'one' || H.kind === 'two') && Math.cos(this.grip[2]) > 0.2) { this.held(H, ...this.grip); this.done = true; } super.head(P, s, alV); }      // swung up high, a weapon goes behind her head and not across her face
+  head(P, s, alV) { const H = HOLD[this.real]; if (!this.climbing && this.sk < END && (H.kind === 'one' || H.kind === 'two') && (Math.cos(this.grip[2]) > 0.2 || this.grip[1] < s.ny - 4 || this.sk < 0.5 && Math.sin(this.grip[2]) < -0.3)) { this.held(H, ...this.grip); this.done = true; } super.head(P, s, alV); }      // swung up high, a weapon goes behind her head and not across her face
   held(H, gx, gy, a, second) {
     if (this.done) { this.done = false; return; } const id = this.real, f = this.f; if (this.climbing && !this.hung) return; if (id === 'rang' && f.rangOut) return; const s = this.s, R = this.R, c = R.c, v = R.off, dir = this.F < 0 ? -1 : 1, hit = this.sk < 1.02 && f.swingT > 0 && !this.hung, dual = H.kind === 'dual', mine = !dual || (!!second === !this.alt), e = hit && mine ? clamp(1 - f.swingT / (f.swingDur || 0.14)) : -1;
     c.save(); c.setTransform(v.s, 0, 0, v.s, v.x, v.y); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.translate(this.X + gx * this.F * s.kx, this.Y + gy * s.ky); c.scale(dir * (this.hung ? 1 : this.FA || 1), 1); c.rotate(a - Math.PI / 2 - this.env.weaponTilt(id, e));
@@ -124,15 +124,15 @@ class Nomad extends lithe(Zahra, { tex: 'zahra', torso: 5, stiff: 1 }) {
   // both hands and both feet in the picture painted last, from the feet: the pads of the Gecko Soles are drawn there
   grips() { const s = this.s, J = this.J, L = this.L; if (!s || !L) return null; const at = (h, r) => { const a = Math.atan2(h.y - h.jy, h.x - h.jx); return [this.X - this.ox + (h.x + (r ? Math.cos(a) * r : 1.5)) * this.F * s.kx, (h.y + (r ? Math.sin(a) * r : 2.6)) * s.ky]; }; return [at(J.n, 3.2), at(J.f, 3.2), at(L.n, 0), at(L.f, 0)]; }
   // dug in: the end of her braid, with its gold band, is all that sticks out of the sand
-  tip(R, t) { const p = this.M.parts.braid, A = this.M.A, w = p.W / this.S * K, y0 = p.H * 0.70, h = (p.H - y0) / this.S * K, a = Math.sin(t * 9) * 0.22 - 0.35, c = Math.cos(a), q = Math.sin(a), V = new Float32Array(16), I = new Uint16Array([0, 1, 3, 0, 3, 2]); [[-w / 2, 0, 0, y0], [w / 2, 0, p.W, y0], [-w / 2, -h, 0, p.H], [w / 2, -h, p.W, p.H]].forEach(([x, y, u, v], i) => V.set([x * c - y * q, x * q + y * c, (p.x + u) / A, (p.y + v) / A], i * 4)); R.mesh('zahra', V, I, 6, undefined, 1, 1); }
+  tip(R, t) { const p = this.M.parts.braid, A = this.M.A, w = p.W / this.S * K, y0 = p.H * 0.70, h = (p.H - y0) / this.S * K, a = Math.sin(t * 9) * 0.22 - 0.35, c = Math.cos(a), q = Math.sin(a), V = new Float32Array(16), I = new Uint16Array([0, 1, 3, 0, 3, 2]); [[-w / 2, -8, 0, y0], [w / 2, -8, p.W, y0], [-w / 2, -h - 8, 0, p.H], [w / 2, -h - 8, p.W, p.H]].forEach(([x, y, u, v], i) => V.set([x * c - y * q, x * q + y * c, (p.x + u) / A, (p.y + v) / A], i * 4)); R.mesh('zahra', V, I, 6, undefined, 1, 1); }
 }
 
 export async function load(env) {
-  const Z = await createFigure(), R = new (quill(C2Renderer))(document.createElement('canvas')); await turn(); alike(Z.M); Z.upload(R);
+  const Z = await createFigure(undefined, env.scale() < 2.6 ? 'atlas-half.webp' : 'atlas.webp'), R = new (quill(C2Renderer))(document.createElement('canvas')); await env.quiet(); await turn(); alike(Z.M); Z.upload(R);
   // the painting at full size is only for a figure five times as large as the arena ever shows one: let the browser have those 16 MB back. On a phone the half-size copies are never reached either
   const T = R.tex.zahra; if (T && T.lv && T.lv.length > 2) { limbs(R, 'zahra', Z.M, env); T.lv[0] = T.lv[1]; if (env.scale() < 2.6) { T.lv[0] = T.lv[1] = T.lv[2]; if (T.sh) T.sh[1] = T.sh[2]; } }
   await still(R);
   Z.img = null;      // the painting itself, 16 MB unpacked: nobody asks for it again
-  const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); await face.decode().catch(() => {});      // head and shoulders of the portrait (lab/zahra/art/zahra-portrait.webp), for the podium
-  return { R, make: () => new Nomad(Z.M, null, env), face: face.naturalWidth ? face : null };
+  const face = new Image(); face.src = new URL('./art/face.webp', import.meta.url); face.decode().catch(() => {});      // head and shoulders of the portrait (lab/zahra/art/zahra-portrait.webp), for the podium
+  return { R, make: () => new Nomad(Z.M, null, env), get face() { return face.naturalWidth ? face : null; } };
 }

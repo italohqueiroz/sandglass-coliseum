@@ -13,7 +13,7 @@ const css = document.createElement('style'); css.textContent = `
   .netFace { --cloak: var(--rose); width: 54px; height: 54px; border-radius: 15px; border: 2.5px solid var(--ink); overflow: hidden; display: grid; place-items: end center; background: radial-gradient(90% 80% at 50% 12%, rgba(255,250,240,.75), rgba(255,250,240,0) 70%), var(--cloak); }
   .netFace canvas { width: 60px; height: 60px; display: block; margin-bottom: -2px; }
   .netName { min-width: 0; } .netName label { display: block; font-size: 11px; font-weight: 900; letter-spacing: .06em; color: var(--ink-soft); margin: 0 0 2px 2px; }
-  .netName input { width: 100%; height: 36px; padding: 0 10px; border: 2.5px solid var(--ink); border-radius: 11px; background: #fffdf6; color: var(--ink); font: 900 17px var(--font-text); -webkit-user-select: text; user-select: text; touch-action: manipulation; outline: none; box-shadow: inset 0 2px 0 rgba(58,24,72,.14); }
+  .netName input { width: 100%; height: 44px; padding: 0 10px; border: 2.5px solid var(--ink); border-radius: 11px; background: #fffdf6; color: var(--ink); font: 900 17px var(--font-text); -webkit-user-select: text; user-select: text; touch-action: manipulation; outline: none; box-shadow: inset 0 2px 0 rgba(58,24,72,.14); }
   .netName input:focus { border-color: var(--teal-lo); box-shadow: 0 0 0 3px rgba(47,208,184,.45); } .netName input::placeholder { color: #b39a86; }
   .netKit { position: relative; display: flex; gap: 3px; padding: 4px 5px; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--paper); box-shadow: 0 2px 0 var(--ink); cursor: pointer; }
   .netKit:active { transform: translateY(2px); box-shadow: none; } .netKit canvas { width: 34px; height: 34px; display: block; } .netKit::after { content: ""; position: absolute; inset: -9px; }
@@ -128,6 +128,7 @@ function note(text) { const p = el('p', 'netNote'), s = document.createElementNS
 let thumb = 0, late = false, shown = '';
 box.addEventListener('pointerdown', () => { thumb = performance.now(); }, true);
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (!thumb) return; setTimeout(() => { thumb = 0; if (late) render(); }, 60); }, true);
+let endWait = 0;
 const looks = () => { const R = room; return screen !== 'lobby' ? screen + failWhy + knocks + R.code + R.quick : JSON.stringify([CAST.ready, R.code, R.quick, R.seat, R.host, R.hostSeat, R.cd >= 0, name, G.pick, R.seats.map((s, i) => [s.name, s.bot, s.ready, s.away, s.bot || s.s, s.bot || s.w])]); };
 function render() {
   if (!open || $('gear').classList.contains('show') || G.mode === 'play') return;
@@ -135,7 +136,7 @@ function render() {
     if (thumb && performance.now() - thumb < 4000) { late = true; return; }
     if (looks() === shown) { late = false; if (screen === 'lobby') { room.seats.forEach((s, i) => pingShow(i)); if (room.cd >= 0) card.querySelector('.netStatus').textContent = SCREENS.lobby.words(room.cd); } return; }
   } if (document.activeElement && document.activeElement.id === 'netNameIn' && screen === 'lobby') return;   // never pull the field from under someone typing
-  if (G.mode === 'end' && room.st !== 'lobby' && screen !== 'fail') { showOnly('end'); endText(); return; }
+  if (G.mode === 'end' && room.st !== 'lobby' && screen !== 'fail') { const wait = END.still - (performance.now() - G.endAt); if (wait > 0) { clearTimeout(endWait); endWait = setTimeout(render, wait + 20); return; } showOnly('end'); endText(); return; }
   if (G.mode === 'end') { G.mode = 'menu'; idleScene(); }
   const first = card.dataset.on !== screen, y = box.scrollTop; card.dataset.on = screen; card.textContent = ''; pings.length = 0; late = false; shown = looks(); card.style.animation = first ? '' : 'none'; SCREENS[screen](); showOnly('net'); box.scrollTop = first ? 0 : y;
 }

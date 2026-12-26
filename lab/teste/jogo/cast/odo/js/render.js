@@ -112,7 +112,7 @@ export class C2Renderer {
   texture(name, img, mip, fig) {                    // shrunk copies stand in for mipmaps; the shaded and the all-dark copies are made here once, because Canvas 2D cannot tint while it draws
     const mk = (src, k, f) => { const c = document.createElement('canvas'); c.width = Math.max(1, src.width * k | 0); c.height = Math.max(1, src.height * k | 0); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); if (f) f(x, c); return c; };
     const fill = (mode, col) => (x, c) => { const keep = mode === 'multiply' && mk(c, 1); x.globalCompositeOperation = mode; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); if (keep) { x.globalCompositeOperation = 'destination-in'; x.drawImage(keep, 0, 0); } };
-    const half = fig || img.width >= 1024 ? mk(img, 0.5) : null, T = this.tex[name] = { w: img.width, h: img.height, lv: half ? [img, half, mk(half, 0.5)] : [img] };
+    const half = fig || img.width >= 1024 ? mk(img, fig && img.width === 1024 ? 1 : 0.5) : null, T = this.tex[name] = { w: fig ? 2048 : img.width, h: fig ? 2048 : img.height, lv: half ? [img, half, mk(half, 0.5)] : [img] };
     if (fig) { T.sh = [null, mk(half, 1, fill('multiply', 'rgb(189,186,224)')), mk(T.lv[2], 1, fill('multiply', 'rgb(189,186,224)'))]; T.dk = mk(T.lv[2], 1, fill('source-in', 'rgb(18,10,41)')); }
   }
   begin(view, clear = [0.62, 0.62, 0.64]) { this.view = view; this.stat.tris = this.stat.calls = 0; const c = this.c = this.top; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgb(${clear.map(v => v * 255 | 0)})`; c.fillRect(0, 0, this.cv.width, this.cv.height); this.off = view; }

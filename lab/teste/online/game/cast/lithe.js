@@ -70,7 +70,11 @@ export const lithe = (Fig, o) => class extends Fig {
     const p = this.M.parts[name], im = this.paper(side === 'f'), fa = Math.atan2(j.y - j.jy, j.x - j.jx), a = name === 'hand_grip' ? fa - 0.33 : fa - HALF, S = this.S; this.stiff(this.whole(p, im), im, j.x, j.y, Math.cos(a), Math.sin(a), p.ox / S, p.oy / S); }
   boot(name, j, turn, t) {
     if (!this.R.lithe) return super.boot(name, j, turn, t); const p = this.M.parts[name], im = this.paper(t && t.tint), S = this.S, d = Math.atan2(j.y - j.jy, j.x - j.jx) - HALF, ank = p.oy + p.ay; let q = p.foot, r = p.shaft; if (!q || q.iw !== im.width) { q = p.foot = cut(p, this.M.A, im.width, ank - 2.4 * S, p.H); r = p.shaft = cut(p, this.M.A, im.width, 0, ank - 0.6 * S); }
-    const x0 = (p.ox + p.ax) / S, y0 = ank / S; this.stiff(q, im, j.x, j.y, Math.cos(turn), Math.sin(turn), x0, y0); if (this.legOf === j) { this.legOf = null; this.laid(this.legBent, j); return; } this.stiff(r, im, j.x, j.y, Math.cos(d), Math.sin(d), x0, y0);
+    const x0 = (p.ox + p.ax) / S, y0 = ank / S; if (!this.shod(j, turn, !!(t && t.tint))) this.stiff(q, im, j.x, j.y, Math.cos(turn), Math.sin(turn), x0, y0); if (this.legOf === j) { this.legOf = null; this.laid(this.legBent, j); return; } this.stiff(r, im, j.x, j.y, Math.cos(d), Math.sin(d), x0, y0);
+  }
+  // the shoe he was dealt, on this foot: one stroke, where his own painted foot would be another. far: the leg in shade. false: there is none, and he wears his own
+  shod(j, turn, far) {
+    const W = this.env && this.env.shoes ? this.env.shoes() : null, q = W && this.f ? W.cut[this.f.shoe] : null; if (!q) return false; const S = this.S, o = SHOE, g = this.R.c; o.X = q.X; o.Y = q.Y + (far ? W.down : 0); o.W = q.W; o.H = q.H; o.kx = o.ky = q.k * S; o.tx = q.x * S; o.ty = q.y * S; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; this.stiff(o, W.im, j.x, j.y, Math.cos(turn), Math.sin(turn), 0, 0); return true;
   }
   // a piece along the path in PA, in figure units: row by row, t0 + t1 * ty of its length, e0 and e1 the two edges beside it
   along(p, im, m, t0, t1, e0, e1) {
@@ -137,4 +141,4 @@ export const lithe = (Fig, o) => class extends Fig {
   knife(gx, gy, a, t, sc = 1) { if (!this.R.lithe) return super.knife(gx, gy, a, t, sc); WIDE[0] = WIDE[1] = mix(1, this.FA, Math.abs(Math.sin(a))); this.long(this.M.parts.knife, gx, gy, a, sc, 0, WIDE, t && t.tint); }
   mallet(gx, gy, a, slide = 0, FA = this.FA) { if (!this.R.lithe) return super.mallet(gx, gy, a, slide, FA); gy -= Math.max(0, this.under(gy, a, slide) - this.floor); WIDE[0] = WIDE[1] = FA; this.long(this.M.parts.hammer, gx, gy, a, 1, slide - 2, WIDE); }
 };
-const WIDE = [1, 1];
+const WIDE = [1, 1], SHOE = { X: 0, Y: 0, W: 0, H: 0, kx: 0, ky: 0, tx: 0, ty: 0 };

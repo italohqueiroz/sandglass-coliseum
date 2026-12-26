@@ -11,6 +11,7 @@ const lifelike = (t, s) => { const x = Math.sin(t * 12.9898 + s * 78.233) * 4375
 let art = null;
 export function loadArt(base = '../art/') {
   if (!art) art = (async () => { const u = f => new URL(base + f, import.meta.url), M = await fetch(u('atlas.json')).then(r => r.json()), img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u('atlas.webp'); }); return makeArt(M, img); })();
+  art.catch(() => { art = null; });      // asked for again
   return art;
 }
 export function makeArt(M, img) {                            // the white copy is for the blink of a blow: Canvas 2D cannot tint while it draws
