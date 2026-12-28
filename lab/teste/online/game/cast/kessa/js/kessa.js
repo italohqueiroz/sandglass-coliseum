@@ -1,6 +1,6 @@
 // Kessa in play: painted parts on a bending skeleton. Same atlas format, same skeleton and same calls as Zahra's figure (createFigure, upload, reset, event, step, draw), so the game swaps one for the other with one switch.
 // Reads the simulation, never writes to it. Beyond what the lab's simulation has, it understands the game's own fields when they are there: onRope, bomb, aimT, aimLen, and the events 'throw' and 'strike'
-import { DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
+import { picture, DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
 import { Chain } from '../../chain.js';
 export const K = 0.88; /* the game: her size beside the others (sync-kessa.mjs) */ const TAU = Math.PI * 2, PI = Math.PI;         // figure units (100 tall) to world units
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -15,7 +15,7 @@ const POSE = {
   rise:   [4, -3, 0.16, -0.24,       0.4, -1, -0.2, 0.3,     10.5, -20.5, 0.25,  -13, 2.8, 1.3,     -6.5, 16.6,   12.5, -11.5,  -2.8, 1.07, -0.26, 0.3],   // one knee drawn up, the front knife thrown at the sky, everything else left behind
   apex:   [0.4, -3, 0.42, 0.4,       1.8, 1.8, 0.06, 0,      10.5, -20.5, 0.1,   -2, -18, 0.7,      9.5, 8.6,     13, 7.2,      -2.35, 0.97, 0.14, 2.0],   // rolled into a ball, knees to her chest, the knives crossed in front
   fall:   [-1, -2, 0.44, -0.3,       2.2, 0.6, -0.26, -0.14,  -20, -16, 1.35,    9.5, -9.5, -0.1,   -15.5, -4,      14.8, -9,      -1.3, 1.04, -0.2, 0.6],   // a cat dropped from a roof: belly down, back arched, one leg thrown out behind, both knives wide
-  land:   [0.6, 17.5, 0.84, -0.04,   4.2, 1.4, -0.36, -0.04, -14.5, 0, 0.12,     12, 0, 0,          -14.4, -1,    11, 13.6,     -0.85, 0.86, -0.3, 1.95, 0, 1],   // folded right down over her knees, one knife up behind her like a sting
+  land:   [0.6, 17.5, 0.84, -0.04,   4.2, 1.4, -0.22, -0.04, -14.5, 0, 0.12,     12, 0, 0,          -14.4, -1,    11, 13.6,     -0.85, 0.86, -0.3, 1.95, 0, 1],   // folded right down over her knees, one knife up behind her like a sting
   brake:  [-5, 8.5, -0.1, 0.08,      1.4, 0.6, -0.02, 0,     -8, 0, 0.1,         14.5, 0, -0.25,    -13, 8.5,     15.4, 4,      -1.5, 0.97, 0.1, 0.9, 0, 0.4],
   skid:   [0, 10, 0, 0.02,           0.6, 0.8, 0, 0,         12.5, 0, -0.1,      -12.5, 0, 0.1,     -10, 11,      10, 11,       -2.1, 0.95, 0, 2.1],   // the one stance that is the same on both sides, so the mirror falls where nothing moves
   hurt:   [-3, 0, -0.6, -0.12,       -2, 0.6, -0.24, -0.02,  8, -7, -0.6,        12.5, -13, -0.75,  13, 8.5,      15.5, -2,     -2.6, 1, 0, 1.5],
@@ -65,7 +65,7 @@ function climbPose(o, ph) {
 const END = 1.66;
 function strikePose(o, k, legs, twin, alt) {
   const w = sst(0, 0.13, k) * (1 - sst(0.13, 0.36, k)), g = 1 - Math.pow(1 - clamp((k - 0.1) / 0.5), 2.6), a = sst(0.5, 1.1, k), e = sst(1.0, END, k); let v;
-  const base = (nx, ny, fx, fy, st, tw, sb) => [-3.2 * w + 7.5 * g, 4.8 + 4.4 * g, 0.3 - 0.22 * w + 0.3 * g, -0.13, 3.2, 0.5, -0.12 - 0.1 * g, 0, -14 - 2.5 * g, -1.8 + 1 * g, 0.3 + 0.15 * g, 10.5 + 5.5 * g, 0, 0, nx, ny, fx, fy, st, 1 + 0.03 * w - 0.02 * g, tw, sb, 0, 1.2 * (1 - g)];
+  const base = (nx, ny, fx, fy, st, tw, sb) => [-3.2 * w + 7.5 * g, 4.8 + 4.4 * g, 0.3 - 0.22 * w + 0.3 * g, -0.13, 3.2, 0.5, -0.12 + 0.02 * g, 0, -14 - 2.5 * g, -1.8 + 1 * g, 0.3 + 0.15 * g, 10.5 + 5.5 * g, 0, 0, nx, ny, fx, fy, st, 1 + 0.03 * w - 0.02 * g, tw, sb, 0, 1.2 * (1 - g)];
   if (twin && !alt) { const t = mix(-1.5, 1.62, g), r = mix(12.5, 17.8, g); v = base(Math.sin(t) * r, Math.cos(t) * r + 0.6, mix(15.6, -6, g), mix(7.2, 11, g), -1.2 - 0.25 * w - 3.75 * g - 0.4 * a, 0.5 * g - 0.42 * w, 0.92 + 1.7 * g); }
   else if (twin) { const t = mix(2.7, 1.28, g), r = mix(9, 18, g); v = base(mix(-5, -13.5, g), mix(12.4, 5.5, g), Math.sin(t) * r, Math.cos(t) * r, mix(-2.0, -1.05, g), -0.5 * g + 0.4 * w, mix(-0.35, 2.05, g) + 0.35 * a); }
   else v = base(mix(-10, 15.5, g), mix(-3, 5, g) + 5 * Math.sin(g * PI), 4 - 12 * g, 10, 0.78 + 0.42 * g, 0.3 * g - 0.25 * w, 0);
@@ -115,7 +115,7 @@ const round = (a, r, x, y, o) => { r = (r + hyp(x, y)) / 2; o.x = Math.sin(a) * 
 // the crest at rest, from straight up and backwards: { b, fan: where each blade goes when she faces us, freq, trail }. Stiff: it lies down in the wind of a run and snaps back
 const CREST_N = 5, FANS = [0.1, -0.62, 0.72, -1.2, 1.3];
 export async function createFigure(Q, file = 'atlas.webp') {
-  const pic = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL(f, import.meta.url); }), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
+  const pic = f => picture(new URL(f, import.meta.url)), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
   const [M, img] = await Promise.all([js('../art/atlas.json'), pic('../art/' + file)]), Z = new Kessa(M, img);
   Z.loadWeapons = async R => { if (!Z.WM) { [Z.WM, Z.wimg] = await Promise.all([js('../art/weapons-test.json'), pic('../art/weapons-test.webp')]); } R.texture('weapons', Z.wimg); }; return Z;     // the game's present weapon drawings: only for checking the holds, only when asked for
 }

@@ -1,7 +1,7 @@
 // The Glassback Armadillo in play: MONSTERS.beetle. Rigid painted parts on springs. Reads the monster it stands for, never writes to it, never asks the game for a random number.
 // Same calls as the nomads: upload(R), reset(S), event(e, S), step(S) at a fixed 60 Hz, draw(R, S, x, y, al, alV, UI).
 // S: { m: the monster, foes: [{ x, y, hidden }], calm }. Everything it shows is worked out from m: hp, atkCd, flash, grow, daze, chill, idle, dir, kx, x.
-import { Chain } from '../../../chain.js'; import { SNARE, snareAt, blow } from './snare.js';
+import { Chain } from '../../../chain.js'; import { picture } from '../../../lean.js'; import { SNARE, snareAt, blow } from './snare.js';
 export const K = 0.74, WEAK_AT = 0.4;                        // figure units to world units; the game's own share of health at which it can be snared
 const TAU = Math.PI * 2, DT = 1 / 60, TEX = 'glassback', WHITE = 'glassback.w';
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -10,7 +10,7 @@ const lifelike = (t, s) => { const x = Math.sin(t * 12.9898 + s * 78.233) * 4375
 /* ---------- art: one atlas for the whole herd ---------- */
 let art = null;
 export function loadArt(base = '../art/') {
-  if (!art) art = (async () => { const u = f => new URL(base + f, import.meta.url), M = await fetch(u('atlas.json')).then(r => r.json()), img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u('atlas.webp'); }); return makeArt(M, img); })();
+  if (!art) art = (async () => { const u = f => new URL(base + f, import.meta.url), M = await fetch(u('atlas.json')).then(r => r.json()), img = await picture(u('atlas.webp')); return makeArt(M, img); })();
   art.catch(() => { art = null; });      // asked for again
   return art;
 }

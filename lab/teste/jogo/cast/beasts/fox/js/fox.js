@@ -1,7 +1,7 @@
 // The Noonday Fox in play: painted parts on a bending skeleton. It reads the game's monster and never writes to it, never uses the game's random numbers.
 // Same calls as the nomads' figures: createFigure() -> { upload(R), reset(S), event(e, S), step(S), draw(R, S, x, y, al, alV, UI) }.
 // S: { m: the game's monster, prey: signed distance to the nearest nomad on its tier (+ is ahead of it) or null, soft: isWeak(m), calm: reduced motion }
-import { SNARE, snareAt, blow } from './snare.js'; import { Chain } from '../../../chain.js';
+import { SNARE, snareAt, blow } from './snare.js'; import { Chain } from '../../../chain.js'; import { picture } from '../../../lean.js';
 export const K = 0.74, TOP = 44, CELL = { x: 72, up: 58, down: 30 };      // figure units to world units; how high the ears stand, for the health bar; the box around its feet that holds everything Canvas 2D paints, sand and snare halo included
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
@@ -64,7 +64,7 @@ function gait(o, ph, kind, v) {
 
 /* ---------- loading ---------- */
 export async function createFigure() {
-  const u = f => new URL(f, import.meta.url), [M, img] = await Promise.all([fetch(u('../art/atlas.json')).then(r => r.json()), new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u('../art/atlas.webp'); })]); return new Fox(M, img);
+  const u = f => new URL(f, import.meta.url), [M, img] = await Promise.all([fetch(u('../art/atlas.json')).then(r => r.json()), picture(u('../art/atlas.webp'))]); return new Fox(M, img);
 }
 const FAR = [0.72, 0.68, 0.86], ONE = [1, 1, 1];
 let SEED = 7;

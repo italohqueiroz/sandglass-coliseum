@@ -1,5 +1,5 @@
 // The painted nomads, inside the game. index.html knows only this file (its side: search for CAST there; the guide: lab/game/CAST-HOOKS.md).
-// Each nomad is one line below: the number is the seat in ROSTER, the file is what plugs a figure in. A seat without a line, or whose files do not load, keeps the drawing it has always had.
+// Each nomad is one line below: the number is the row in ROSTER (f.look, not the seat f.id: the player may be any of them), the file is what plugs a figure in. A seat without a line, or whose files do not load, keeps the drawing it has always had.
 const WHO = {
   0: './you/nomad.js',
   1: './zahra/nomad.js',
@@ -72,8 +72,8 @@ export async function loadCast(env) {
   const kits = new Map(), actors = new WeakMap(); let acc = 0;
   const once = async (seat, file) => { const m = await import(file), kit = await m.load(env); kit.brush = new Brush(kit.R); kits.set(+seat, kit); };
   const ready = Promise.all(Object.entries(WHO).map(async ([seat, file]) => { for (let n = 0; ; n++) try { await once(seat, n ? file + '?again=' + n : file); return; } catch (e) { if (n === 2) { console.warn('painted nomad ' + seat + ' did not load, the old drawing stays: ' + (e && e.message)); return; } await new Promise(r => setTimeout(r, 1500 * (n + 1))); } }));      // again: a browser hands a module that failed back as failed, unless it is asked for by another name
-  const lost = (f, e, when) => { kits.delete(f.id); actors.set(f, null); console.warn('painted nomad ' + f.id + ' failed (' + when + '), the old drawing stands in: ' + (e && e.stack || e)); };
-  const of = f => { let a = actors.get(f); if (a || a === null && env.live()) return a; const kit = kits.get(f.id); if (!kit) { if (a === undefined && env.live()) actors.set(f, null); return null; } a = new Actor(kit, f); actors.set(f, a); return a; };      // null: he began this stretch of the round in the old drawing and keeps it until the next count
+  const lost = (f, e, when) => { kits.delete(f.look); actors.set(f, null); console.warn('painted nomad ' + f.id + ' failed (' + when + '), the old drawing stands in: ' + (e && e.stack || e)); };
+  const of = f => { let a = actors.get(f); if (a || a === null && env.live()) return a; const kit = kits.get(f.look); if (!kit) { if (a === undefined && env.live()) actors.set(f, null); return null; } a = new Actor(kit, f); actors.set(f, a); return a; };      // null: he began this stretch of the round in the old drawing and keeps it until the next count
   const ticks = f => env.slow && env.slow(f) ? 2 : 1, set = f => { const n = ticks(f); pace(n); return n; }, part = (a, n) => a.still ? 1 : n > 1 ? ((a.late ? 1 : 0) + env.alpha()) / 2 : env.alpha();      // part: how far the picture lies between the figure's own last two steps
   const seen = f => f.burrowT <= 0 && f.ghostT <= 0;
   // on low and mini that flat shape is a picture too, taken anew fifteen times a second: it is seen for a third of a second, fading. One for each of the four, in the colour asked for last

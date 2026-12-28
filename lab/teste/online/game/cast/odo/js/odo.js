@@ -1,5 +1,5 @@
 // Odo in play: painted parts on a bending skeleton. Reads the simulation, never writes to it. Same calls as Zahra's figure: createFigure(Q), HOLD, and on the figure upload, reset, event, step, draw, weapon.
-import { DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
+import { picture, DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
 import { Chain } from '../../chain.js';
 const TX = 'odo', ARC = 'odo.arc';                       // the names of his textures: every nomad has its own, so four can be on screen
 export const K = 0.88, WIDE = 1.07, TAU = Math.PI * 2;   /* the game: his size beside the others (sync-odo.mjs) */          // figure units (100 tall) to world units; he is drawn a little wider than he was painted, stride and all
@@ -12,7 +12,7 @@ const GOLD = [1, 0.72, 0.3];                             // his energy: sound, s
    channels: pelvis x, y | torso lean, curl | head x, y, roll, pitch | near foot x, y, turn | far foot | near wrist from its shoulder | far wrist | weapon angle | squash | shoulder twist | which hand holds the weapon, 0 near .. 1 far | how far the weapon has slid through the hand | hip twist */
 const N = 24, C = { hip: 23, px: 0, py: 1, lean: 2, curl: 3, hx: 4, hy: 5, hr: 6, hp: 7, nfx: 8, nfy: 9, nfr: 10, ffx: 11, ffy: 12, ffr: 13, nhx: 14, nhy: 15, fhx: 16, fhy: 17, st: 18, sq: 19, tw: 20, hold: 21, slide: 22 };
 const POSE = {
-  idle:   [-5.4, 5.0, 0.25, 0.08,    2.9, 0.9, 0.09, -0.04,  -12.8, 0, 0.03,   3.2, 0, -0.03,     -5.2, 14.6,   13.4, 7.2,    3.06, 1, 0.22, 1, -6.5, 1.6],     // asleep on his feet: the mallet stands on its head in front of him and he leans on the end of the haft
+  idle:   [-5.4, 5.0, 0.25, 0.08,    4.4, 0.9, -0.09, 0.04,  -12.8, 0, 0.03,   3.2, 0, -0.03,     -5.2, 14.6,   13.4, 7.2,    3.06, 1, 0.22, 1, -6.5, 1.6],     // asleep on his feet: the mallet stands on its head in front of him and he leans on the end of the haft
   antic:  [0.4, 13.5, 0.44, 0.12,    1.8, 1.6, 0.05, -0.14, -8.5, 0, 0.12,     7, 0, 0,           -13.5, 6,     -9, 11.5,     3.85, 0.88, 0.1, 1, -4],
   rise:   [2.6, 0.6, 0.3, -0.18,     1.0, -0.8, -0.16, 0.3, 11.5, -15.5, 0.35, -14, 3.0, 1.2,     17, 3.5,      -10.5, 11,    4.1, 1.05, -0.24, 1, -4],        // he throws himself up, the mallet hangs from his arm underneath like an anchor
   apex:   [-0.6, 0.8, 0.06, 0.2,     1.0, 0.9, 0.03, 0.05,  10.5, -16.5, 0.0,  -5, -14.5, 0.85,   12.5, 9.5,    -13.5, 4,     4.85, 0.98, 0.1, 1, -4],          // a ball: knees up, arm round them, the mallet floating out behind
@@ -120,7 +120,7 @@ function ik(ax, ay, bx, by, l1, l2, s, o) {               // joint of two bones 
 const round = (a, r, x, y, o) => { r = (r + hyp(x, y)) / 2; o.x = Math.sin(a) * r; o.y = Math.cos(a) * r; }, swing = (x0, y0, x1, y1, k, o) => round(mix(Math.atan2(x0, y0), Math.atan2(x1, y1), k), mix(hyp(x0, y0), hyp(x1, y1), k), mix(x0, x1, k), mix(y0, y1, k), o);
 
 export async function createFigure(Q, file = 'atlas.webp') {
-  const pic = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL(f, import.meta.url); }), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
+  const pic = f => picture(new URL(f, import.meta.url)), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
   const [M, img] = await Promise.all([js('../art/atlas.json'), pic('../art/' + file)]), Z = new Odo(M, img);
   Z.loadWeapons = async R => { if (!Z.WM) { [Z.WM, Z.wimg] = await Promise.all([js('../art/weapons-test.json'), pic('../art/weapons-test.webp')]); } R.texture('weapons', Z.wimg); }; return Z;     // the game's present weapon drawings: only for checking the holds, only when asked for
 }
@@ -213,8 +213,8 @@ export class Odo {
   // left alone he yawns and stretches, and a while later nods off on the haft and jerks awake. Any order ends it at once
   sleepy(P, dt, still, idle) {
     const t = this.idleT % 11, y = still && !this.calm ? sst(3.2, 3.9, t) * (1 - sst(5.2, 5.8, t)) : 0, z = still ? sst(7.2, 9.4, t) * (1 - sst(9.6, 9.75, t)) : 0; const off = still ? 0.12 : 0.4; this.yawn += clamp(y - this.yawn, -off * TICKS, 0.08 * TICKS); this.doze += clamp(z - this.doze, -off * TICKS, 0.05 * TICKS); const a = this.yawn * idle, b = this.doze * idle;
-    if (a > 0) { const q = sst(0, 1, a), sh = Math.sin(this.t * 34) * 0.12 * sst(0.8, 1, a); if (HOLD[this.weapon].kind === 'haul') { swing(P[C.nhx], P[C.nhy], -13.5 + sh, -15.5, q, PT); P[C.nhx] = PT.x; P[C.nhy] = PT.y + sh; } P[C.lean] -= 0.24 * q; P[C.curl] -= 0.16 * q; P[C.px] += 1.5 * q; P[C.py] -= 2.4 * q; P[C.hr] -= 0.12 * q; P[C.hp] += 0.1 * q; P[C.fhx] += 2 * q; }        // one fist up over his shoulder, back arched; a hand that holds a weapon stays down
-    if (b > 0) { P[C.hr] += 0.2 * b; P[C.hp] -= 0.16 * b; P[C.hy] += 2.6 * b; P[C.hx] += 1.4 * b; P[C.py] += 1.6 * b; P[C.lean] += 0.07 * b; }
+    if (a > 0) { const q = sst(0, 1, a), sh = Math.sin(this.t * 34) * 0.12 * sst(0.8, 1, a); if (HOLD[this.weapon].kind === 'haul') { swing(P[C.nhx], P[C.nhy], -13.5 + sh, -15.5, q, PT); P[C.nhx] = PT.x; P[C.nhy] = PT.y + sh; } P[C.lean] -= 0.24 * q; P[C.curl] -= 0.16 * q; P[C.px] += 1.5 * q; P[C.py] -= 2.4 * q; P[C.hr] -= 0.03 * q; P[C.hp] += 0.03 * q; P[C.fhx] += 2 * q; }        // one fist up over his shoulder, back arched; a hand that holds a weapon stays down
+    if (b > 0) { P[C.hr] += 0.13 * b; P[C.hp] -= 0.1 * b; P[C.hy] += 2.2 * b; P[C.hx] += 1.4 * b; P[C.py] += 1.6 * b; P[C.lean] += 0.07 * b; }
   }
   // with a bomb on his head the free arm goes out for balance; winding up it reaches for the bomb, and follows the throw through
   bombArm(P, dt) { const c = this.carry, a = this.aim; let x = mix(-15, -12, a), y = mix(1.5, -12, a); swing(P[C.nhx], P[C.nhy], x, y, c, PT); P[C.nhx] = PT.x; P[C.nhy] = PT.y; P[C.lean] += (-0.06 - 0.16 * a) * c; P[C.hr] += (Math.sin(this.t * 4.1) * 0.025 - 0.05 * a) * c; P[C.py] += 1.5 * a * c; P[C.hp] += 0.06 * a; }

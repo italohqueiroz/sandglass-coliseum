@@ -318,7 +318,7 @@
         case 'weak': if (me) P('weak', o); break;
         case 'crumble': P('crumble', o); if (!e.extra && E['hit.' + e.w]) P('hit.' + e.w, Object.assign({ g: -3 }, o)); break;
         case 'bite': P('bite.' + e.type, o); break;
-        case 'hurt': if (me) P('hurt', { rate: 1 }); else P('hurt.rival', Object.assign({ rate: THROAT[e.f.id] || 1 }, o)); break;
+        case 'hurt': if (me) P('hurt', { rate: 1 }); else P('hurt.rival', Object.assign({ rate: THROAT[e.f.look] || 1 }, o)); break;
         case 'held': P('held', o); break;
         case 'snare': P('snare', o); break;
         case 'miss': if (me) P('snare.miss', { x: e.x, y: e.y }); break;

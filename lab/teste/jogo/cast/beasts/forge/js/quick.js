@@ -26,7 +26,7 @@ export class Ink {
   // min: the largest size used. 1 on a phone: the full atlas is never opened there (7.7 MB as a picture), half of it is more than a phone can show
   async load(art) {
     if (new Ember(art, { x: 0, y: 0, dir: 1, hp: 1, maxHp: 1, kx: 0, atkCd: 0, grow: 1 }).cur.length !== ORDER.length * F) throw new Error('ember.js has other parts than quick.js');
-    const M = art.M, S = M.S, P = M.parts, h = half(art.img), q0 = half(h.canvas); this.art = art; this.S = S; this.min = 1; this.full = art.img; this.url = art.img.src; this.puffs = 0;
+    const M = art.M, S = M.S, P = M.parts, h = half(art.img), q0 = half(h.canvas); this.art = art; this.S = S; this.min = 1; this.full = art.img; this.url = art.img.src || new URL('../art/ember.webp', import.meta.url).href; this.puffs = 0;
     // trunk and plates at rest, put together at the size a phone uses, under the small atlas
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const T = ['trunk', 'plate2', 'plate1', 'plate0']; for (const n of T) { const p = P[n + '_h']; x0 = Math.min(x0, -p.ox); y0 = Math.min(y0, -p.oy); x1 = Math.max(x1, p.W - p.ox); y1 = Math.max(y1, p.H - p.oy); }
     const W = Math.ceil((x1 - x0) / 4) + 2, H = Math.ceil((y1 - y0) / 4) + 2, top = q0.canvas.height + 2, q = sheet(q0.canvas.width, top + H * 2 + 2); q.drawImage(q0.canvas, 0, 0);

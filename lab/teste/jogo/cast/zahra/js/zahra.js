@@ -1,5 +1,5 @@
 // Zahra in play: painted parts on a bending skeleton. Reads the simulation, never writes to it.
-import { DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
+import { picture, DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
 import { Chain } from '../../chain.js';
 export const K = 0.88, TAU = Math.PI * 2;   /* the game: her size beside the others (sync-zahra.mjs) */                       // figure units (100 tall) to world units
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -9,7 +9,7 @@ const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) =>
 // channels: pelvis x, y | torso lean, curl | head x, y, roll, pitch | near foot x, y, turn | far foot | near wrist from its shoulder | far wrist | staff angle | squash | shoulder twist | which hand holds the staff, 0 near .. 1 far | how far the staff has slid down through the hand | hip twist, against the shoulders
 const N = 24, C = { hip: 23, px: 0, py: 1, lean: 2, curl: 3, hx: 4, hy: 5, hr: 6, hp: 7, nfx: 8, nfy: 9, nfr: 10, ffx: 11, ffy: 12, ffr: 13, nhx: 14, nhy: 15, fhx: 16, fhy: 17, st: 18, sq: 19, tw: 20, hold: 21, slide: 22 };
 const POSE = {
-  idle:   [-2.4, 3, -0.3, 0.34,      2.6, 0.2, -0.17, 0.17,  -12.6, 0, 0.02,    11.6, 0, -0.05,    1.2, 11.2,    16.4, 10.4,   0.18, 1, -0.34, 1, 19.2, 1.6],   // hips pushed out, chest open, one fist on the belt, the staff planted at arm's length: a slant from crown to heel instead of a post
+  idle:   [-2.4, 3, -0.3, 0.34,      0.8, 0.2, 0.07, 0.07,  -12.6, 0, 0.02,    11.6, 0, -0.05,    1.2, 11.2,    16.4, 10.4,   0.18, 1, -0.34, 1, 19.2, 1.6],   // hips pushed out, chest open, one fist on the belt, the staff planted at arm's length: a slant from crown to heel instead of a post
   antic:  [0.5, 10.5, 0.42, 0.1,     1.5, 1, 0.05, -0.12,   -7, 0, 0.12,       5.5, 0, 0,         -14, 5.5,     13, 10.5,     0.72, 0.9, 0.1, 1, 3],
   rise:   [3.4, -2.4, 0.36, -0.22,   1.0, -0.8, -0.2, 0.3,  12.5, -18, 0.35,   -14.5, 3.4, 1.25,  -13.5, 9.5,   14.5, -7.5,   0.3, 1.06, -0.2, 1, 4],   // one long line from the back foot to the head of the staff, thrust up as high as she can reach
   apex:   [-0.6, -2.2, 0.1, 0.2,      1.0, 0.6, 0.04, 0.06,  9.5, -19, 0.0,     -6.5, -16.5, 0.85,  -16, 2.5,     14.6, 8,      1.42, 0.98, -0.1, 1, 1],   // knees drawn up, everything held close: the moment she weighs nothing
@@ -109,7 +109,7 @@ function ik(ax, ay, bx, by, l1, l2, s, o) {               // joint of two bones 
 const round = (a, r, x, y, o) => { r = (r + hyp(x, y)) / 2; o.x = Math.sin(a) * r; o.y = Math.cos(a) * r; }, swing = (x0, y0, x1, y1, k, o) => round(mix(Math.atan2(x0, y0), Math.atan2(x1, y1), k), mix(hyp(x0, y0), hyp(x1, y1), k), mix(x0, x1, k), mix(y0, y1, k), o);
 
 export async function createFigure(Q, file = 'atlas.webp') {
-  const pic = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL(f, import.meta.url); }), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
+  const pic = f => picture(new URL(f, import.meta.url)), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
   const [M, img] = await Promise.all([js('../art/atlas.json'), pic('../art/' + file)]), Z = new Zahra(M, img);
   Z.loadWeapons = async R => { if (!Z.WM) { [Z.WM, Z.wimg] = await Promise.all([js('../art/weapons-test.json'), pic('../art/weapons-test.webp')]); } R.texture('weapons', Z.wimg); }; return Z;     // the game's present weapon drawings: only for checking the holds, only when asked for
 }

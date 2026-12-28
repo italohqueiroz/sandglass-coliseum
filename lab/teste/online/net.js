@@ -345,7 +345,7 @@ class Room {
   constructor(game, ui) { this.game = game; this.ui = ui; this.off(); setInterval(() => this.beat(), 250); }
   off() { this.st = 'off'; this.host = false; this.seat = -1; this.code = ''; this.epoch = 0; this.rid = 0; this.quick = false; this.link = null; this.round = null; this.me = this.door = this.slot = null; this.cd = -1; this.bans = new Set(); this.pend = []; this.seats = this.empty(); this.run = {}; this.cdAt = 0; this.goAt = 0; this.hostId = ''; this.lost = []; this.lookAt = 0; this.looks = 0; this.handed = null; clearTimeout(this.telling); this.telling = 0; this.toldAt = 0; }
   empty() { return Array.from({ length: SEATS }, () => ({ bot: true, name: '', s: 0, w: 0, ready: false, away: false, ping: 0, pid: '', th: '', link: null })); }
-  who() { const p = this.ui.profile(); return { name: cleanName(p.name), s: p.s, w: p.w, tok: this.tok }; }
+  who() { const p = this.ui.profile(); return { name: cleanName(p.name), s: p.s, w: p.w, k: int(p.k, 0, SEATS - 1) ? p.k : 0, tok: this.tok }; }   // k: the nomad, which is the seat, we would like
   humans() { return this.seats.filter(s => !s.bot); }
   say(what, ...a) { this.ui.on(what, ...a); }
   live() { const t = now(); return 1 + this.seats.filter((s, i) => i !== this.seat && s.link && s.link.up && t - s.link.heard < 2000).length; }   // on the host: people who are really here, itself included
@@ -363,8 +363,8 @@ class Room {
     if (slot) this.slot = slot;
     for (let i = 0; !door; i++) { code = newCode(); try { door = await openPeer(NS + code, onConn); } catch (e) { if (e.why !== 'taken' || i > 5) throw e; } }
     if (run !== this.run) { door.destroy(); throw new Fail('left'); }
-    this.door = door; this.code = code; this.host = true; this.seat = 0; this.quick = !!slot; const w = this.who();
-    keepToken(code, w.tok); this.seats = this.empty(); Object.assign(this.seats[0], { bot: false, name: w.name, s: w.s, w: w.w, th: hash(w.tok) }); this.lobbyAt = now(); this.setState('lobby');
+    this.door = door; this.code = code; this.host = true; this.quick = !!slot; const w = this.who(); this.seat = w.k;
+    keepToken(code, w.tok); this.seats = this.empty(); Object.assign(this.seats[w.k], { bot: false, name: w.name || this.game.nomad(w.k), plain: !w.name, s: w.s, w: w.w, th: hash(w.tok) }); this.lobbyAt = now(); this.setState('lobby');
   }
   async ownPeer(run) { if (!this.me || this.me.destroyed) { const p = await openPeer('', l => this.arrive(l)); if (run !== this.run) { p.destroy(); throw new Fail('left'); } this.me = p; } return this.me; }
   async join(code) {   // the host may be away for a moment (sharing the link in another app): keep knocking for a while
@@ -405,7 +405,7 @@ class Room {
         if (yes && this.link === l && run === this.run) { this.link = null; this.code = code; this.seat = seat; } no(new Fail(why));
       };
       const t = setTimeout(() => bad('absent', 'slow'), 7000); l.onClose = why => bad(why === 'gone' ? 'absent' : why);
-      const hi = () => { const w = this.who(); asked = now(); l.send({ t: 'hi', v: PROTO, rules: this.game.rules, name: w.name, s: w.s, w: w.w, tok: w.tok, back: this.seat, rid: this.rid }); };
+      const hi = () => { const w = this.who(); asked = now(); l.send({ t: 'hi', v: PROTO, rules: this.game.rules, name: w.name, s: w.s, w: w.w, k: w.k, tok: w.tok, back: this.seat, rid: this.rid }); };
       const seated = q => {
         if (q.t === 'bye') { bad('absent', 'gone'); return; } this.hear(q); if (run !== this.run) { bad('left'); return; }
         if (this.st === 'dial' || this.st === 'moving') return; clearTimeout(t); l.onSafe = m => this.hear(m); l.onClose = why => { if (this.link === l) this.hostLost(why); }; ok();
@@ -433,12 +433,13 @@ class Room {
   admit(p) {
     const { l, hi: m } = p, no = why => { l.send({ t: 'no', why }); setTimeout(() => l.close('no'), 400); }; this.pend = this.pend.filter(x => x !== p);
     if (m.v !== PROTO || m.rules !== this.game.rules) return no('version');
-    if (typeof m.tok !== 'string' || !/^[0-9a-f]{32}$/.test(m.tok) || !int(m.s, 0, this.game.shoes - 1) || !int(m.w, 0, this.game.weapons - 1)) return no('version');
+    if (typeof m.tok !== 'string' || !/^[0-9a-f]{32}$/.test(m.tok) || !this.game.offers(m.s, m.w)) return no('version');
     const th = hash(m.tok); if (this.bans.has(th)) return no('kick');
     let i = this.seats.findIndex((s, n) => s.th === th && n !== this.seat && (m.back === n || !s.link || !s.link.up || now() - s.link.heard > 1500)), back = i >= 0;   // `back`: the same page returning to its own seat. Without it, two tabs of one browser would throw each other out
+    if (i < 0 && int(m.k, 0, SEATS - 1) && this.seats[m.k].bot && !this.seats[m.k].th) i = m.k;   // the nomad they picked, if nobody has it; else the first free one, and they can still tap another in the room
     if (i < 0) i = this.seats.findIndex(s => s.bot && !s.th); if (i < 0) i = this.seats.findIndex(s => s.bot); if (i < 0) return no('full');
     const s = this.seats[i], playing = this.st === 'play'; if (s.link) { s.link.onClose = () => {}; s.link.close('twice'); }
-    Object.assign(s, { bot: false, name: cleanName(m.name) || this.game.nomad(i), th, pid: l.peer, link: l, away: false, ready: false, ping: 0, q: null, awayAt: 0 }); if (!playing) { s.s = m.s; s.w = m.w; } s.next = { s: m.s, w: m.w };
+    Object.assign(s, { bot: false, name: cleanName(m.name) || this.game.nomad(i), plain: !cleanName(m.name), th, pid: l.peer, link: l, away: false, ready: false, ping: 0, q: null, awayAt: 0 }); if (!playing) { s.s = m.s; s.w = m.w; } s.next = { s: m.s, w: m.w };
     l.onSafe = q => this.ask(i, l, q); l.onFast = (type, r) => { if (type === T_CMD && s.link === l && this.round && this.host) this.round.cmds(i, r); };
     l.onClose = why => { if (s.link === l) this.gone(i, why); };
     l.send({ t: 'yes', seat: i, code: this.code, epoch: this.epoch }); if (back && this.st === 'end' && this.table && m.rid === this.rid) l.send({ t: 'end', rid: this.rid, rows: this.table });   // the round ended while they were cut off: they still get its table
@@ -448,14 +449,14 @@ class Room {
   }
   ask(i, l, m) {   // everything a guest may ask of a host. Anything else is ignored
     const s = this.seats[i]; if (s.link !== l) return;
-    if (m.t === 'gear' && int(m.s, 0, this.game.shoes - 1) && int(m.w, 0, this.game.weapons - 1)) { s.next = { s: m.s, w: m.w }; if (this.st !== 'play') { s.s = m.s; s.w = m.w; } this.tellSoon(); }
+    if (m.t === 'gear' && this.game.offers(m.s, m.w)) { s.next = { s: m.s, w: m.w }; if (this.st !== 'play') { s.s = m.s; s.w = m.w; } this.tellSoon(); }
     else if (m.t === 'ready') { s.ready = !!m.on; this.tellSoon(); }
-    else if (m.t === 'name') { s.name = cleanName(m.name) || this.game.nomad(i); this.tellSoon(); }
+    else if (m.t === 'name') { s.name = cleanName(m.name) || this.game.nomad(i); s.plain = !cleanName(m.name); this.tellSoon(); }
     else if (m.t === 'seat' && int(m.n, 0, 3) && this.st !== 'play') this.move(i, m.n);
     else if (m.t === 'bye') { s.link = null; l.onClose = () => {}; l.close('bye'); this.gone(i, 'bye'); }
   }
   move(i, n) {   // sit at another free seat: that is how a player picks their nomad
-    const a = this.seats[i], b = this.seats[n]; if (!b.bot || b.th) return; this.seats[i] = b; this.seats[n] = a; b.th = ''; if (i === this.seat) this.seat = n;
+    const a = this.seats[i], b = this.seats[n]; if (!b.bot || b.th) return; this.seats[i] = b; this.seats[n] = a; b.th = ''; if (a.plain) a.name = this.game.nomad(n); if (i === this.seat) this.seat = n;   // plain: gave no name and goes by the nomad's, which changes with the seat
     if (a.link) { const l = a.link; l.onSafe = q => this.ask(n, l, q); l.onFast = (type, r) => { if (type === T_CMD && a.link === l && this.round && this.host) this.round.cmds(n, r); }; l.onClose = why => { if (a.link === l) this.gone(n, why); }; l.send({ t: 'yes', seat: n, code: this.code, epoch: this.epoch }); l.send(this.roomMsg()); }
     if (n === this.seat) this.tellAll(); else this.tellSoon();
   }
@@ -532,7 +533,7 @@ class Room {
   async promote(run, was, old, why) {   // this phone runs the round now, from the last thing it was told
     this.alive(run); const last = this.round && this.round.latest, snap = this.handed && !(last && last.tick > this.handed.tick) ? this.handed : last; this.handed = null; this.host = true; const gone = [this.doorName(), this.hostId]; this.epoch++; this.link = null; this.lost = []; if (why !== 'bye') gone.forEach(id => this.miss(id));
     this.seats.forEach((s, i) => { s.link = null; if (i === this.seat) return; if (i === old) { s.bot = true; s.away = false; } else if (!s.bot) { s.away = true; s.awayAt = now(); } });
-    this.hostSeat = this.seat; const w = this.who(); this.seats[this.seat].th = hash(w.tok);
+    this.hostSeat = this.seat; const w = this.who(); Object.assign(this.seats[this.seat], { th: hash(w.tok), plain: !w.name });
     if (was === 'play' && snap) { this.st = 'play'; this.game.adopt(snap, this.seat, this.seats.map(s => ({ name: s.name, bot: s.bot, s: s.s, w: s.w }))); this.round = new HostRound(this, this.game, snap.tick); this.seats.forEach(s => { s.q = null; }); }
     else { this.st = was === 'play' ? 'lobby' : was; this.round = null; if (this.st === 'end') this.cdAt = now() + 20000; if (this.st === 'lobby') this.lobbyAt = now(); }
     this.say('hosting', was === 'play'); this.say('change'); const wait = this.pend; this.pend = []; for (const p of wait) if (p.hi) this.admit(p); else this.pend.push(p);
@@ -581,7 +582,7 @@ class Room {
   /* ----- what a player may ask, wherever they are ----- */
   setGear(s, w) { if (this.host) { const m = this.seats[this.seat]; m.next = { s, w }; if (this.st !== 'play') { m.s = s; m.w = w; } this.tellAll(); } else if (this.link) this.link.send({ t: 'gear', s, w }); }
   setReady(on) { this.said = { on, t: now() }; if (this.host) { this.seats[this.seat].ready = on; this.tellAll(); } else if (this.link) this.link.send({ t: 'ready', on }); }
-  setName(n) { n = cleanName(n); if (this.host) { this.seats[this.seat].name = n || this.game.nomad(this.seat); this.tellAll(); } else if (this.link) this.link.send({ t: 'name', name: n }); }
+  setName(n) { n = cleanName(n); if (this.host) { Object.assign(this.seats[this.seat], { name: n || this.game.nomad(this.seat), plain: !n }); this.tellAll(); } else if (this.link) this.link.send({ t: 'name', name: n }); }
   setSeat(n) { if (this.host) { if (this.st !== 'play') this.move(this.seat, n); } else if (this.link) this.link.send({ t: 'seat', n }); }
 
   /* ----- four times a second ----- */

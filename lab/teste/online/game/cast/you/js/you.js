@@ -9,8 +9,8 @@ import { Zahra, HOLD, K, TAU, clamp, mix, sst, C, OWN, own, RUN, strikePose, app
 const N = 26, SL = 24, NB = 25, HIP = C.hip;
 //          px  py   lean  curl    hx   hy   hr     hp     near foot x y turn    far foot x y turn     near wrist   far wrist    staff  sq    tw   hold slide hip
 const POSE = {
-  idle:   [2.6, 2.7, 0.13, 0.05,   2.2, 0.5, -0.05, 0.12,  11.8, 0, -0.03,       -11.5, -1.6, 0.34,    -6.2, 13.2,   8.8, 4.2,   -1.0, 1,     0.16, 1, -19, -1.7],   // weight on the front foot, back heel already up: he is about to leave
-  antic:  [3.6, 10.5, 0.8, 0.06,   2.0, 1.2, -0.4, 0.02,   8, 0, 0,              -7, 0, 0.12,          -17, -4.5,    -2, 12,     -1.95, 0.9,  0.1, 1, -14, 0],      // chest over the knees, both arms and the staff thrown back
+  idle:   [2.6, 2.7, 0.13, 0.05,   2.2, 0.5, -0.05, 0.08,  11.8, 0, -0.03,       -11.5, -1.6, 0.34,    -6.2, 13.2,   8.8, 4.2,   -1.0, 1,     0.16, 1, -19, -1.7],   // weight on the front foot, back heel already up: he is about to leave
+  antic:  [3.6, 10.5, 0.8, 0.06,   2.0, 1.2, -0.15, 0.02,   8, 0, 0,              -7, 0, 0.12,          -17, -4.5,    -2, 12,     -1.95, 0.9,  0.1, 1, -14, 0],      // chest over the knees, both arms and the staff thrown back
   rise:   [2.8, -2.8, 0.4, -0.3,   1.4, -1, -0.24, 0.3,    12.5, -19, 0.2,       -17.5, 1.6, 1.4,      17.4, 1.2,    -3, 9.5,    -1.86, 1.07,  -0.4, 1, -12, 1.4],   // a long slant, one arm ahead, the staff left behind and below him
   apex:   [-1, -1.4, 0.3, 0.24,    1.4, 1.2, 0.0, 0.03,    8, -21, -0.15,        -5.5, -17, 0.95,      10.5, 13,     8.4, 0.5,   -1.2, 0.96, 0.2, 1, -17, 0],     // rolled up small, a hand on the front knee, the staff level across his shoulders
   fall:   [0.6, 0, -0.12, 0.1,     1.0, 0, 0.06, -0.14,    9.5, -5.5, -0.35,     -8.5, -10, 0.75,      -15.6, -8.5,  14, -2.5,   0.02, 1.05, -0.05, 1, -16, 0],   // everything that hangs goes up: the free arm, the staff, the scarf
