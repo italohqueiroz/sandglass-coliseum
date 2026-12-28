@@ -1,9 +1,9 @@
 // The Nightglass Colossus for the arena: the lab's figure (colossus.js, untouched: every pose, spring and state is its own) with a pen that lays each stone in one stroke.
 //   - Its pictures come ready made (art/atlas.webp, made by lab/integrate/colossus/tools/bake-sheet.mjs): at the size the arena shows them, whole texels, the far limbs already in shade ("name~") and the pale stones of a blow ("name!") beside them. The lab's loadArt() makes those copies while the page loads, writes them out as PNG files and reads them back: one to several seconds on a busy page. Never call it here
 //   - One stroke is one setTransform and one drawImage; nothing is allocated, no layer, no canvas
-import { Colossus, K } from './colossus.js';
+import { Colossus, K } from './colossus.js'; import { picture } from '../../../lean.js';
 export async function loadSheet() {
-  const u = f => new URL('../art/' + f, import.meta.url), pic = async () => { const i = new Image(); i.src = u('atlas.webp'); await i.decode(); return i; }, [A, im] = await Promise.all([fetch(u('atlas.json')).then(r => { if (!r.ok) throw new Error('atlas.json ' + r.status); return r.json(); }), pic()]);
+  const u = f => new URL('../art/' + f, import.meta.url), pic = () => picture(u('atlas.webp')), [A, im] = await Promise.all([fetch(u('atlas.json')).then(r => { if (!r.ok) throw new Error('atlas.json ' + r.status); return r.json(); }), pic()]);
   const at = n => { const q = A.cut[n]; return q ? { x: q[0], y: q[1], w: q[2], h: q[3], ox: q[4], oy: q[5], s: q[6] } : null; }, P = {}; for (const n in A.parts) { const lit = at(n + '_lit'); P[n] = { dark: at(n), lit, far: at(n + '~') || at(n), farLit: at(n + '_lit~') || lit, pale: at(n + '!') }; }
   return { M: { S: A.S, parts: A.parts, A: 1, B: 1 }, P, im };
 }

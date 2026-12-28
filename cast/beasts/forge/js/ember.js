@@ -1,6 +1,6 @@
 // The Forge Scorpion in play (MONSTERS.imp; Forgetail in this code). Painted parts on a rig of springs. It reads the monster and never writes to it: health, radius, speed and behaviour stay the game's.
 // Every step (always 1/60 s) works out where each part is; drawing only blends the last two steps, so it costs the same at 60 or 120 frames a second and nothing else.
-import { Chain } from '../../../chain.js'; import { SNARE, snareAt, blow } from './snare.js';
+import { Chain } from '../../../chain.js'; import { picture } from '../../../lean.js'; import { SNARE, snareAt, blow } from './snare.js';
 export const K = 0.74, TEX = 'ember', NAME = 'Forge Scorpion', TOP = 50;     // figure units to world units, the same as the painted nomads. TOP: how tall it stands, in world units, for whatever is written above it
 const DT = 1 / 60, TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), sign = v => v < 0 ? -1 : 1;
 const OX = -2.2, OY = -2.4;                              // the painting's own origin against the monster's foot point: the shell sits in the middle of the hit circle
@@ -23,7 +23,7 @@ class Sp {                                               // one spring: value, s
 let SEED = 1; const rnd = () => { SEED = (SEED * 16807) % 2147483647; return SEED / 2147483647; };     // its own dice: the game's roll() is never touched
 
 export async function loadEmber(base = new URL('../art/', import.meta.url)) {
-  const [M, img] = await Promise.all([fetch(new URL('ember.json', base)).then(r => r.json()), new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL('ember.webp', base); })]);
+  const [M, img] = await Promise.all([fetch(new URL('ember.json', base)).then(r => r.json()), picture(new URL('ember.webp', base))]);
   return new Art(M, img);
 }
 /* what every Forgetail shares: the picture and the measurements */

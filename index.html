@@ -15,6 +15,59 @@
 <meta name="claude:search" content="Sandglass Coliseum is an original side-view arena platformer for phones. You run, jump and climb ropes between stone tiers, weaken creatures, snare them for jewels, and pick up bombs to throw at three computer rivals: a blast flings them away and spills every jewel they carry, before a three-minute timer ends. A pair of linked mirage gates at the outer corners of the middle tiers lets a nomad step from one side of the arena to the other, to escape or to chase. Dusk desert cartoon look drawn on a canvas. Also called a jewel battle, coliseum party quest or capture arena game.">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
 <link rel="preload" href="light.js" as="script">
+<link rel="modulepreload" href="cast/beasts.js">
+<link rel="modulepreload" href="cast/beasts/colossus/beast.js">
+<link rel="modulepreload" href="cast/beasts/colossus/js/colossus.js">
+<link rel="modulepreload" href="cast/beasts/colossus/js/quick.js">
+<link rel="modulepreload" href="cast/beasts/colossus/js/snare.js">
+<link rel="modulepreload" href="cast/beasts/forge/beast.js">
+<link rel="modulepreload" href="cast/beasts/forge/js/ember.js">
+<link rel="modulepreload" href="cast/beasts/forge/js/quick.js">
+<link rel="modulepreload" href="cast/beasts/forge/js/snare.js">
+<link rel="modulepreload" href="cast/beasts/fox/beast.js">
+<link rel="modulepreload" href="cast/beasts/fox/js/fox.js">
+<link rel="modulepreload" href="cast/beasts/fox/js/quick.js">
+<link rel="modulepreload" href="cast/beasts/fox/js/snare.js">
+<link rel="modulepreload" href="cast/beasts/glassback/beast.js">
+<link rel="modulepreload" href="cast/beasts/glassback/js/glassback.js">
+<link rel="modulepreload" href="cast/beasts/glassback/js/quick.js">
+<link rel="modulepreload" href="cast/beasts/glassback/js/snare.js">
+<link rel="modulepreload" href="cast/cast.js">
+<link rel="modulepreload" href="cast/chain.js">
+<link rel="modulepreload" href="cast/kessa/js/kessa.js">
+<link rel="modulepreload" href="cast/kessa/js/render.js">
+<link rel="modulepreload" href="cast/kessa/nomad.js">
+<link rel="modulepreload" href="cast/lean.js">
+<link rel="modulepreload" href="cast/lithe.js">
+<link rel="modulepreload" href="cast/odo/js/odo.js">
+<link rel="modulepreload" href="cast/odo/js/render.js">
+<link rel="modulepreload" href="cast/odo/nomad.js">
+<link rel="modulepreload" href="cast/pen.js">
+<link rel="modulepreload" href="cast/quill.js">
+<link rel="modulepreload" href="cast/you/js/render.js">
+<link rel="modulepreload" href="cast/you/js/you.js">
+<link rel="modulepreload" href="cast/you/js/zahra.js">
+<link rel="modulepreload" href="cast/you/nomad.js">
+<link rel="modulepreload" href="cast/zahra/js/render.js">
+<link rel="modulepreload" href="cast/zahra/js/zahra.js">
+<link rel="modulepreload" href="cast/zahra/nomad.js">
+<link rel="modulepreload" href="cast/gear/gear.js">
+<style>   /* the loading screen: painted before anything else is read, and it needs nothing but itself */
+  #load { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 18px; background: radial-gradient(90% 60% at 50% 46%, #4a2a52 0, #2b1a33 58%, #1d1838); color: #fff4dc; font: 800 13px/1.3 Nunito, system-ui, sans-serif; touch-action: none; transition: opacity .26s; }
+  #load.gone { opacity: 0; pointer-events: none; }
+  #load .glass { position: relative; width: 116px; height: 168px; }
+  #load .glass > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #load .bulbs { position: absolute; left: 14px; right: 14px; top: 16px; bottom: 16px; background: #14564f; clip-path: polygon(0 0, 100% 0, 99% 13%, 92% 28%, 74% 40%, 55% 48%, 55% 52%, 74% 60%, 92% 72%, 99% 87%, 100% 100%, 0 100%, 1% 87%, 8% 72%, 26% 60%, 45% 52%, 45% 48%, 26% 40%, 8% 28%, 1% 13%); }
+  #load .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; } #load .half + .half { bottom: 0; }
+  #load .half i { position: absolute; left: -10%; right: -10%; top: 8%; height: 100%; will-change: transform; transition: transform .45s linear; background: linear-gradient(180deg, #fff0c4 0 5px, #f5b93a 5px 60%, #e09a2c); }
+  #load .half + .half i { top: 0; transform: translateY(100%); border-radius: 50% 50% 0 0 / 14px 14px 0 0; }   /* empty from its first picture: on a slow line that comes before the script below has run, and the heap used to stand full and sink */
+  #load .fall { position: absolute; left: 50%; top: 47%; width: 3px; margin-left: -1.5px; height: 53%; overflow: hidden; } #load .fall i { position: absolute; left: 0; right: 0; top: -24px; bottom: 0; background: repeating-linear-gradient(180deg, #fff0c4 0 7px, #f5b93a 7px 12px); will-change: transform; animation: loadFall .5s linear infinite; }
+  @keyframes loadFall { to { transform: translateY(24px); } }
+  #load b { font: 400 25px/1 "Lilita One", system-ui, sans-serif; letter-spacing: .03em; text-transform: uppercase; }
+  #load p { margin: -8px 0 0; min-height: 18px; color: #ffe9a8; }
+  body.loading .menusLogo, body.loading .overlay.show .card { animation-play-state: paused; }   /* the title drops in when it is seen, not behind the cover */
+  @media (prefers-reduced-motion: reduce) { #load .fall { display: none; } }
+</style>
 <style>
   :root {
     --sand: #f0cf8f; --ink: #241426; --night: #2b1a33;
@@ -283,7 +336,7 @@
   .lab::after { content: ""; order: 1; flex: 1; height: 2px; border-radius: 2px; background: var(--brass-lo); opacity: .55; }
   .lab em { order: 2; display: inline-flex; align-items: center; gap: 4px; font: 800 10.5px var(--font-text); color: var(--ink-soft); letter-spacing: 0; }
   .menusTap { display: block; width: 11px; height: 11px; border-radius: 50%; background: var(--lilac); border: 2px solid var(--ink); flex: none; }
-  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .tile { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 2px; padding: 3px 3px 4px; margin: 0;
           border: 2.5px solid var(--ink); border-radius: 12px; background: #fffaf0; color: var(--ink); cursor: pointer;
           font: 800 10.5px/1.1 var(--font-text); text-wrap: balance; box-shadow: 0 2px 0 rgba(58,24,72,.38);
@@ -330,6 +383,28 @@
     border: 2.5px solid var(--ink); border-radius: 99px; background: var(--gold); box-shadow: 0 2px 0 var(--ink); font: 400 13px/1 var(--font-display); letter-spacing: .05em; color: var(--ink); }
   .menusCue[hidden] { display: none; }
   .go.alt { background: linear-gradient(180deg, #fffaf0 0 50%, #f8e9c8 50%); color: var(--ink); text-shadow: none; font-size: 17px; padding: 10px 11px 11px; }
+
+  /* ---------- pick your nomad ---------- PICK */
+  .whocard .desc { margin: 11px 0 0; min-height: 64px; }
+  .whocard .go { margin-top: 11px; }
+  .whoGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 11px; --whoFace: 104px; }
+  .whoGrid .tile { grid-template-rows: auto auto; justify-items: center; gap: 0; padding: 8px 6px 6px; border-radius: 16px; }
+  .whoGrid .menusFace { width: var(--whoFace); height: var(--whoFace); border-radius: 22px; }
+  .whoGrid .tile canvas { width: calc(var(--whoFace) + 2px); height: calc(var(--whoFace) + 2px); margin: 0; }
+  .whoGrid b { margin-top: 5px; font: 400 18px/1.15 var(--font-display); letter-spacing: .02em; }
+  .whoGrid .tile[aria-pressed="true"] canvas { animation-name: whoCloser; } @keyframes whoCloser { 0% { transform: scale(1.16) rotate(-4deg); } }   /* the picker's bounce starts small: a face would show where its picture ends */
+  .whoGrid .tile::after { top: 5px; right: 5px; width: 20px; height: 20px; } .whoGrid .tile::before { top: 8.5px; right: 12px; width: 6px; height: 11px; }
+  .whoSame { display: block; margin-top: 2px; font-size: 11.5px; opacity: .78; }
+  @media (max-height: 620px) and (orientation: portrait) { .whoGrid { --whoFace: 84px; gap: 7px; margin-top: 8px; } .whocard .desc { margin-top: 8px; } }
+  @media (max-width: 380px) and (orientation: portrait) { .whocard .desc { min-height: 84px; } } @media (max-width: 330px) and (orientation: portrait) { .whocard .desc { min-height: 99px; } }   /* some lines take one row more than others: the tiles stay where the thumb is */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .gearcard.whocard { display: block; width: min(660px, 100%); padding: 12px 16px 14px; }
+    .gearcard.whocard h2 { justify-content: center; padding-left: 0; }
+    .whoGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .whocard .desc { min-height: 0; padding: 6px 12px 8px; font-size: 12.5px; }
+    .gearcard.whocard .go { width: 100%; margin: 11px 0 0; padding: 9px 15px 10px; font-size: 20px; }
+  }
+  @media (orientation: landscape) and (max-height: 340px) { .whoGrid { --whoFace: 88px; margin-top: 8px; } .whocard .desc, .gearcard.whocard .go { margin-top: 8px; } }
 
   /* ---------- title: secondary controls ---------- */
   .menusMore { display: flex; gap: 8px; margin-top: 10px; }
@@ -493,9 +568,48 @@
   @media (orientation: landscape) and (max-height: 380px) {   /* the longest description fits without scrolling */
     .gearcard .desc { font-size: 11.5px; line-height: 1.18; margin-top: 4px; padding: 2px 9px 4px; } .gearcard .menusScroll { padding-top: 5px; padding-bottom: 2px; } .gearcard .lab { margin-bottom: 1px; } .gearcard .grid { gap: 2px 3px; }
   }
+
+  /* ---------- six and six, 28 Dec 2026: only the gear picker, #gear ---------- */
+  #gear .gearcard { --menusWellH: 35px; --menusIcon: 45px; } #gear .gearcard .menusNm { min-height: 1.55em; }
+  @media (min-height: 830px) { #gear .gearcard { --menusWellH: 41px; --menusIcon: 51px; } }
+  @media (orientation: portrait) { #gear .gearcard .grid { gap: 5px; } #gear .gearcard .desc { margin: 5px 0; } #gear .gearcard .menusSec:last-child .desc { margin-bottom: 0; } }   /* the longest pair of texts, Burrow and any weapon of two lines, still fits 375x812 and 390x844 */
+  @media (max-height: 700px) and (orientation: portrait) {   /* a phone's browser with its bars: both halves in one look, or nearly */
+    #gear .gearcard { --menusWellH: 29px; --menusIcon: 38px; } #gear .gearcard .grid { gap: 5px; } #gear .gearcard .lab { margin-bottom: 2px; font-size: 14px; } #gear .gearcard .desc { margin: 5px 0 5px; padding: 3px 9px 4px; min-height: 52px; font-size: 12px; line-height: 1.24; } #gear .gearcard .menusSec:last-child .desc { margin-bottom: 0; }
+  }
+  @media (orientation: landscape) and (max-height: 560px) { #gear .gearcard { --menusWellH: 38px; --menusIcon: 46px; } #gear .gearcard .grid { gap: 5px; } #gear .gearcard .tile:nth-child(n+4) .menusNm { min-height: 2.2em; } }   /* the one name of two lines keeps both halves level */
+  @media (orientation: landscape) and (max-height: 560px) {   /* Crescent Boomerang in full beside its bars, and a caption that may break after its title */
+    #gear .menusDh { gap: 6px; } #gear .menusDh b { font-size: 14px; letter-spacing: 0; } #gear .menusStats { gap: 5px; } #gear .menusStat i { width: 4px; } #gearDemo .demoCap b { display: inline-block; }
+  }
+  @media (orientation: landscape) and (max-height: 380px) { #gear .gearcard { --menusWellH: 33px; --menusIcon: 42px; } }
 </style>
 </head>
 <body>
+<div id="load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div class="glass" aria-hidden="true"><div class="bulbs"><div class="fall"><i></i></div><div class="half"><i></i></div><div class="half"><i></i></div></div>
+  <svg viewBox="0 0 116 168"><path d="M14 16h88c0 34-10 45-28 56-9 6-9 18 0 24 18 11 28 22 28 56H14c0-34 10-45 28-56 9-6 9-18 0-24C24 61 14 50 14 16Z" fill="none" stroke="#241426" stroke-width="7"/><path d="M14 16h88c0 34-10 45-28 56-9 6-9 18 0 24 18 11 28 22 28 56H14c0-34 10-45 28-56 9-6 9-18 0-24C24 61 14 50 14 16Z" fill="none" stroke="#7fe3d2" stroke-width="2.4"/><path d="M25 27c1 14 6 23 13 30" fill="none" stroke="#c9fff2" stroke-width="4" stroke-linecap="round"/><g stroke="#241426" stroke-width="5"><rect x="3" y="3" width="110" height="18" rx="8" fill="#f5b93a"/><rect x="3" y="147" width="110" height="18" rx="8" fill="#f5b93a"/></g><path d="M12 9h92M12 153h92" stroke="#ffe9a8" stroke-width="3.4" stroke-linecap="round"/></svg></div><b>Sandglass</b><p></p></div>
+<script>
+// LOAD: on: the cover is up. A step says how much it weighs (about its thousandths of a second on a slow phone) and calls back when it is done.
+window.LOAD = (() => {
+  if (/[?&]noload\b/.test(location.search)) { document.getElementById('load').remove(); return null; }      // for the tools: everything as it was before there was a cover
+  const box = document.getElementById('load'), [up, down] = box.querySelectorAll('.half i'), line = box.querySelector('p'), t0 = performance.now(), FLOOR = 900, STALL = 6000, END = /[?&]room=/.test(location.search) ? 8000 : 20000, PICS = 8, came = new Map(); let sum = 0, got = 0, at = 0, moved = t0, word = '';
+  const L = { on: true, why: '', log: {}, t0 }, after = [], sand = k => { up.style.transform = 'translateY(' + (k * 92).toFixed(1) + '%)'; down.style.transform = 'translateY(' + (100 - k * 92).toFixed(1) + '%)'; }; sand(0); document.body.classList.add('loading');
+  const show = () => { const k = sum ? Math.min(1, got / sum) : 0; if (k > at) { at = k; sand(k); box.setAttribute('aria-valuenow', Math.round(k * 100)); } };      // it never runs backwards
+  L.plan = o => { L.steps = o; for (const k in o) sum += o[k]; };
+  L.done = (k, part = 1) => { if (!L.on || !(k in L.steps)) return; const w = L.steps[k] * Math.min(1, part), was = L.log[k] || 0; if (w > was) { got += w - was; L.log[k] = w; moved = performance.now(); show(); } };
+  L.file = (u, k) => { moved = performance.now(); came.set(String(u), k); let n = 0; for (const v of came.values()) n += v; L.done('files', n / PICS); };      // k: how much of a painting has come over the line, 0 to 1. On a slow one this is what moves the sand
+  L.still = () => performance.now() - moved;
+  L.say = t => { if (t !== word) line.textContent = word = t; };
+  // a breath between two heavy pieces: one picture of the page, and on. A page nobody looks at gets no pictures: 200 ms at most
+  L.breath = () => new Promise(ok => { const go = () => { clearTimeout(late); setTimeout(() => { last = performance.now(); ok(); }); }, late = setTimeout(go, 200); requestAnimationFrame(go); }); let last = t0;
+  L.rest = () => performance.now() - last > 30 ? L.breath() : null;      // small pieces go on until a thirtieth of a second is full
+  L.later = fn => { after.push(fn); };      // something that may only begin once the cover goes, whatever it goes for
+  L.end = why => { if (!L.on) return; L.on = false; L.why = why; clearInterval(clock); if (seen) seen.disconnect(); at = 0; sand(1); const wait = why === 'ready' ? Math.max(120, t0 + FLOOR - performance.now()) : 0; if (L.lift) L.lift(); for (const fn of after) try { fn(); } catch (e) { console.warn('loading: ' + e); } setTimeout(() => { L.open = performance.now(); document.body.classList.remove('loading'); const m = document.getElementById('menu'); if (m) m.inert = false; box.classList.add('gone'); setTimeout(() => box.remove(), 300); }, wait); };
+  let seen = null, js = 0; try { seen = new PerformanceObserver(l => { moved = performance.now(); js += l.getEntries().filter(e => /\.js\b/.test(e.name)).length; L.done('page', 0.9 * js / document.querySelectorAll('link[rel=modulepreload], link[as=script]').length); }); seen.observe({ type: 'resource', buffered: true }); } catch (e) {}      // any file that is in counts as something new, and the scripts move the sand: on a line of a few hundred kilobits they alone take longer than six seconds
+  // the clock: nothing new for six seconds, or twenty in all, and the game comes up with what it has. It hangs on nothing else in the page. Six seconds only count once the page itself is read as far as the game's script. By a room link it is eight in all: friends are waiting there, and the paintings can come in while everybody sits in the room
+  const clock = setInterval(() => { const n = performance.now(); if (window.game && game.mode === 'play') L.end('a round began'); else if (n - moved > STALL && (window.game || document.readyState !== 'loading')) L.end('nothing new'); else if (n - t0 > END) L.end('time'); }, 250);
+  L.plan({ page: 300, files: 400, light: 150, stone: 150, nomad0: 240, nomad1: 240, nomad2: 240, nomad3: 240, beetle: 310, imp: 214, golem: 60, scarab: 90, gear: 40, icons: 190, sky: 120, voice: 400, bank: 120, round: 240, beat: 230 });
+  return L;
+})();
+</script>
 <canvas id="gl" aria-hidden="true"></canvas>
 <canvas id="c"></canvas>
 
@@ -553,9 +667,19 @@
   </div>
 </div>
 
+<div class="overlay" id="who">
+  <div class="card gearcard whocard">
+    <button class="menusBack" id="whoBack" type="button" aria-label="Back to the title"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 2.500 4.500 8l5.500 5.500" fill="none" stroke="#241426" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2><svg viewBox="0 0 24 32" aria-hidden="true" focusable="false"><use href="#menusGlyph"/></svg>Pick your nomad<svg viewBox="0 0 24 32" aria-hidden="true" focusable="false"><use href="#menusGlyph"/></svg></h2>
+    <div class="whoGrid" id="whoGrid"></div>
+    <p class="desc" id="whoDesc" aria-live="polite"></p>
+    <button class="go" id="whoGo" type="button">NEXT: GEAR</button>
+  </div>
+</div>
+
 <div class="overlay" id="gear">
   <div class="card gearcard">
-    <button class="menusBack" id="gearBack" type="button" aria-label="Back to the title"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 2.500 4.500 8l5.500 5.500" fill="none" stroke="#241426" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="menusBack" id="gearBack" type="button" aria-label="Back"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 2.500 4.500 8l5.500 5.500" fill="none" stroke="#241426" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h2><svg viewBox="0 0 24 32" aria-hidden="true" focusable="false"><use href="#menusGlyph"/></svg>Pick your gear<svg viewBox="0 0 24 32" aria-hidden="true" focusable="false"><use href="#menusGlyph"/></svg></h2>
     <div class="demoStage" id="gearDemo" role="img"></div>
     <div class="menusScroll">
@@ -716,7 +840,7 @@ const MONSTERS = {
 // aggr: how far they go out of their way for a bomb. sloppy: aim error (forgets to lead a runner, slow wind-up) and late dodges. speed: share of your running speed.
 // swing: how many times slower than you they strike. reel: seconds between their snares. react: seconds to notice a white ring. greed: how far they go for loose jewels.
 const ROSTER = [
-  { name: 'You', hair: '#3b2440',    color: '#e0457b', dark: '#a82a57', trim: '#fff4dc', skin: '#f2c9a0' },
+  { name: 'Rafi', hair: '#3b2440',   color: '#e0457b', dark: '#a82a57', trim: '#fff4dc', skin: '#f2c9a0' },
   { name: 'Zahra', hair: '#1d2b53',  color: '#3f7fd9', dark: '#2a579e', trim: '#ffd77a', skin: '#c98d62', aggr: 0.55, sloppy: 0.30, speed: 0.86, swing: 2.6, reel: 3.6, react: 0.1, greed: 1 },
   { name: 'Odo', hair: '#f2dc9a',    color: '#6bb04a', dark: '#467a2e', trim: '#fff4dc', skin: '#f0d2b0', aggr: 0.20, sloppy: 0.45, speed: 0.78, swing: 3.6, reel: 5.0, react: 0.7, greed: 0.4 },
   { name: 'Kessa', hair: '#ff7aa8',  color: '#8a55c9', dark: '#5d3691', trim: '#9af0e2', skin: '#8d5a3c', aggr: 0.85, sloppy: 0.15, speed: 0.92, swing: 2.0, reel: 2.6, react: 0.05, greed: 1.3 },
@@ -752,6 +876,26 @@ const WEAPONS = [
   { id: 'rod',     name: 'Thunder Rod',        cd: 0.4,  dmg: 10, desc: 'Each hit arcs on to as many as 2 more creatures nearby, and spares any that are ready to snare.' },
   { id: 'fan',     name: 'Frost Fan',          cd: 0.32, dmg: 13, desc: 'Chills every creature it hits to a crawl for 3 seconds.' },
 ];
+// What can be picked, in the picker's order, and what rivals are dealt. The two tables above stay whole and in their order: saved choices, online messages and the demos go by an item's place in them. At least four of each, or a rival goes without
+const OFFER = {
+  s: ['blink', 'dash', 'burrow', 'swap', 'spring', 'stomp'].map(id => SHOES.findIndex(q => q.id === id)),
+  w: ['staff', 'daggers', 'hammer', 'rang', 'rod', 'fan'].map(id => WEAPONS.findIndex(q => q.id === id)),
+};
+const KIN = { ghost: 'burrow', twin: 'spring', gecko: 'spring', glide: 'spring', run: 'dash', anchor: 'stomp', whip: 'rang', hook: 'staff', bow: 'rang', mace: 'staff', sickle: 'staff', pick: 'staff' };   // a saved choice that is no longer offered becomes its nearest kin
+
+/* ---------- who you play as ---------- PICK
+   The rules know a nomad by his seat, f.id: 0 is you, 1 to 3 are the rivals, each with its own strength. The eye and the ear know him by his look, f.look: a row of ROSTER and a figure of cast/cast.js.
+   You wear the look you picked, and Rafi takes the seat, and with it the strength, of whoever that was. No rule may ever read f.look: every choice plays the same round from the same seed. */
+const WHO = [   // the same order as ROSTER. key: what is remembered, never shown
+  { key: 'you', role: 'The courier', line: 'Knows every shortcut in the desert, and every cook.' },
+  { key: 'zahra', role: 'The star-reader', line: 'Calm, curious, and never wrong about the weather.' },
+  { key: 'odo', role: 'The tinker', line: 'Half asleep, until something needs fixing.' },
+  { key: 'kessa', role: 'The duellist', line: 'Grins first. Apologises never.' },
+];
+const NOMAD = { pick: 0 };
+try { NOMAD.pick = Math.max(0, WHO.findIndex(w => w.key === localStorage.getItem('sandglass.nomad'))); } catch (e) {}
+const lookOf = seat => seat === 0 ? NOMAD.pick : seat === NOMAD.pick ? 0 : seat;
+function dress(f, k) { const q = ROSTER[k]; f.look = k; f.color = q.color; f.dark = q.dark; f.trim = q.trim; f.skin = q.skin; f.hair = q.hair; return f; }
 
 /* ---------- helpers ---------- */
 const rand = (a, b) => a + Math.random() * (b - a);   // for looks only: particles, float text, sparks
@@ -828,7 +972,7 @@ function feelOn() {
   } catch (e) { feelOff(e); return; }
   Object.assign(window.feel, { SOUND, IMPACT, WATCH });
   if (AC) { const old = AC; AC = null; try { old.close().catch(() => {}); } catch (e) {} SOUND.unlock(); }   // somebody was quicker than the files and has had a beep already
-  const t = setInterval(() => { if (!SOUND || CAST.ready && BEASTS.ready) { clearInterval(t); if (SOUND) { SOUND.boot(); setTimeout(() => { if (SOUND && SOUND.prepare && G.mode !== 'play') SOUND.prepare(); }, 900); } } }, 200);   // the sounds are worked out in a Worker once the painted figures are in, or at the first tap if that comes sooner
+  const t = setInterval(() => { if (LOAD.on) return; if (!SOUND || CAST.ready && BEASTS.ready) { clearInterval(t); if (SOUND) { SOUND.boot(); setTimeout(() => { if (SOUND && SOUND.prepare && G.mode !== 'play') SOUND.prepare(); }, 900); } } }, 200);   // the sounds are worked out in a Worker once the painted figures are in, or at the first tap if that comes sooner
   const a = guideEl('volAll'), m = guideEl('volMusic'); a.value = Math.round(SOUND.volume * 100); m.value = Math.round(SOUND.music * 100);
   a.addEventListener('input', () => { if (SOUND) SOUND.setVolume(a.value / 100); }); a.addEventListener('change', () => { if (SOUND) SOUND.play('jewel'); }); m.addEventListener('input', () => { if (SOUND) SOUND.setMusic(m.value / 100); }); soundSync();
 }
@@ -953,9 +1097,9 @@ const G = {
 window.game = G; // handy for debugging
 
 function newFighter(i) {
-  const p = ROSTER[i], gear = G.gear[i];
+  const p = ROSTER[i], gear = G.gear[i], k = lookOf(i), q = ROSTER[k];   // p: how strong, q: how it looks
   return {
-    id: i, name: p.name, color: p.color, dark: p.dark, trim: p.trim, skin: p.skin, hair: p.hair, isBot: i > 0,
+    id: i, look: k, name: i ? q.name : 'You', color: q.color, dark: q.dark, trim: q.trim, skin: q.skin, hair: q.hair, isBot: i > 0,
     aggr: p.aggr || 0, sloppy: p.sloppy || 0, spd: p.speed || 1, swing: p.swing || 2.6, reel: p.reel || 3.6, react: p.react || 0, greed: p.greed || 1,
     x: 504 + i * 64, y: P[5].y, vx: 0, vy: 0, kx: 0, turning: false, rise: false, coy: 0, dir: i < 2 ? -1 : 1, moving: false,
     grounded: true, plat: P[5], onRope: null, ropeLock: 0, dropT: 0, dropPlat: null,
@@ -982,7 +1126,7 @@ function buildRound(seat, seed, seats) {   // the arena. `seat`: whose eyes this
   G.seed = seed === undefined ? (Math.random() * 4294967296) >>> 0 : seed >>> 0; G.rs = G.seed | 0;
   if (!seats) dealGear();
   G.fighters = ROSTER.map((_, i) => newFighter(i));
-  if (seats) seats.forEach((s, i) => { setSeat(G.fighters[i], s.bot ? 'bot' : 'human'); G.fighters[i].name = i === seat ? 'You' : s.name; });
+  if (seats) seats.forEach((s, i) => { dress(G.fighters[i], i); setSeat(G.fighters[i], s.bot ? 'bot' : 'human'); G.fighters[i].name = i === seat ? 'You' : s.name; });   // online everybody looks like the seat he took
   G.player = G.fighters[seat];
   G.monsters = []; G.pickups = []; G.snares = []; G.shots = []; G.bolts = []; G.parts = []; G.texts = [];
   G.bombs = []; G.flying = []; G.bombT = BOMB.first; G.bombSeen = false; G.gateFx = [];
@@ -1002,7 +1146,7 @@ function enterRound() {   // this screen: camera, menus, buttons
   document.getElementById('menu').classList.remove('show');
   document.getElementById('end').classList.remove('show');
   document.getElementById('gear').classList.remove('show');
-  document.getElementById('guide').classList.remove('show'); document.getElementById('install').classList.remove('show'); demoStop();
+  for (const id of ['who', 'guide', 'install']) document.getElementById(id).classList.remove('show'); demoStop();
   { const sh = G.player.shoe;   // an always-on shoe keeps its place on the pad as a medallion, not a button
     elShoe.style.display = ''; elShoe.disabled = !sh.active; elShoe.classList.toggle('passive', !sh.active); elShoe.classList.remove('on', 'spent'); elShoe.hudOn = elShoe.hudSpent = undefined;
     elShoe.setAttribute('aria-label', sh.active ? 'Shoe ability' : sh.name + ', always on');
@@ -1494,7 +1638,8 @@ function dropInput() {   // the window or tab lost focus, or the round paused: n
 addEventListener('blur', dropInput);
 
 addEventListener('keydown', e => {
-  if (e.repeat) return;
+  if (e.repeat || LOAD.on) return;
+  if (e.code === 'Enter' && G.mode !== 'play' && (e.target.id === 'play' || document.getElementById('who').classList.contains('show'))) return;   // here Enter only presses the button it is on. It also began a round: behind this step, or as the nomad of before
   keys[e.code] = true;
   if (G.mode !== 'play') { if (e.code === 'Enter' && !endLocked() && !NETPLAY) { initAudio(); startRound(); } return; }
   if (G.paused) { if (e.code === 'Escape' || e.code === 'KeyP') resumeRound(); return; }
@@ -1574,7 +1719,7 @@ const elSnare  = bindBtn('bSnare',  () => press('net'));
 bindBtn('bJump', e => jumpEdge(true, e), e => jumpEdge(false, e));
 const elShoe = bindBtn('bShoe', () => press('shoe'));
 const elBomb = bindBtn('bBomb', () => press('bomb'));   // lit only while a bomb is in hand; its place on the pad never changes
-document.getElementById('play').addEventListener('click', () => { initAudio(); if (guideS.seen) openGear(); else openGuide(openGear); });   // first launch: the short how-to-play comes first
+document.getElementById('play').addEventListener('click', () => { initAudio(); if (guideS.seen) openWho(); else openGuide(openWho); });   // first launch: the short how-to-play comes first
 document.getElementById('again').addEventListener('click', () => { if (endLocked()) return; initAudio(); if (NETPLAY) NETPLAY.again(); else startRound(); });
 
 // One step of a nomad steered by a person: the packet's presses become swings, throws and a stepFighter input. It reads nothing but the packet and the nomad.
@@ -2004,6 +2149,7 @@ function paint() {   // one picture of the world as it stands. A different rende
    Here is all the game knows about it. Without the file, or if it fails while loading, frame() and paint() above go on as they are. */
 const LIT = { lib: null, at: 0, drawn: 0, work: 0, tier: '', strip: null, env: false, on: false }, frame2D = frame, paint2D = paint;
 let last = 0;   // light.js reads the old loop's clock once, while it loads
+const LOAD = window.LOAD || { on: false, done() {}, say() {}, later(fn) { fn(); } };
 function litFrame(now) {
   requestAnimationFrame(frame);   // first of all: whatever throws below costs one picture, not the game
   const L = LIT.lib, gap = now - LIT.at, c0 = performance.now(); LIT.at = now;
@@ -2027,7 +2173,7 @@ function lightOn() {   // called once, right after light.js
   frame = frame2D; paint = paint2D;
   try { LIT.lib = LIGHT; } catch (e) { LIT.lib = null; }
   if (LIT.lib) { frame = litFrame; paint = litPaint; }
-  loopStart();
+  if (LOAD.on) LOAD.lit(); else loopStart();
 }
 function loopStart() { if (LIT.on) return; LIT.on = true; LOOP.last = performance.now(); requestAnimationFrame(now => frame(now)); }   // the loop waits for light.js, or the title would come up in one light and jump to another
 
@@ -3900,7 +4046,7 @@ const nomadsLOOK = [
   { k: 2, hair: ['#f2dc9a', '#d0ac62', '#fff8d6', '#a57d3e'], iris: ['#5f9a3c', '#a9da6c'], legs: '#3d5a2a', acc: '#d0683c' },   // Odo: the tinker
   { k: 3, hair: ['#ff6f9c', '#c83f7c', '#ffd9a6', '#912562'], iris: ['#27b3a3', '#9af0e2'], legs: '#3a2352', acc: '#9af0e2' },   // Kessa: the duellist
 ];
-const nomadsLook = f => nomadsLOOK[(f.id | 0) % nomadsLOOK.length];
+const nomadsLook = f => nomadsLOOK[(f.look | 0) % nomadsLOOK.length];
 function hairCap(R, line) {               // adds the hair over the top and back of the head, down to a fringe line, to the current path
   ctx.moveTo(Math.cos(-0.12) * (R + 2), Math.sin(-0.12) * (R + 2));
   ctx.arc(0, 0, R + 2, -0.12, Math.PI - 0.2, true);
@@ -4199,10 +4345,13 @@ function gearPaint(id, idle, e, th, alt, t, flat, fade, streak) {   // drawWeapo
     lay(ctx, id);
   }
 }
+async function gearIcons() {   // the tiles that have no picture yet
+  const all = [...document.querySelectorAll('.menusWell')].filter(w => w.icon && !w.firstChild); let n = 0; for (const w of all) { if (!w.firstChild) w.append(w.icon()); if (LOAD.on) { LOAD.done('icons', ++n / all.length); await LOAD.rest(); } }
+}
 function gearPainted(g) {   // the sheet is there: whatever was kept as a picture with the old drawings in it is made anew
   GEAR = g; for (const k in menusCache) delete menusCache[k]; for (const k in hudCache) delete hudCache[k]; gearS.ico = {}; hudS.gearKey = '';
-  for (const [id, list, icon] of [['shoeGrid', SHOES, shoeIcon], ['weaponGrid', WEAPONS, weaponIcon]]) [...document.getElementById(id).children].forEach((b, i) => { const w = b.querySelector('.menusWell'); if (w && list[i]) w.replaceChildren(icon(list[i])); });
-  if (LIT.lib && LIT.lib.regear) LIT.lib.regear(); if (DEMO.still && DEMO.cur) demoPoster(DEMO.cur);
+  for (const [id, list, icon] of [['shoeGrid', SHOES, shoeIcon], ['weaponGrid', WEAPONS, weaponIcon]]) [...document.getElementById(id).children].forEach((b, n) => { const w = b.querySelector('.menusWell'), it = list[OFFER[id[0]][n]]; if (w && it) if (w.firstChild) w.replaceChildren(icon(it)); });   // 's'hoeGrid, 'w'eaponGrid
+  LOAD.done('gear'); if (LIT.lib && LIT.lib.regear) LIT.lib.regear(); if (DEMO.still && DEMO.cur) demoPoster(DEMO.cur);
 }
 function crescent(x, y, r) {              // the brass boomerang: also drawn spinning in flight
   if (GEAR) { ctx.save(); ctx.translate(x, y); GEAR.lay(ctx, 'rang', r / 14); ctx.restore(); return; }
@@ -4561,7 +4710,7 @@ function nomadsBody(f, fx, t, me) {
   let lit = -Math.PI / 4;   // which way the light falls in the frame being drawn in
   nomadsDraw.rim = me ? 'rgba(255,246,214,.95)' : nomadsLight; nomadsDraw.rw = me ? 2.2 : 1.6; nomadsDraw.cold = cold; nomadsDraw.lx = d;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  const R = 19.5, style = HAIR_STYLE[f.id % HAIR_STYLE.length];
+  const R = 19.5, style = HAIR_STYLE[f.look % HAIR_STYLE.length];
   const tint = () => { if (cold) { ctx.fillStyle = 'rgba(150,214,255,.42)'; ctx.fill(); } };
   const piece = (col, w) => { ctx.lineWidth = w || 4.4; ctx.strokeStyle = I; ctx.stroke(); ctx.fillStyle = col; ctx.fill(); tint(); };   // ink round the current path, then its flat colour
   const limb = (x1, y1, x2, y2, col, w, far) => {   // one straight limb: ink, then its flat colour, taken into shadow when it is the far one
@@ -5961,11 +6110,12 @@ function idleScene() {
 }
 
 /* ---------- gear screen ---------- */
-G.pick = { s: 0, w: 0 };
-try { const g = (localStorage.getItem('sandglass.gear') || '').split(',').map(Number); if (SHOES[g[0]] && WEAPONS[g[1]]) G.pick = { s: g[0], w: g[1] }; } catch (e) {}
+G.pick = { s: OFFER.s[0], w: OFFER.w[0] };
+const stillOffered = (k, i) => { const L = k === 's' ? SHOES : WEAPONS, kin = L[i] ? L.findIndex(q => q.id === KIN[L[i].id]) : -1; return [i, kin, OFFER[k][0]].find(n => OFFER[k].includes(n)); };   // itself, its kin, or the first tile, whatever OFFER holds
+try { const g = (localStorage.getItem('sandglass.gear') || '').split(',').map(Number); G.pick = { s: stillOffered('s', g[0]), w: stillOffered('w', g[1]) }; } catch (e) {}   // each on its own: a shoe that is gone does not take the weapon with it
 function dealGear() {   // you carry what you picked; rivals get a random deal with no repeats
   const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = (roll() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const ss = mix(SHOES.length).filter(i => i !== G.pick.s), ws = mix(WEAPONS.length).filter(i => i !== G.pick.w);
+  const ss = mix(SHOES.length).filter(i => i !== G.pick.s && OFFER.s.includes(i)), ws = mix(WEAPONS.length).filter(i => i !== G.pick.w && OFFER.w.includes(i));   // the whole table is shuffled first, so the dice of the round fall as they always did
   G.gear = ROSTER.map((_, i) => i ? { s: ss[i - 1], w: ws[i - 1] } : { s: G.pick.s, w: G.pick.w });
 }
 const menusINK = '#241426', menusSHADE = 'rgba(58,24,72,.38)', menusLIGHT = 'rgba(255,236,190,.55)', menusCache = {};
@@ -6099,7 +6249,7 @@ function buildGear() {
   for (const [gridId, list, key, descId, icon] of [['shoeGrid', SHOES, 's', 'shoeDesc', shoeIcon], ['weaponGrid', WEAPONS, 'w', 'weaponDesc', weaponIcon]]) {
     const grid = document.getElementById(gridId), desc = document.getElementById(descId);
     const show = () => {
-      [...grid.children].forEach((b, i) => b.setAttribute('aria-pressed', i === G.pick[key]));
+      [...grid.children].forEach((b, n) => b.setAttribute('aria-pressed', OFFER[key][n] === G.pick[key]));
       const it = list[G.pick[key]], head = menusEl('span', 'menusDh'), b = menusEl('b', '', it.name);
       if (key === 's') head.append(b, menusEl('span', 'menusChip' + (it.active ? ' menusOn' : ''), !it.active ? (it.id === 'stomp' ? 'DOWN IN THE AIR' : 'ALWAYS ON') : it.label + ' BUTTON · ' + (it.cd > 999 ? 'ONCE' : it.cd + 's')));
       else {
@@ -6110,9 +6260,9 @@ function buildGear() {
       desc.textContent = ''; desc.append(head, menusEl('span', 'menusDt', it.desc));
       desc.classList.remove('menusSwap'); void desc.offsetWidth; desc.classList.add('menusSwap');
     };
-    list.forEach((it, i) => {
-      const b = document.createElement('button'); b.className = 'tile'; b.type = 'button';
-      const well = menusEl('span', 'menusWell'); well.append(icon(it));
+    OFFER[key].forEach(i => {
+      const it = list[i], b = document.createElement('button'); b.className = 'tile'; b.type = 'button';
+      const well = menusEl('span', 'menusWell'); if (LOAD.on) well.icon = () => icon(it); else well.append(icon(it));
       if (key === 's') well.style.setProperty('--well', menusMix(it.color, '#fff4dc', 0.7));
       b.append(well, menusEl('span', 'menusNm', it.name));
       if (it.active) { const tap = menusEl('i', 'menusTap'); tap.title = 'Has its own button'; b.append(tap); }
@@ -6128,6 +6278,31 @@ function openGear() {
   const sc = document.querySelector('#gear .menusScroll'); if (sc) sc.scrollTop = 0;
   gearDemo(); gearCueSync();
 }
+/* ---------- pick your nomad: the step before the gear ---------- PICK */
+const whoPortrait = (k, res) => menusPortrait(Object.assign(dress(Object.assign({}, G.fighters[k]), k), { id: k }), res);   // anybody's head and shoulders, whoever wears that look at the moment
+function whoShow() {
+  const w = WHO[NOMAD.pick], desc = document.getElementById('whoDesc'), head = menusEl('span', 'menusDh');
+  [...document.getElementById('whoGrid').children].forEach((b, k) => b.setAttribute('aria-pressed', k === NOMAD.pick));
+  head.append(menusEl('b', '', ROSTER[NOMAD.pick].name), menusEl('span', 'menusChip', w.role.toUpperCase()));
+  desc.textContent = ''; desc.append(head, menusEl('span', 'menusDt', w.line), menusEl('span', 'whoSame', 'All four play alike. Your gear makes the difference.'));
+}
+function whoFaces() {   // again when the painted figures come in: until then these are the old drawings
+  const grid = document.getElementById('whoGrid'); if (grid.childElementCount && grid.painted === CAST.ready) return;
+  grid.textContent = ''; grid.painted = CAST.ready;
+  WHO.forEach((w, k) => {
+    const b = document.createElement('button'), face = menusEl('span', 'menusFace'); b.className = 'tile'; b.type = 'button'; b.setAttribute('aria-label', ROSTER[k].name + ', ' + w.role.toLowerCase());
+    face.style.setProperty('--cloak', ROSTER[k].color); face.append(whoPortrait(k, 5)); b.append(face, menusEl('b', '', ROSTER[k].name));
+    b.addEventListener('click', () => { whoPick(k); }); grid.append(b);
+  });
+  whoShow();
+}
+function whoPick(k) { NOMAD.pick = k; try { localStorage.setItem('sandglass.nomad', WHO[k].key); } catch (e) {} whoShow(); }
+function openWho() {
+  for (const id of ['menu', 'end', 'gear']) document.getElementById(id).classList.remove('show'); demoStop();
+  document.getElementById('who').classList.add('show'); document.getElementById('who').scrollTop = 0; whoFaces(); whoShow();
+}
+document.getElementById('whoGo').addEventListener('click', () => { initAudio(); document.getElementById('who').classList.remove('show'); if (NETPLAY) NETPLAY.geared(); else openGear(); });
+document.getElementById('whoBack').addEventListener('click', () => { if (NETPLAY) NETPLAY.geared(); else openMenu(); });
 const gearCue = document.getElementById('gearCue');
 function gearCueSync() {   // short screens cut the list above the weapon tiles: a WEAPON cue sits on the cut until they are in view
   const sc = document.querySelector('#gear .menusScroll'), wg = document.getElementById('weaponGrid');
@@ -6137,10 +6312,10 @@ gearCue.addEventListener('click', () => { document.getElementById('weaponGrid').
 document.querySelector('#gear .menusScroll').addEventListener('scroll', gearCueSync, { passive: true });
 addEventListener('resize', () => { if (document.getElementById('gear').classList.contains('show')) gearCueSync(); });
 // result screen: a head-and-shoulders picture of a nomad, borrowed from the game's own drawing
-function menusPortrait(f) {
+function menusPortrait(f, res) {
   const pose = Object.assign({}, f, { x: 0, y: 0, dir: 1, vy: 0, kx: 0, moving: false, grounded: true, onRope: null, stun: 0, inv: 0, swingT: 0, ghostT: 0, burrowT: 0, dashT: 0, chill: 0, step: 0, slam: false, bomb: false, aimT: 0, rangOut: true, weapon: WEAPONS.find(w => w.id === 'rang') || f.weapon });
   const clock = G.clock; G.clock = (0.5 - f.id * 0.23 + 4) / 0.37;   // a moment when this nomad's eyes are open; put back below
-  try { const face = castOf(f) && CAST.lib.face(f); return iconCanvas(k => { if (face) { k.imageSmoothingQuality = 'high'; k.drawImage(face, 0, 0, 60, 60); return; } ctx.translate(34, 69); ctx.scale(0.78, 0.78); drawFighter(pose); }, 60, 3); }
+  try { const face = castOf(f) && CAST.lib.face(f); return iconCanvas(k => { if (face) { k.imageSmoothingQuality = 'high'; k.drawImage(face, 0, 0, 60, 60); return; } ctx.translate(34, 69); ctx.scale(0.78, 0.78); drawFighter(pose); }, 60, res || 3); }
   catch (e) {
     return iconCanvas(k => {
       k.fillStyle = f.color; k.strokeStyle = menusINK; k.lineWidth = 2.6; k.beginPath(); k.roundRect(12, 44, 36, 30, 12); k.fill(); k.stroke();
@@ -6239,7 +6414,7 @@ function demoBuild(sc) {
     G.gear = ROSTER.map(() => ({ s: 0, w: 0 }));
     [sc.hero].concat(sc.riv || []).forEach((c, n) => {
       const i = n ? c.who : 0, p = P[c.p || 0];
-      G.gear[i] = { s: gi(SHOES, c.s || 'twin'), w: gi(WEAPONS, c.w || 'staff') };
+      G.gear[i] = { s: gi(SHOES, c.s || 'blink'), w: gi(WEAPONS, c.w || 'staff') };
       const f = newFighter(i);
       f.x = c.x; f.y = p.y; f.plat = p; f.dir = c.dir || 1; f.jewels = c.j || 0; f.spd = 1; f.bomb = !!c.bomb;
       G.fighters.push(f); if (n) D.r.push(f); else D.h = G.player = f;
@@ -6399,7 +6574,7 @@ const DEMOS = {
       demoInBlast(D, h);
       return i; },
     ok: (D, h) => h.x > 760 && h.ghostT > 0 && !D.hurt && !!D.v.inBlast && h.bombed === 0 },
-  's.spring': { cap: 'One jump lands on the tier above', len: 3.0, view: demoLEAP, hero: { x: 330, s: 'spring' }, riv: [{ who: 2, x: 236, s: 'anchor' }],
+  's.spring': { cap: 'One jump lands on the tier above', len: 3.0, view: demoLEAP, hero: { x: 330, s: 'spring' }, riv: [{ who: 2, x: 236, s: 'stomp' }],
     run(D, h) {
       const i = demoI(), go = D.n === 36; D.rin[0] = go ? demoJ : NONE;
       if (go) { i.jump = true; demoCue(D, 'JUMP'); }
@@ -6438,7 +6613,7 @@ const DEMOS = {
       else if (!h.grounded) { i.mx = h.x < 782 ? 1 : 0; i.hold = true; D.cueT = D.t; }
       return i; },
     ok: (D, h, m, r) => h.grounded && h.plat === P[2] && r[0].y > 900 },
-  's.stomp': { cap: 'Slam a bomb down: 40% wider blast', len: 4.2, view: [300, 790, 900, 1026], hero: { x: 600, s: 'stomp', bomb: true }, riv: [{ who: 3, x: 482, j: 4, s: 'run' }], mon: [{ x: 552, dir: 1 }, { x: 660 }],
+  's.stomp': { cap: 'Slam a bomb down: 40% wider blast', len: 4.2, view: [300, 790, 900, 1026], hero: { x: 600, s: 'stomp', bomb: true }, riv: [{ who: 3, x: 482, j: 4, s: 'dash' }], mon: [{ x: 552, dir: 1 }, { x: 660 }],
     run(D, h, m, r) {   // the rival stands 118 away: outside a thrown bomb's blast (95), inside the slammed one (133)
       const i = demoI(), v = D.v;
       i.hold = true;
@@ -6461,7 +6636,7 @@ const DEMOS = {
       if (!v.threw && D.t > v.bit + 0.3 && m[0].hp > 30 && Math.abs(m[0].x - h.x) < 60 + m[0].r) demoStrike(D, h);   // planted, and swinging back
       return demoI(); },
     ok: (D, h) => !!D.v.bit && D.v.firm && !!D.v.hit && D.v.firm2 && D.v.kept === 3 && h.stun === 0 },
-  's.burrow': { cap: 'Dig under them: no bite, no blast', len: 3.2, view: demoWIDE, hero: { x: 335, s: 'burrow' }, riv: [{ who: 3, x: 872, s: 'run', dir: -1, bomb: true }], mon: [{ t: 'imp', x: 520 }, { t: 'golem', x: 660 }],
+  's.burrow': { cap: 'Dig under them: no bite, no blast', len: 3.2, view: demoWIDE, hero: { x: 335, s: 'burrow' }, riv: [{ who: 3, x: 872, s: 'dash', dir: -1, bomb: true }], mon: [{ t: 'imp', x: 520 }, { t: 'golem', x: 660 }],
     run(D, h, m, r) {   // a rival bombs the mound as it passes under the scorpions: nothing lands
       const i = demoI(), v = D.v;
       if (D.n === 27) { demoShoe(D, i); v.dug = true; }
@@ -6470,7 +6645,7 @@ const DEMOS = {
       demoInBlast(D, h);
       return i; },
     ok: (D, h, m) => !!D.v.dug && h.burrowT <= 0 && h.x > m[1].x + 100 && !D.hurt && !!D.v.inBlast && h.bombed === 0 },
-  's.swap': { cap: 'Trade places: their bomb bursts on them', len: 3.4, view: demoFLOOR, hero: { x: 610, s: 'swap' }, riv: [{ who: 2, x: 410, j: 4, s: 'run', bomb: true }],
+  's.swap': { cap: 'Trade places: their bomb bursts on them', len: 3.4, view: demoFLOOR, hero: { x: 610, s: 'swap' }, riv: [{ who: 2, x: 410, j: 4, s: 'spring', bomb: true }],
     run(D, h, m, r) {   // a rival throws; SWAP while the bomb is in the air leaves them standing where it comes down, and it is theirs no longer
       const i = demoI(), v = D.v, b = G.flying[0];
       if (D.n === 48) demoBomb(D, r[0], true);
@@ -6490,7 +6665,7 @@ const DEMOS = {
   'w.daggers': { cap: 'Quick light stabs at a shorter reach', len: 3.9, view: [400, 812, 960, 1026], hero: { x: 500, w: 'daggers' }, mon: [{ t: 'golem', x: 690 }],
     run: (D, h, m) => demoHunt(D, h, m[0], { pause: 0.4 }),
     ok: (D, h) => h.jewels === 4 && D.hits >= 8 && !D.hurt },
-  'w.hammer': { cap: 'Dazes creatures, bats bombs back', len: 4.2, view: [300, 790, 900, 1026], hero: { x: 600, w: 'hammer' }, riv: [{ who: 1, x: 372, j: 4, s: 'run', bomb: true }], mon: [{ t: 'imp', x: 764 }],
+  'w.hammer': { cap: 'Dazes creatures, bats bombs back', len: 4.2, view: [300, 790, 900, 1026], hero: { x: 600, w: 'hammer' }, riv: [{ who: 1, x: 372, j: 4, s: 'dash', bomb: true }], mon: [{ t: 'imp', x: 764 }],
     run(D, h, m, r) {   // one swing dazes the scorpion; then a rival throws, and the next swing sends the bomb home
       const v = D.v, o = r[0]; if (m[0].daze > 0.5) v.dazed = true;
       if (!v.dazed) return demoHunt(D, h, m[0], { noSnare: true });
@@ -6544,7 +6719,7 @@ const DEMOS = {
     run: (D, h, m) => demoHunt(D, h, m[0], { t0: 0.6, pause: 0.8 }),
     pose: D => G.snares.length > 0 && G.snares[0].life < 0.5,   // the still frame: white ring showing, snare on its way
     ok: (D, h) => h.jewels === 1 },
-  'g.bomb': { len: 4.5, seed: 81, view: [330, 780, 870, 1026], hero: { x: 380, w: 'staff' }, riv: [{ who: 1, x: 716, j: 4, s: 'run', dir: -1 }], bombs: [440],
+  'g.bomb': { len: 4.5, seed: 81, view: [330, 780, 870, 1026], hero: { x: 380, w: 'staff' }, riv: [{ who: 1, x: 716, j: 4, s: 'dash', dir: -1 }], bombs: [440],
     run(D, h, m, r) {   // walk over the bomb, throw it, then scoop what the blast spilled
       const i = demoI(), v = D.v; if (D.t < 0.6) return i;
       if (!v.t) {
@@ -6604,7 +6779,7 @@ function guideStep(i) {
 function openGuide(then) {
   if (G.mode === 'play') return;
   guideS.then = then || null;
-  for (const id of ['menu', 'gear', 'end', 'install']) guideEl(id).classList.remove('show');
+  for (const id of ['menu', 'who', 'gear', 'end', 'install']) guideEl(id).classList.remove('show');
   guideEl('guide').classList.add('show'); guideEl('guide').scrollTop = 0;
   guideStep(0);
 }
@@ -6671,9 +6846,9 @@ function openMenu() {   // from the results screen, the gear picker or the pause
   if (NETPLAY) NETPLAY.leave();
   G.mode = 'menu'; G.paused = false; G.intro = 0; dropInput(); demoStop();
   document.body.classList.remove('playing');
-  for (const id of ['gear', 'end', 'guide', 'install', 'pauseBox']) guideEl(id).classList.remove('show');
+  for (const id of ['who', 'gear', 'end', 'guide', 'install', 'pauseBox']) guideEl(id).classList.remove('show');
   G.bombs = []; G.flying = []; G.pickups = []; G.snares = []; G.shots = []; G.bolts = []; G.parts = []; G.texts = []; G.gateFx = []; G.banner = null; G.shake = 0;   // nothing of the last round is left lying in the title's scene
-  idleScene(); showBest(); installOffer();
+  idleScene(); showBest(); installOffer(); modeArt();
   guideEl('menu').classList.add('show'); guideEl('menu').scrollTop = 0;
 }
 function pauseRound() {   // the pause button, Escape or P, or the tab or phone going away mid-round
@@ -6693,11 +6868,11 @@ guideEl('resume').addEventListener('click', resumeRound);
 guideEl('sound').addEventListener('click', () => { QUIET = !QUIET; try { localStorage.setItem('sandglass.quiet', QUIET ? '1' : '0'); } catch (e) {} if (IMPACT) IMPACT.haptics = !QUIET; if (SOUND) SOUND.setOff(QUIET); soundSync(); if (!QUIET) { initAudio(); sfx.tick(); } });   // FEEL: off is off, no audio, no Worker, no memory
 guideEl('leave').addEventListener('click', openMenu);
 guideEl('toMenu').addEventListener('click', openMenu);
-guideEl('gearBack').addEventListener('click', () => { if (NETPLAY) NETPLAY.geared(); else openMenu(); });
+guideEl('gearBack').addEventListener('click', () => { if (NETPLAY) NETPLAY.geared(); else openWho(); });
 soundSync();
 
 /* ---------- online: nothing of it is fetched until someone asks for it, or arrives by a room link ---------- */
-const ONLINE = { home: '', base: './', v: 'c231f99ea6', files: ['net.js', 'arena.js', 'lobby.js'], loading: null };
+const ONLINE = { home: '', base: './', v: 'e9d9a64d2d', files: ['net.js', 'arena.js', 'lobby.js'], loading: null };
 function onlineLoad() {
   return ONLINE.loading = ONLINE.loading || ONLINE.files.reduce((p, file) => p.then(() => new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = ONLINE.base + file + '?v=' + ONLINE.v; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(file)); };
@@ -6733,6 +6908,24 @@ function modeArtPaint() {
 document.addEventListener('visibilitychange', () => { LOOP.last = performance.now(); LOOP.ahead = 0; if (document.hidden) { dropInput(); if (NETPLAY) NETPLAY.hidden(true); else pauseRound(); } else if (NETPLAY) NETPLAY.hidden(false); });   // back from a call or another tab: the round waits on its pause panel, then counts in
 addEventListener('resize', () => { if (G.mode === 'play' && G.paused) moveCamera(1); });   // the phone was turned while the round waits: the view follows at once. No step runs that would move it, and you could stand outside the picture
 
+LOAD.lit = async () => {   // the order of things behind the cover. lightOn() calls it once light.js is there
+  const L = LOAD, rest = L.rest, soon = (test, ms) => new Promise(ok => { const t0 = performance.now(), t = setInterval(() => { if (!L.on || test() || performance.now() - t0 > ms) { clearInterval(t); ok(); } }, 15); });
+  L.done('page'); L.done('light'); L.say('Lighting the torches'); const menu = document.getElementById('menu'); if (menu) menu.inert = true;
+  try {
+    await rest();
+    const voice = (async () => { await soon(() => SOUND || window.feel.err || L.still() > 2500, 30000); if (L.on && SOUND && !QUIET) { SOUND.boot(); await rest(); if (L.on) SOUND.prepare(); } L.done('voice'); })();      // opening the sound holds the page for up to half a second whatever the processor: while the paintings are being unpacked elsewhere it costs nothing
+    let n = 0; while (L.on && LIT.lib && !LIT.lib.warm()) { L.done('stone', ++n / 30); await rest(); } L.done('stone');
+    L.say('Waking the creatures'); await soon(() => { const k = CAST.lib && CAST.lib.kits, b = BEASTS.lib && BEASTS.lib.kits; for (let i = 0; i < 4; i++) if (k && k.has(i)) L.done('nomad' + i); if (b) for (const t in b) L.done(t); if (SOUND && SOUND.total) L.done('bank', SOUND.ready / SOUND.total); return CAST.ready && BEASTS.ready && L.log.icons === L.steps.icons || L.still() > 2500; }, 30000);      // two and a half seconds without a byte: whoever is missing comes in later, as he always could
+    if (!L.on) return;
+    await voice; await rest(); if (CAST.ready && typeof whoFaces === 'function') { whoFaces(); await rest(); }      // the four faces of PICK YOUR NOMAD
+    if (!LIT.env) { LIT.env = true; envBuild(); } L.done('sky'); await rest();
+    if (typeof modeArt === 'function') { clearInterval(modeArt.t); modeArt.t = 1; modeArt(); await rest(); }      // the online build's two little scenes on the title
+    L.say('Drawing the crowd'); const jobs = rehearse(); for (let i = 0; i < jobs.length && L.on; i++) { jobs[i](); L.done('round', (i + 1) / jobs.length); await rest(); }
+    await soon(() => !SOUND || QUIET || SOUND.ready === SOUND.total, 1200); L.done('bank');
+    loopStart(); await soon(() => LIT.drawn > 0 || !LIT.lib, 1500); L.done('beat'); L.end('ready');      // the loop listens to the screen's own beat for fourteen pictures: now nothing else disturbs it
+  } catch (e) { console.warn('loading: ' + (e && e.stack || e)); L.end('error'); }
+};
+LOAD.lift = () => { loopStart(); gearIcons(); };      // the cover goes, for whatever reason: light.js may never have come
 import('./cast/cast.js').then(m => m.loadCast({
   live: () => G.mode === 'play' && !(G.intro > 0) && !DEMO.busy, quiet: async () => { while (G.mode === 'play' && !G.paused && !(G.intro > 0.4)) await new Promise(r => setTimeout(r, 250)); },   // live: no nomad may change his body now. quiet: waits until unpacking a painting (a tenth of a second and more) hurts nobody
   slow: f => { if (DEMO.busy || !LIT.lib) return false; const t = LIT.lib.now(); return t === 'mini' || t === 'low' && (!f || f !== G.player); },   // there everybody is painted 30 times a second at most, you on low excepted: hair and cloth need no more steps than that. Asked without a nomad: is this one of the two light tiers?
@@ -6740,22 +6933,33 @@ import('./cast/cast.js').then(m => m.loadCast({
   bomb(c, x, y, r, lit, rot) { const main = ctx; ctx = c; try { bombArt(x, y, r, lit, rot); } finally { ctx = main; } },
   hold: f => IMPACT && IMPACT.held ? IMPACT.stage(f) : 0, contact: id => IMPACT ? IMPACT.contact(id) : 0.5,   // FEEL: caught in a blow? 1 hurry to the moment it touches, 2 rest there
   near: f => DEMO.busy || Math.abs(f.x - G.cam.x) < W / SCALE / 2 + (LIT.lib && (LIT.lib.now() === 'low' || LIT.lib.now() === 'mini') ? 130 : 170) && Math.abs(f.y - 40 - G.cam.y) < H / SCALE / 2 + 150, alpha: () => CAST.a, clock: () => G.clock, thrift: () => !!LIT.lib && LIT.lib.now() === 'mini', scale: () => BASE * CAM.near * Math.min(window.devicePixelRatio || 1, 2.5),   // scale: the most device pixels a step of the arena is ever shown at
-})).then(lib => { CAST.lib = lib; return lib.ready; }).then(() => { CAST.ready = true; }, e => { CAST.ready = true; console.warn('no painted cast: ' + e.message); });
+})).then(lib => { CAST.lib = lib; return lib.ready; }).then(() => { CAST.ready = true; if (guideEl('who').classList.contains('show')) whoFaces(); }, e => { CAST.ready = true; console.warn('no painted cast: ' + e.message); });
 import('./cast/beasts.js').then(m => { BEASTS.lib = m.loadBeasts({   // BEASTS
   slow: () => !DEMO.busy && !!LIT.lib && (LIT.lib.now() === 'low' || LIT.lib.now() === 'mini'),   // the tiers of a phone: a calm one's steps wait until it is painted, and small dust and grains are left out
   near: beastNear, soft: isWeak, ring: m => weakFor(G.player, m), alpha: () => CAST.a, clock: () => G.clock, thrift: () => !!LIT.lib && LIT.lib.now() === 'mini', phone: () => !(LIT.lib && LIT.lib.castGL), cell: () => DEMO.busy ? 0 : BASE * CAM.near * DPR,
 }); return BEASTS.lib.ready; }).then(() => { BEASTS.ready = true; }, e => { BEASTS.ready = true; console.warn('no painted beasts: ' + e.message); });
 
 const gearCalm = async g => { while (G.mode === 'play' && !G.paused && !(G.intro > 0.4)) await new Promise(r => setTimeout(r, 250)); return g; };
-import('./cast/gear/gear.js').then(m => m.load(gearCalm)).then(gearCalm).then(gearPainted).catch(e => console.warn('the gear keeps its old drawings: ' + (e && e.message)));   // GEAR
+import('./cast/gear/gear.js').then(m => m.load(gearCalm)).then(gearCalm).then(gearPainted).catch(e => console.warn('the gear keeps its old drawings: ' + (e && e.message))).then(gearIcons).then(() => LOAD.done('icons'));   // GEAR
 
 feelLoad();   // FEEL
 
 showBest();
 idleScene();
 modeArt();
-{ const code = new URLSearchParams(location.search).get('room'); if (code) openOnline(code); }   // a shared link goes straight to its room
-setTimeout(loopStart, 4000);   // light.js calls lightOn() long before; a connection that hangs does not keep the game waiting
+{ const code = new URLSearchParams(location.search).get('room'); if (code) { if (LOAD.on) onlineLoad().catch(() => {}); LOAD.later(() => openOnline(code)); } }   // a shared link goes straight to its room. While the loading screen is up only its scripts come in; the room is entered when it goes, with the figures painted
+function rehearse() {   // a list of small jobs, one between two breaths
+  const g = { mode: 'play', time: 75, clock: 4, tick: 0, rs: 77, seed: 77, intro: 0, introTick: 0, recount: false, paused: false, fighters: [], monsters: [], pickups: [], snares: [], shots: [], bolts: [], parts: [], texts: [], bombs: [], flying: [], gateFx: [], bombT: 9, bombSeen: true, tierRest: [], scarabDone: true, spawnT: 1e9, shake: 0, lastTick: 0, banner: null, stat: { spawned: 0, picked: 0, thrown: 0, blasts: 0, hits: 0, spilled: 0, bats: 0, faded: 0 }, cam: { x: WW / 2, y: 700, zoom: CAM.near }, player: null, gear: [], wclock: undefined }, s = { pl: null, fx: [], tags: [], seen: {}, shoeT: -9, edgeT: -9, live: false };
+  const swap = fn => () => { if (G.mode === 'play') return; const kg = {}, ks = {}, mute = MUTE; for (const k in g) { kg[k] = G[k]; G[k] = g[k]; } for (const k in s) { ks[k] = gearS[k]; gearS[k] = s[k]; } MUTE = true; try { fn(); } catch (e) { console.warn('rehearsal: ' + (e && e.message)); } finally { for (const k in g) { g[k] = G[k]; G[k] = kg[k]; } for (const k in s) { s[k] = gearS[k]; gearS[k] = ks[k]; } MUTE = mute; } };
+  const jobs = [], act = fn => jobs.push(swap(fn)), kit = (k, list) => typeof OFFER !== 'undefined' ? OFFER[k] : list.map((_, i) => i), ws = kit('w', WEAPONS), ss = kit('s', SHOES), seats = ROSTER.length, n = Math.ceil(Math.max(ws.length, ss.length, 9) / seats);      // OFFER: the shorter list of gear, should there be one. Three turns at least: each shows other things
+  for (let i = 0; i < n; i++) { for (let j = 0; j < seats; j++) { const a = WEAPONS[ws[(i * seats + j) % ws.length]], b = SHOES[ss[(i * seats + j) % ss.length]]; jobs.push(() => { gearIco('w', a); gearIco('s', b); }); }
+    act(() => { G.gear = ROSTER.map((_, j) => ({ w: ws[(i * seats + j) % ws.length], s: ss[(i * seats + j) % ss.length] })); G.fighters = ROSTER.map((_, j) => newFighter(j)); G.player = G.fighters[0]; G.fighters.forEach((f, j) => { f.isBot = true; f.x = 560 + j * 34; f.jewels = 3; f.bomb = i === 1 && j === 1; });
+      G.monsters = Object.keys(MONSTERS).map((t, j) => Object.assign(newMonster(t, P[5], 520 + j * 60), { grow: 1, hp: MONSTERS[t].hp * (i ? 0.35 : 1), chill: i === 2 ? 2 : 0, flash: i === 1 ? 0.12 : 0 })); G.pickups = [{ x: 600, y: P[5].y, vx: 0, vy: 0, grounded: true, plat: P[5], delay: 0, life: 20, bob: 0, v: 1, pull: null }]; G.bombs = [{ x: 640, y: P[5].y, plat: P[5], grounded: true, vy: 0, tele: 0, t: 9, bob: 0 }]; moveCamera(1); castStep(); paint(); });
+    act(() => { G.fighters.forEach(f => { f.strikeCd = 0; f.swingT = f.swingDur = 0.2; f.stabAlt++; }); if (i === 0) throwSnare(G.player); if (i === 1) { throwBomb(G.fighters[1]); blast(620, P[5].y, G.player, 60, 0); } if (i === 2) capture(G.player, G.monsters[0]); for (let q = 0; q < 4; q++) update(STEP); paint(); });
+    act(() => { if (CAST.lib) for (const f of G.fighters) CAST.lib.shade(ctx, f, f.x, f.y, f.color); G.player.stun = i === 1 ? 0.5 : 0; for (let q = 0; q < 6; q++) update(STEP); G.intro = i ? 0 : 2.6; paint(); }); }
+  return jobs;
+}
+setTimeout(loopStart, LOAD.on ? 21000 : 4000);   // light.js calls lightOn() long before; a connection that hangs does not keep the game waiting
 </script>
 <script src="light.js"></script>
 <script>lightOn();</script>

@@ -1,7 +1,15 @@
 // What the four painted nomads' skeletons have in common, once: the sheet of points a bent piece is laid on, and the smooth path it is bent along. Each figure of the lab carries its own copy of this; tools/lean-cast.mjs points the game's copies here.
 // The same sums as the lab's, minus what nobody in the arena reads (the list of triangles, a fresh view of the arrays for every piece), and at a phone's size half the rows: the pen (quill.js) used to drop every second one after it had been worked out.
 // Eight figures make their small copies of a large painting while the title is up. One at a time, with a picture of the page in between: all at once they held it still for a second and more on a slow phone. await turn() right before the heavy part.
-let line = Promise.resolve(); export const turn = () => line = line.then(() => new Promise(ok => { const go = () => setTimeout(ok); setTimeout(() => { const late = setTimeout(go, 200); requestAnimationFrame(() => { clearTimeout(late); go(); }); }, 20); }));      // 200: a page nobody looks at gets no frames
+async function told(r, u) {   // the file as it comes in, so that the loading screen can show it
+  const L = globalThis.LOAD, all = +r.headers.get('content-length') || 0; if (!L || !L.on || !all || !r.body || !r.body.getReader) { const b = await r.blob(); if (L && L.on) L.file(u, 1); return b; }
+  const got = [], q = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await q.read(); if (done) break; got.push(value); n += value.length; L.file(u, Math.min(1, n / all)); } L.file(u, 1); return new Blob(got, { type: r.headers.get('content-type') || '' });
+}
+export async function picture(u) {
+  if (typeof createImageBitmap === 'function') try { const r = await fetch(u); if (r.ok) return await createImageBitmap(await told(r, u)); } catch (e) {}
+  return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+}
+let line = Promise.resolve(); export const turn = () => line = line.then(() => globalThis.LOAD && LOAD.on ? LOAD.breath() : new Promise(ok => { const go = () => setTimeout(ok); setTimeout(() => { const late = setTimeout(go, 200); requestAnimationFrame(() => { clearTimeout(late); go(); }); }, 20); }));      // 200: a page nobody looks at gets no frames
 // The clock of the figures. On the lighter tiers a rival is painted thirty times a second at most, so its body, hair and cloth are worked out thirty times a second too: a figure then goes on by two ticks of the game at once. Set before each step and each picture (cast.js).
 export let DT = 1 / 60, TICKS = 1; export const pace = n => { if (n !== TICKS) { TICKS = n; DT = n / 60; } };
 export const part = a => TICKS === 1 ? a : 1 - (1 - a) * (1 - a), rest = a => TICKS === 1 ? a : a * a;      // "goes a of the way each tick", "keeps a of it each tick"

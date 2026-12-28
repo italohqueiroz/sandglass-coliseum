@@ -1,6 +1,6 @@
 // Zahra in play: painted parts on a bending skeleton. Reads the simulation, never writes to it.
 // Made from lab/zahra/js/zahra.js by tools/open-zahra.py, so that the others of the cast can stand on it: the texture has a name of its own (this.tx), the helpers are exported, three measures became arguments. Zahra herself draws pixel for pixel as before (tools/same.mjs).
-import { DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
+import { picture, DT, TICKS, part, rest, ease, U, KEYS, wheel, on, at, hyp } from '../../lean.js';      // the game: the clock of the figures
 import { Chain } from '../../chain.js';
 const K = 0.88, TAU = Math.PI * 2;   /* the game: his size beside the others (sync-you.mjs) */                       // figure units (100 tall) to world units
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -111,7 +111,7 @@ const round = (a, r, x, y, o) => { r = (r + hyp(x, y)) / 2; o.x = Math.sin(a) * 
 
 // art: the folder of this figure's atlas, seen from this file
 export async function loadFigure(Fig, art, tx, file = 'atlas.webp') {
-  const pic = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL(f, import.meta.url); }), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
+  const pic = f => picture(new URL(f, import.meta.url)), js = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
   const [M, img] = await Promise.all([js(art + 'atlas.json'), pic(art + file)]), Z = new Fig(M, img, tx);
   Z.loadWeapons = async R => { if (!Z.WM) { [Z.WM, Z.wimg] = await Promise.all([js('../art/weapons-test.json'), pic('../art/weapons-test.webp')]); } R.texture('weapons', Z.wimg); }; return Z;     // the game's present weapon drawings: only for checking the holds, only when asked for
 }

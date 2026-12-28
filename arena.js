@@ -43,7 +43,7 @@ const read = (v, kind, t) => kind === 'p' ? v / 8 : kind === 't' ? left(v, t) : 
 
 // This seat's own nomad goes out whole and unrounded, because the guest carries on from it. The list writes itself from newFighter():
 // a movement field added to the game travels without a change here.
-const STATIC = ['id', 'isBot', 'aggr', 'sloppy', 'spd', 'swing', 'reel', 'react', 'greed'];
+const STATIC = ['id', 'look', 'isBot', 'aggr', 'sloppy', 'spd', 'swing', 'reel', 'react', 'greed'];
 let SELF = null;
 function selfKeys() { const g = G.gear; G.gear = ROSTER.map(() => ({ s: 0, w: 0 })); const f = newFighter(0); G.gear = g; return Object.keys(f).filter(k => (typeof f[k] === 'number' || typeof f[k] === 'boolean') && !STATIC.includes(k)).sort().map(k => [k, typeof f[k] === 'boolean']); }
 SELF = selfKeys();
@@ -56,7 +56,7 @@ const SIZE = { hit: 3, caught: 3, boom: 2 };   // which argument of an event is 
 const schema = { g: 10, gLim: [...Array(10)].flatMap((_, i) => i === 4 || i === 5 ? [0, 1] : [0, 'tick']), kinds: KINDS.map((K, k) => ({ n: K.n, lim: K.f.flatMap(([n, kind]) => kind === 'n' && ONLY[n] ? ONLY[n] : LIM[kind]) })), self: SELF.length + 4, events: EVENTS.map(k => SAY[k].length),
   selfLim: [...SELF.map(([k]) => k === 'x' || k === 'y' ? 4000 : 1e6), 99, 99, 99, 1e9],
   fine: (k, a) => a.every(v => Math.abs(v) < 1e5) && !(EVENTS[k] in SIZE && (a[SIZE[EVENTS[k]]] < 0 || a[SIZE[EVENTS[k]]] > 400)) };
-const rules = NET.hash(JSON.stringify([NET.PROTO, P, ROPES.map(r => [r.x, r.y1, r.y2]), GATES.map(g => g.x), MONSTERS, SHOES.map(s => [s.id, s.cd]), WEAPONS.map(w => [w.id, w.cd, w.dmg, w.reach, w.range]), BOMB, GATE, MOVE, STEP, ROUND_TIME, GRAV, JEWEL_REST, KINDS.map(K => K.f), SELF, EVENTS, schema.events, typeof ONLINE === 'undefined' ? 0 : ONLINE.v]));   // two phones play together only if every rule and every message agrees
+const rules = NET.hash(JSON.stringify([NET.PROTO, P, ROPES.map(r => [r.x, r.y1, r.y2]), GATES.map(g => g.x), MONSTERS, SHOES.map(s => [s.id, s.cd]), WEAPONS.map(w => [w.id, w.cd, w.dmg, w.reach, w.range]), OFFER, BOMB, GATE, MOVE, STEP, ROUND_TIME, GRAV, JEWEL_REST, KINDS.map(K => K.f), SELF, EVENTS, schema.events, typeof ONLINE === 'undefined' ? 0 : ONLINE.v]));   // two phones play together only if every rule and every message agrees
 
 /* ---------- host: the arena as numbers ---------- */
 let nextId = 1; const seats = [], hx = new WeakMap();
@@ -84,7 +84,7 @@ function asSeen(back, fn) {   // a remote player aims at what is on their screen
 function results() { return G.fighters.map(f => [f.id, f.jewels, f.caught, f.bombed]); }
 function deal(kits) {   // people keep what they picked, even twice; bots draw from what is left
   const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const ss = mix(SHOES.length).filter(i => !kits.some(k => k && k.s === i)), ws = mix(WEAPONS.length).filter(i => !kits.some(k => k && k.w === i));
+  const ss = mix(SHOES.length).filter(i => OFFER.s.includes(i) && !kits.some(k => k && k.s === i)), ws = mix(WEAPONS.length).filter(i => OFFER.w.includes(i) && !kits.some(k => k && k.w === i));
   return kits.map(k => k || { s: ss.pop(), w: ws.pop() });
 }
 
@@ -307,7 +307,7 @@ function readCmd(after) { LOOP.ahead = -(after + 1) * STEP; const p = readPad();
 
 /* ---------- what net.js needs to know of the game, and nothing more ---------- */
 const game = {
-  schema, rules, shoes: SHOES.length, weapons: WEAPONS.length, nomad: i => i ? ROSTER[i].name : 'Nomad', begin, tick, capture, self, results, deal, adopt, finish, seat, restore, predict, show, when, play,
+  schema, rules, shoes: SHOES.length, weapons: WEAPONS.length, offers: (s, w) => OFFER.s.includes(s) && OFFER.w.includes(w), nomad: i => ROSTER[i].name, begin, tick, capture, self, results, deal, adopt, finish, seat, restore, predict, show, when, play,
   heard: () => HEARD.splice(0).map(([k, ...a]) => [EV[k], a.slice(0, SAY[k].length).map(v => Math.round(+v || 0))]),
   setPad: (i, pad, view) => { seats[i] = { pad, view }; }, readCmd, facing: () => G.player.dir,
   at: () => ({ x: G.player.x, y: G.player.y, cuts: G.player.cuts, stun: G.player.stun, hurt: G.player.stun > 0 || G.player.inv > 0 || !!G.player.fling }), mark: () => { prev = { x: G.player.x, y: G.player.y }; }, cut: () => { prev = { x: G.player.x, y: G.player.y }; moveCamera(1); },
