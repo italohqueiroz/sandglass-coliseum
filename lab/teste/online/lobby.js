@@ -37,6 +37,8 @@ const css = document.createElement('style'); css.textContent = `
   .netKick { position: absolute; right: -7px; top: -9px; width: 25px; height: 25px; padding: 0 0 2px; border-radius: 50%; border: 2px solid var(--ink); background: #ffb3a0; font: 900 13px/1 var(--font-text); color: var(--ink); cursor: pointer; } .netKick::after { content: ""; position: absolute; inset: -9px; }
   .netBars { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; } .netBars i { width: 3px; border-radius: 1px; background: rgba(36,20,38,.22); } .netBars i:nth-child(1) { height: 5px; } .netBars i:nth-child(2) { height: 8px; } .netBars i:nth-child(3) { height: 11px; } .netBars i.on { background: var(--c, #16a085); }
   .netStatus { margin: 12px 4px 0; min-height: 18px; font-size: 13px; line-height: 1.35; color: var(--ink-soft); text-wrap: balance; }
+  .netArena { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 50px; margin-top: 11px; padding: 4px 9px 5px 5px; border: 2.5px solid var(--ink); border-radius: 14px; background: linear-gradient(180deg, #fffaf0 0 58%, #f7e8c6 58%); box-shadow: 0 3px 0 var(--ink); text-align: left; color: var(--ink); font: 700 11.5px/1.2 var(--font-text); } button.netArena { cursor: pointer; } button.netArena:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .netArena .wherePic { width: 72px; height: 42px; border-width: 2px; border-radius: 8px; } .netArena > span:not(.wherePic) { display: grid; gap: 1px; min-width: 0; flex: 1; } .netArena small { font: 900 9.5px/1.2 var(--font-text); letter-spacing: .06em; color: var(--ink-soft); } .netArena b { font: 400 16px/1.1 var(--font-display); } .netArena span span:not(.wherePic) { color: var(--ink-soft); } .netArena i { flex: none; font: 900 10px/1 var(--font-text); letter-spacing: .05em; padding: 6px 8px; border: 2px solid var(--ink); border-radius: 99px; background: var(--gold); }
   .netRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; margin-top: 11px; text-align: left; }
   /* code entry: four wells and the only letters a code can have, so no keyboard slides over the screen */
   .netWells { display: grid; grid-template-columns: repeat(4, 56px); justify-content: center; gap: 9px; margin: 15px 0 13px; } .netWells span { height: 62px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 14px; background: linear-gradient(180deg, #38224a, var(--night)); box-shadow: inset 0 0 0 2px var(--brass-lo); font: 400 34px/1 var(--font-display); color: var(--brass-hi); } .netWells span.at { box-shadow: inset 0 0 0 2px var(--brass-hi), 0 0 0 3px rgba(245,185,58,.5); }
@@ -50,7 +52,7 @@ const css = document.createElement('style'); css.textContent = `
   @media (max-height: 640px) and (orientation: portrait) { #net .card { padding-top: 10px; } .netSeats { gap: 8px; margin-top: 11px; } .netSeat { min-height: 62px; } .netKeys button { height: 41px; } .netWells span { height: 54px; } .netWells { margin: 11px 0 10px; } .netWait { width: 58px; height: 78px; } }
   @media (max-width: 385px) { .netMs { font-size: 0; } }
   @media (max-width: 345px) { .netCode b { font-size: 30px; } .netSeat { grid-template-columns: 46px minmax(0, 1fr); } .netSeat .netFace { width: 46px; height: 46px; } }
-  @media (orientation: landscape) and (max-height: 560px) { #net .card { width: min(700px, 100%); } .netSeats { grid-template-columns: repeat(4, minmax(0, 1fr)); } #net .go { padding: 9px 12px 10px; } .netLobby { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } .netLobby .netSeats, .netLobby .netStatus { grid-column: 1 / -1; order: 1; } .netLobby .netStatus { order: 2; margin-top: 8px; } .netCode { width: 100%; } .netCode b { font-size: 30px; } .netKeys { grid-template-columns: repeat(12, 1fr); } .netKeys .wide { grid-column: span 6; } .netKeys button { height: 38px; } }
+  @media (orientation: landscape) and (max-height: 560px) { #net .card { width: min(700px, 100%); } .netSeats { grid-template-columns: repeat(4, minmax(0, 1fr)); } #net .go { padding: 9px 12px 10px; } .netLobby { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } .netLobby .netSeats, .netLobby .netStatus { grid-column: 1 / -1; order: 1; } .netLobby .netStatus { order: 2; grid-column: 2; align-self: center; margin-top: 10px; } .netLobby .netArena { order: 1; margin-top: 9px; } .netCode { width: 100%; } .netCode b { font-size: 30px; } .netKeys { grid-template-columns: repeat(12, 1fr); } .netKeys .wide { grid-column: span 6; } .netKeys button { height: 38px; } }
   @media (prefers-reduced-motion: reduce) { .netWait g, .netSeat.in { animation: none; } }
 `.replace('#d3be a3', '#d3bea3'); document.head.append(css);
 
@@ -70,13 +72,14 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 let name = NET.cleanName(store('sandglass.online.name')), screen = 'hub', typed = '', open = false, failWhy = '', again = null, sentKit = '', seen = [], knocks = 0;
 const link = () => (ONLINE.home || location.origin + location.pathname) + '?room=' + room.code;
 function address(code) { try { const u = new URL(location.href); if (code) u.searchParams.set('room', code); else u.searchParams.delete('room'); history.replaceState(null, '', u); } catch (e) {} }   // a reload, or the same link later, comes back to this seat
-const showOnly = id => { for (const o of ['menu', 'who', 'gear', 'end', 'guide', 'install', 'pauseBox', 'net']) $(o).classList.toggle('show', o === id); if (id !== 'gear') demoStop(); };
+const showOnly = id => { for (const o of ['menu', 'who', 'where', 'gear', 'end', 'guide', 'install', 'pauseBox', 'net']) $(o).classList.toggle('show', o === id); if (id !== 'gear') demoStop(); };
 function nameBox(live) {
   const n = el('div', 'netName'), l = el('label', '', 'YOUR NAME'), i = el('input'); l.htmlFor = i.id = 'netNameIn'; i.type = 'text'; i.maxLength = 10; i.value = name; i.placeholder = ROSTER[live ? room.seat : NOMAD.pick].name; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'words'); i.enterKeyHint = 'done';
   i.addEventListener('input', () => { name = NET.cleanName(i.value); store('sandglass.online.name', name); }); i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') i.blur(); }); i.addEventListener('blur', () => { i.value = name; if (live) room.setName(name); });
   n.append(l, i); return n;
 }
 function faceButton() { const b = el('button', 'netPick'); b.type = 'button'; b.setAttribute('aria-label', 'Change your nomad: ' + ROSTER[NOMAD.pick].name); b.append(face(NOMAD.pick), el('i', '', 'NOMAD')); b.addEventListener('click', () => { initAudio(); $('whoGo').textContent = 'DONE'; $('net').classList.remove('show'); openWho(); }); return b; }
+function arenaRow(R) { const M = MAPS[R.map], b = el(R.host ? 'button' : 'div', 'netArena'), t = el('span'); t.append(el('small', '', R.host ? 'ARENA · ' + arenaWord().toUpperCase() : 'ARENA · THE HOST PICKS'), el('b', '', M.name), el('span', '', 'Richest: ' + M.rich)); b.append(arenaPic(R.map), t); if (R.host) { b.type = 'button'; b.setAttribute('aria-label', 'Arena: ' + M.name + '. Change it'); b.append(el('i', '', 'CHANGE')); b.addEventListener('click', () => { initAudio(); openWhere('net'); }); } return b; }
 function kitButton() { const b = el('button', 'netKit'); b.type = 'button'; b.setAttribute('aria-label', 'Change your gear: ' + SHOES[G.pick.s].name + ', ' + WEAPONS[G.pick.w].name); b.append(...kit(G.pick.s, G.pick.w), el('i', '', 'GEAR')); b.addEventListener('click', () => { initAudio(); $('start').textContent = 'DONE'; $('net').classList.remove('show'); openGear(); }); return b; }
 
 /* ---------- screens ---------- */
@@ -116,7 +119,7 @@ const SCREENS = {
       if (s.bot) line.style.whiteSpace = 'normal', line.style.lineHeight = '1.15'; tx.append(line); p.append(face(i), tx); if (i === (R.host ? R.seat : R.hostSeat)) p.append(el('span', 'netTag', 'HOST')); else if (mine) p.append(el('span', 'netTag', 'YOU')); if (s.ready && !s.bot) p.append(el('span', 'netTag ok' + (R.host && !mine ? ' in2' : ''), 'READY'));
       if (R.host && !mine && !s.bot) { const k = el('button', 'netKick', '\u00d7'); k.type = 'button'; k.setAttribute('aria-label', 'Remove ' + s.name); k.addEventListener('click', () => room.kick(i)); p.append(k); }
       const key = s.bot ? '' : s.name; if (seen[i] !== undefined && !seen[i] && key && !mine) { p.classList.add('in'); if (SOUND) SOUND.play('bomb.get'); else sfx.bombGet(); } seen[i] = key; seats.append(p);
-    }); wrap.append(seats);
+    }); wrap.append(seats); wrap.append(arenaRow(R));
     const row = el('div', 'netRow'); row.append(nameBox(true), kitButton()); wrap.append(row);
     const waiting = R.humans().filter((s, i) => !s.ready).length, cd = R.cd; let msg, main; const say = c => c ? 'The round starts in ' + c + '.' : 'Here we go.';
     if (cd >= 0) msg = say(cd); else if (!others) msg = R.quick ? 'Nobody else yet. Start now, and players can still drop in during the round.' : 'Send the code to your friends. Empty seats are played by bots.'; else msg = R.host ? (waiting > 1 || !me.ready ? (R.quick ? others + (others > 1 ? ' other players are' : ' other player is') : others + (others > 1 ? ' friends are' : ' friend is')) + ' here. Start whenever you like.' : 'Everyone is ready.') : 'Waiting for the host to start.';
@@ -131,9 +134,9 @@ let thumb = 0, late = false, shown = '';
 box.addEventListener('pointerdown', () => { thumb = performance.now(); }, true);
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (!thumb) return; setTimeout(() => { thumb = 0; if (late) render(); }, 60); }, true);
 let endWait = 0;
-const looks = () => { const R = room; return screen !== 'lobby' ? screen + failWhy + knocks + R.code + R.quick : JSON.stringify([CAST.ready, R.code, R.quick, R.seat, R.host, R.hostSeat, R.cd >= 0, name, G.pick, R.seats.map((s, i) => [s.name, s.bot, s.ready, s.away, s.bot || s.s, s.bot || s.w])]); };
+const looks = () => { const R = room; return screen !== 'lobby' ? screen + failWhy + knocks + R.code + R.quick : JSON.stringify([CAST.ready, R.code, R.quick, R.seat, R.host, R.hostSeat, R.cd >= 0, R.map, name, G.pick, R.seats.map((s, i) => [s.name, s.bot, s.ready, s.away, s.bot || s.s, s.bot || s.w])]); };
 function render() {
-  if (!open || $('gear').classList.contains('show') || $('who').classList.contains('show') || G.mode === 'play') return;
+  if (!open || $('gear').classList.contains('show') || $('who').classList.contains('show') || $('where').classList.contains('show') || G.mode === 'play') return;
   if (card.dataset.on === screen && box.classList.contains('show')) {
     if (thumb && performance.now() - thumb < 4000) { late = true; return; }
     if (looks() === shown) { late = false; if (screen === 'lobby') { room.seats.forEach((s, i) => pingShow(i)); if (room.cd >= 0) card.querySelector('.netStatus').textContent = SCREENS.lobby.words(room.cd); } return; }
@@ -144,23 +147,24 @@ function render() {
 }
 function go(s) { screen = s; seen = []; render(); }
 function joinRoom(c) { again = () => { knocks = 0; room.join(c); }; again(); }
-function endText() { const R = room; if (R.st === 'moving') { endLine.textContent = 'The host left. Finding the room again.'; return; } const hs = R.humans(), rd = hs.filter(s => s.ready).length, me = R.seats[R.seat]; endLine.textContent = ''; const b = el('b', '', R.cd >= 0 ? 'Next round in ' + R.cd : 'Waiting for the host'); endLine.append(b, hs.length > 1 ? '. ' + rd + ' of ' + hs.length + ' ready.' : '. You are alone here: bots will fill in.'); $('again').textContent = me && me.ready ? 'READY!' : 'PLAY AGAIN'; $('regear').textContent = 'CHANGE GEAR'; }
+function endText() { const R = room; if (R.st === 'moving') { endLine.textContent = 'The host left. Finding the room again.'; return; } const hs = R.humans(), rd = hs.filter(s => s.ready).length, me = R.seats[R.seat]; endLine.textContent = ''; const b = el('b', '', R.cd >= 0 ? 'Next round in ' + R.cd : 'Waiting for the host'); endLine.append(b, hs.length > 1 ? '. ' + rd + ' of ' + hs.length + ' ready.' : '. You are alone here: bots will fill in.'); $('again').textContent = me && me.ready ? 'READY!' : 'PLAY AGAIN'; $('regear').textContent = 'CHANGE GEAR'; whereSay(R.map, R.host); }
 
 /* ---------- what happens in the room ---------- */
 function stripShow(title, text) { strip.textContent = ''; if (!title) { strip.classList.remove('show'); return; } strip.append(el('b', '', title), text || ''); strip.classList.add('show'); }
 const banner = t => { if (G.mode === 'play') setBanner(t, 2.4); };
+let settled = ''; const arenaNow = () => { WHERE.last = LAND.k; whereRoll(); room.setMap(WHERE.next); };
 const ON = {
-  change() { stayAwake(); document.body.classList.toggle('online', room.st !== 'off'); if (room.st === 'off' && screen === 'lobby') { screen = 'hub'; seen = []; }   // we have just left: there is no room to draw
+  change() { if (room.st === 'lobby' && room.code && settled !== room.code) { settled = room.code; if (room.host) room.setMap(WHERE.next); } else if (room.st === 'off' && settled) { settled = ''; if (G.mode !== 'play') whereHome(); } stayAwake(); document.body.classList.toggle('online', room.st !== 'off'); if (room.st === 'off' && screen === 'lobby') { screen = 'hub'; seen = []; }   // we have just left: there is no room to draw
     if (room.st === 'lobby' && G.mode === 'play') { document.body.classList.remove('playing'); G.mode = 'menu'; stripShow(); idleScene(); }   // back in the room, and the round we were in is over
     if (room.st === 'lobby' || room.st === 'end') { address(room.code); if (screen !== 'lobby') { screen = 'lobby'; seen = []; } } else if (room.st === 'dial' && screen !== 'dial') { screen = 'dial'; knocks = 0; } if (room.code) room.failCode = room.code; if (room.st !== 'moving' && strip.classList.contains('show') && room.round) stripShow(); render(); },
   knock() { knocks++; render(); },
   go(late) { address(room.code); stripShow(); $('net').classList.remove('show'); $('pause').setAttribute('aria-label', 'Menu'); hudAt = 0; const g = G.gear[room.seat]; if (late && g && (g.s !== G.pick.s || g.w !== G.pick.w)) setBanner('The bot\u2019s gear now, yours next round', 4); },
-  end() { stripShow(); panel(false); endText(); },
+  end() { if (room.host) arenaNow(); stripShow(); panel(false); endText(); },
   came(i) { banner(room.seats[i].name + ' joined the round!'); }, back(i) { banner(room.seats[i].name + ' is back!'); }, left(i, n) { banner(n + ' left. A bot plays on.'); },
   moving(who) { if (G.mode === 'play') { panel(false); stripShow(who ? who + ' left' : 'One moment', who ? 'Another phone takes over the round.' : 'Handing the round over.'); } },
   cut() { if (G.mode === 'play') { panel(false); stripShow('Connection lost', 'Looking for a way back to the round.'); } }, found() { if (G.mode === 'play') { panel(false); stripShow('Found them!', 'Going back to the others\u2019 round.'); } },
   hosting(playing) { stripShow(); if (playing) banner(room.humans().length > 1 ? 'The round goes on!' : 'Bots play on with you!'); }, moved() { stripShow(); banner('The round goes on!'); },
-  fail(why) { stripShow(); failWhy = why; address(''); panel(false); if (G.mode === 'play') { document.body.classList.remove('playing'); G.mode = 'menu'; idleScene(); } else if (G.mode === 'end') { G.mode = 'menu'; idleScene(); } $('gear').classList.remove('show'); $('who').classList.remove('show'); screen = 'fail'; render(); },
+  fail(why) { stripShow(); failWhy = why; address(''); panel(false); if (G.mode === 'play') { document.body.classList.remove('playing'); G.mode = 'menu'; idleScene(); } else if (G.mode === 'end') { G.mode = 'menu'; idleScene(); } $('gear').classList.remove('show'); $('who').classList.remove('show'); $('where').classList.remove('show'); settled = ''; whereHome(); screen = 'fail'; render(); },
 };
 let hudAt = 0, hudKey = '';
 function hud() { const t = performance.now(); if (t - hudAt < 500) return; hudAt = t; const ms = room.link ? Math.round(room.link.rtt) : -1, key = room.host ? 'h' : room.st === 'moving' ? 'm' : 'g' + (ms >> 2); if (key === hudKey) return; hudKey = key; hudEl.textContent = ''; if (room.host) hudEl.append('HOST'); else hudEl.append(bars(ms, ms < 0), ms < 0 ? '...' : ms + ' ms'); }
@@ -170,11 +174,12 @@ let awake = null; async function stayAwake() {
 }
 document.addEventListener('visibilitychange', stayAwake); let paused = false;
 function panel(on) {   // online nothing stops: the same panel, with other words
-  const b = $('pauseBox'), h = $('pauseTitle'), p = b.querySelector('.tag'); if (!panel.words) panel.words = [h.textContent, p.textContent]; b.classList.toggle('show', on); hudEl.style.visibility = on ? 'hidden' : ''; paused = on; if (on) { dropInput(); h.textContent = 'Round in play'; p.textContent = 'Online, the sand does not wait: the round goes on behind this.'; $('resume').textContent = 'BACK TO THE ROUND'; } else { h.textContent = panel.words[0]; p.textContent = panel.words[1]; $('resume').textContent = 'RESUME'; }
+  const b = $('pauseBox'), h = $('pauseTitle'), p = b.querySelector('.tag'); if (!panel.words) panel.words = [h.textContent, p.textContent]; b.classList.toggle('show', on); if (!on) optsShut(); hudEl.style.visibility = on ? 'hidden' : ''; paused = on; if (on) { dropInput(); h.textContent = 'Round in play'; p.textContent = 'Online, the sand does not wait: the round goes on behind this.'; $('resume').textContent = 'BACK TO THE ROUND'; } else { h.textContent = panel.words[0]; p.textContent = panel.words[1]; $('resume').textContent = 'RESUME'; }
 }
 const ui = {
   profile: () => ({ name, s: G.pick.s, w: G.pick.w, k: NOMAD.pick }), on: (what, ...a) => { try { if (ON[what]) ON[what](...a); } catch (e) { console.error(e); } }, hud, panel,
-  again() { const me = room.seats[room.seat]; if (!me) return; me.ready = !me.ready; room.setReady(me.ready); endText(); }, geared() { $('gear').classList.remove('show'); $('who').classList.remove('show'); demoStop(); room.setGear(G.pick.s, G.pick.w); if (room.st === 'end') { showOnly('end'); endText(); } else render(); },
+  again() { const me = room.seats[room.seat]; if (!me) return; me.ready = !me.ready; room.setReady(me.ready); endText(); }, arena(k, from) { if (k >= 0) { room.setMap(k); return; } $('where').classList.remove('show'); if (from === 'end' && room.st === 'end' && G.mode === 'end') { showOnly('end'); endText(); } else render(); },
+  geared() { $('gear').classList.remove('show'); $('who').classList.remove('show'); demoStop(); room.setGear(G.pick.s, G.pick.w); if (room.st === 'end') { showOnly('end'); endText(); } else render(); },
   leave() { room.leave(); address(''); close(true); },
 };
 const room = new NET.Room(ARENA.game, ui);
@@ -182,6 +187,7 @@ setInterval(() => { const k = G.pick.s + ',' + G.pick.w; if ((room.st === 'lobby
 addEventListener('keydown', e => { if (!open || screen !== 'code' || !$('net').classList.contains('show') || e.ctrlKey || e.metaKey) return; if (e.key === 'Backspace') SCREENS.code.key('<'); else if (e.key.length === 1) SCREENS.code.key(e.key.toUpperCase()); });
 addEventListener('paste', e => { if (!open || screen !== 'code') return; const t = (e.clipboardData || { getData: () => '' }).getData('text'), m = /[?&]room=([A-Za-z0-9]{4})/.exec(t), c = NET.cleanCode(m ? m[1] : t.trim()); if (c) { typed = c; joinRoom(c); } });
 addEventListener('pagehide', () => { if (room.st !== 'off') room.leave(true); });   // the tab is closing: say goodbye, or hand the round over
+addEventListener('popstate', () => address(room.st !== 'off' ? room.code : ''));   // a round has a page of its own in the browser's list (index.html, BACK): the one before it may still carry the address of an older room, or of none
 addEventListener('pageshow', e => { if (e.persisted && open) location.reload(); });   // brought back from the browser's memory with its links gone: start clean, and ?room= leads to the same seat
 function close(quiet) { if (room.st !== 'off') { room.leave(); address(''); } open = false; ARENA.close(); document.body.classList.remove('online'); stripShow(); panel(false); $('net').classList.remove('show'); $('start').textContent = 'START ROUND'; $('whoGo').textContent = 'NEXT: GEAR'; $('again').textContent = 'PLAY AGAIN'; $('pause').setAttribute('aria-label', 'Pause'); if (quiet !== true) openMenu(); }
 window.SandglassOnline = { room, open(code) { open = true; ARENA.open(room, ui); NET.loadPeer().catch(() => {}); $('start').textContent = 'DONE'; const c = NET.cleanCode(code); if (c) { screen = 'dial'; joinRoom(c); } else { if (code) { failWhy = 'code'; screen = 'fail'; } else screen = 'hub'; render(); } }, go };

@@ -19,7 +19,7 @@
 
   /* opt.beat(o): how far through its swing the painted figure of this nomad is, 0 to 1, or -1 when it has none: the light of a blow then stays with the weapon that is painted */
   function create(opt) {
-    opt = opt || {}; const I = { on: true, calm: false, haptics: true, held: false, live: false, punch: null, camera: { x: 0, y: 0, zoom: 1 }, light: { a: 0, x: 0, y: 0 }, stats: { holds: 0, kicks: 0, flashes: 0, buzzes: 0, cancelled: 0 }, POWER, CONTACT };   // held: somebody is being held. live: somebody is squashed or white
+    opt = opt || {}; const I = { on: true, calm: false, haptics: true, strength: 1, held: false, live: false, punch: null, camera: { x: 0, y: 0, zoom: 1 }, light: { a: 0, x: 0, y: 0 }, stats: { holds: 0, kicks: 0, flashes: 0, buzzes: 0, cancelled: 0 }, POWER, CONTACT };   // held: somebody is being held. live: somebody is squashed or white
     let t = 0, was = 0, flashAt = -9, lightA = 0, lightAt = -9, buzzAt = -9, sd = 48271, still = false; const holds = new Map(), bodies = new Map(), kicks = [], lent = [], beat = opt.beat || (() => -1);
     const rnd = () => (sd = Math.imul(sd, 48271) >>> 0) / 4294967296, canBuzz = opt.vibrate !== undefined ? opt.vibrate : typeof navigator !== 'undefined' && navigator.vibrate ? p => navigator.vibrate(p) : null;
     I.canBuzz = !!canBuzz;
@@ -70,12 +70,13 @@
       const m = Math.hypot(x, y), M = 17; if (m > M) { x *= M / m; y *= M / m; } I.camera.x = I.calm ? 0 : x; I.camera.y = I.calm ? 0 : y;
       const z = I.punch ? t - I.punch.t : 9; if (z > 0.25) I.punch = null; I.camera.zoom = I.calm || !I.punch ? 1 : 1 + I.punch.z * Math.exp(-z / 0.07);
       const l = t - lightAt; if (l > 0.3) lightA = 0; I.light.a = I.calm ? 0 : lightA * Math.exp(-l / 0.07);
+      if (I.strength !== 1) { const s = I.strength; I.camera.x *= s; I.camera.y *= s; I.camera.zoom = 1 + (I.camera.zoom - 1) * s; I.light.a *= s; }   // the player's own measure: 1, 0.4 or 0. The short holds stay: they are stillness
     };
     /* squash and stretch about the feet, on top of whatever the drawing does by itself: { sx, sy, k }, k 0 when there is none. The same object each time */
     const REST = { sx: 1, sy: 1, k: 0 }, OUT = { sx: 1, sy: 1, k: 1 };
     I.body = o => { const b = bodies.get(o); if (!b || !b.k) return REST; const a = t - b.t; if (a > 0.32) return REST; const q = b.k * Math.exp(-a / 0.075) * Math.cos(a * TAU / 0.19); OUT.sx = 1 - q; OUT.sy = 1 + q * 0.8; return OUT; };
     /* 1 for the first two or three frames after being hurt, then nothing: paint the figure white by this much */
-    I.flash = o => { const b = bodies.get(o); return b && b.f && !I.calm ? clamp(1 - (t - b.t - 0.034) / 0.034, 0, 1) : 0; };
+    I.flash = o => { const b = bodies.get(o); return b && b.f && !I.calm && I.strength ? clamp(1 - (t - b.t - 0.034) / 0.034, 0, 1) : 0; };
     I.holding = o => { const h = holds.get(o); return h ? h.until > t ? 1 : 2 : 0; };
     /* for a figure with bones of its own: 0 go on as always, 1 hurry (the first 30 ms), 2 rest. It is asked once a step */
     I.stage = o => { const h = holds.get(o); return !h || h.until <= t ? 0 : t - h.from < RUSH - 0.004 ? 1 : 2; };

@@ -343,7 +343,9 @@ class GuestRound {
 /* ---------- a room: who is here, who hosts, and what happens when somebody goes ---------- */
 class Room {
   constructor(game, ui) { this.game = game; this.ui = ui; this.off(); setInterval(() => this.beat(), 250); }
-  off() { this.st = 'off'; this.host = false; this.seat = -1; this.code = ''; this.epoch = 0; this.rid = 0; this.quick = false; this.link = null; this.round = null; this.me = this.door = this.slot = null; this.cd = -1; this.bans = new Set(); this.pend = []; this.seats = this.empty(); this.run = {}; this.cdAt = 0; this.goAt = 0; this.hostId = ''; this.lost = []; this.lookAt = 0; this.looks = 0; this.handed = null; clearTimeout(this.telling); this.telling = 0; this.toldAt = 0; }
+  off() { this.st = 'off'; this.host = false; this.seat = -1; this.code = ''; this.epoch = 0; this.rid = 0; this.quick = false; this.link = null; this.round = null; this.me = this.door = this.slot = null; this.cd = -1; this.bans = new Set(); this.pend = []; this.seats = this.empty(); this.run = {}; this.cdAt = 0; this.goAt = 0; this.hostId = ''; this.lost = []; this.lookAt = 0; this.looks = 0; this.handed = null; this.map = 0; this.order = null; clearTimeout(this.telling); this.telling = 0; this.toldAt = 0; }
+  // map: the arena of the round that is on, and between rounds of the one to come. Only the host decides it; everybody keeps it, because anybody may be the next host. order: who starts where, on a map that deals it
+  stage() { if (this.st === 'lobby' || this.st === 'end') this.game.scene(this.map); }   // arena.js waits for the right moment by itself: it is asked again on every beat
   empty() { return Array.from({ length: SEATS }, () => ({ bot: true, name: '', s: 0, w: 0, ready: false, away: false, ping: 0, pid: '', th: '', link: null })); }
   who() { const p = this.ui.profile(); return { name: cleanName(p.name), s: p.s, w: p.w, k: int(p.k, 0, SEATS - 1) ? p.k : 0, tok: this.tok }; }   // k: the nomad, which is the seat, we would like
   humans() { return this.seats.filter(s => !s.bot); }
@@ -470,19 +472,19 @@ class Room {
     if (!this.slot || !this.host) return; const full = this.humans().length >= SEATS;
     if (full && !this.slot.resting) { this.slot.resting = true; try { this.slot.disconnect(); } catch (e) {} } else if (!full && this.slot.resting) { this.slot.resting = false; try { this.slot.reconnect(); } catch (e) {} }
   }
-  roomMsg() { return { t: 'room', st: this.st, epoch: this.epoch, rid: this.rid, host: this.seat, quick: this.quick, cd: this.cd, seats: this.seats.map(s => ({ n: s.name, b: s.bot, s: s.s, w: s.w, r: s.ready, a: s.away, p: Math.min(999, Math.round(s.ping)), id: s.pid, h: s.th })) }; }
+  roomMsg() { return { t: 'room', st: this.st, epoch: this.epoch, rid: this.rid, m: this.map, host: this.seat, quick: this.quick, cd: this.cd, seats: this.seats.map(s => ({ n: s.name, b: s.bot, s: s.s, w: s.w, r: s.ready, a: s.away, p: Math.min(999, Math.round(s.ping)), id: s.pid, h: s.th })) }; }
   tellAll() { clearTimeout(this.telling); this.telling = 0; this.toldAt = now(); const m = this.roomMsg(); for (const s of this.seats) if (s.link) s.link.send(m); this.say('change'); }
   tellSoon() {   // what one guest asks for is news for all the others. The first time it goes out at once, then four times a second at most: otherwise two rude guests, each within their own limit, could use the host to flood everybody else off the table
     if (this.telling) return; const wait = 250 - (now() - this.toldAt); if (wait <= 0) { this.tellAll(); return; }
     const run = this.run; this.telling = setTimeout(() => { this.telling = 0; if (run === this.run && this.host) this.tellAll(); }, wait);
   }
-  goMsg(late) { return { t: 'go', rid: this.rid, late, seats: this.seats.map(s => ({ n: s.name, b: s.bot, s: s.s, w: s.w })) }; }
+  goMsg(late) { return { t: 'go', rid: this.rid, late, m: this.map, o: this.order, seats: this.seats.map(s => ({ n: s.name, b: s.bot, s: s.s, w: s.w })) }; }
   start() {   // host only
-    if (!this.host || this.st === 'play') return; this.rid++; this.cd = -1; this.cdAt = 0;
+    if (!this.host || this.st === 'play') return; this.rid++; this.cd = -1; this.cdAt = 0; this.order = this.game.order(this.map);
     const deal = this.game.deal(this.seats.map(s => s.bot ? null : (s.next ? { s: s.next.s, w: s.next.w } : { s: s.s, w: s.w })));
     this.seats.forEach((s, i) => { s.s = deal[i].s; s.w = deal[i].w; s.ready = false; s.q = null; if (s.bot) { s.name = this.game.nomad(i); s.th = ''; } });
     this.st = 'play'; this.tellAll(); for (const s of this.seats) if (s.link) s.link.send(this.goMsg(false));
-    this.game.begin({ role: 'host', seat: this.seat, seats: this.seats.map(s => ({ name: s.name, bot: s.bot, s: s.s, w: s.w })) }); this.round = new HostRound(this, this.game); this.say('go');
+    this.game.begin({ role: 'host', map: this.map, order: this.order, seat: this.seat, seats: this.seats.map(s => ({ name: s.name, bot: s.bot, s: s.s, w: s.w })) }); this.round = new HostRound(this, this.game); this.say('go');
   }
   over() {   // the game says time is up. The host's table is the only one that counts: everybody shows exactly this
     if (!this.host || !this.round || this.round.done) return; this.round.done = true; const rows = this.game.results(); this.table = rows;
@@ -494,18 +496,20 @@ class Room {
   hear(m) {
     if (m.t === 'room') {
       if (!Array.isArray(m.seats) || m.seats.length !== SEATS || !int(m.host, 0, 3) || !int(m.epoch, 0, 1e6) || !int(m.rid, 0, 1e6) || m.epoch < this.epoch) return;
+      if (this.st !== 'play' && int(m.m, 0, this.game.maps - 1)) this.map = m.m;   // during a round its map is the one that came with `go`
       this.epoch = m.epoch; this.quick = !!m.quick; const said = this.said && now() - this.said.t < 1000 ? this.said : null; this.cd = int(m.cd, -1, 99) ? m.cd : -1; this.hostSeat = m.host; const was = this.seats;
       this.seats = m.seats.map((s, i) => { s = s || {}; return { bot: !!s.b, name: cleanName(s.n) || this.game.nomad(i), s: int(s.s, 0, this.game.shoes - 1) ? s.s : 0, w: int(s.w, 0, this.game.weapons - 1) ? s.w : 0, ready: !!s.r, away: !!s.a, ping: int(s.p, 0, 999) ? s.p : 0, pid: typeof s.id === 'string' ? s.id.slice(0, 80) : '', th: typeof s.h === 'string' ? s.h.slice(0, 32) : '', link: null }; });
       if (this.st === 'play') this.seats.forEach((s, i) => { this.game.seat(i, s.bot ? 'bot' : 'human', s.name); if (i !== this.seat) { if (s.bot && !was[i].bot) this.say('left', i, s.name); if (!s.bot && was[i].bot && was[i].name) this.say('came', i); } });
       else if (said && this.seats[this.seat]) this.seats[this.seat].ready = said.on;   // an older word from the host must not undo a tap it has not heard of yet
-      if (this.st === 'dial' || this.st === 'moving') { this.st = m.st === 'play' ? this.st : 'lobby'; } if (m.st === 'lobby' && this.st === 'end' && this.rid === m.rid) this.st = 'end'; this.say('change');
+      if (this.st === 'dial' || this.st === 'moving') { this.st = m.st === 'play' ? this.st : 'lobby'; } if (m.st === 'lobby' && this.st === 'end' && this.rid === m.rid) this.st = 'end'; this.say('change'); this.stage();
     } else if (m.t === 'yes' && int(m.seat, 0, 3)) { this.seat = m.seat; this.say('change'); }
     else if (m.t === 'go') {
-      if (!int(m.rid, 0, 1e6) || !Array.isArray(m.seats) || m.seats.length !== SEATS) return;
+      if (!int(m.rid, 0, 1e6) || !int(m.m, 0, this.game.maps - 1) || !Array.isArray(m.seats) || m.seats.length !== SEATS) return;   // an arena we do not have: no round
       const seats = m.seats.map((s, i) => { s = s || {}; return { name: cleanName(s.n) || this.game.nomad(i), bot: !!s.b, s: int(s.s, 0, this.game.shoes - 1) ? s.s : 0, w: int(s.w, 0, this.game.weapons - 1) ? s.w : 0 }; });
-      const cont = this.keep && this.rid === m.rid; this.rid = m.rid; this.st = 'play'; this.keep = false; this.handed = null; this.game.begin({ role: 'guest', seat: this.seat, seats, late: !!m.late, cont }); this.round = new GuestRound(this, this.game); this.say('go', !!m.late && !cont);
+      const cont = this.keep && this.rid === m.rid; this.rid = m.rid; this.st = 'play'; this.keep = false; this.handed = null; this.map = m.m; this.order = Array.isArray(m.o) && m.o.length === SEATS && m.o.every(v => int(v, 0, SEATS - 1)) && new Set(m.o).size === SEATS ? m.o : null;
+      this.game.begin({ role: 'guest', map: this.map, order: this.order, seat: this.seat, seats, late: !!m.late, cont }); this.round = new GuestRound(this, this.game); this.say('go', !!m.late && !cont);
     } else if (m.t === 'end') {
-      if (m.rid !== this.rid || !Array.isArray(m.rows) || !(this.st === 'play' || this.st === 'moving' && this.keep)) return; const rows = m.rows.slice(0, SEATS).map(r => Array.isArray(r) && r.length === 4 && int(r[0], 0, 3) && r.slice(1).every(v => int(v, 0, 99999)) ? r : null); if (rows.length !== SEATS || rows.includes(null)) return;
+      if (m.rid !== this.rid || !Array.isArray(m.rows) || !(this.st === 'play' || this.st === 'moving' && this.keep)) return; const rows = m.rows.slice(0, SEATS).map(r => Array.isArray(r) && r.length === (this.game.row || 4) && int(r[0], 0, 3) && r.slice(1).every(v => int(v, 0, 99999)) ? r : null); if (rows.length !== SEATS || rows.includes(null)) return;
       if (this.round) this.round.done = true; this.table = rows; this.keep = false; this.game.finish(rows); this.afterRound();
     } else if (m.t === 'bye') { this.clean = true; const l = this.link; this.link = null; if (l) { l.onClose = () => {}; l.close('bye'); } this.hostLost('bye'); }
     else if (m.t === 'no' && m.why === 'kick') { keepOut(this.code); this.leave(true); this.say('fail', 'kick'); }
@@ -583,11 +587,12 @@ class Room {
   setGear(s, w) { if (this.host) { const m = this.seats[this.seat]; m.next = { s, w }; if (this.st !== 'play') { m.s = s; m.w = w; } this.tellAll(); } else if (this.link) this.link.send({ t: 'gear', s, w }); }
   setReady(on) { this.said = { on, t: now() }; if (this.host) { this.seats[this.seat].ready = on; this.tellAll(); } else if (this.link) this.link.send({ t: 'ready', on }); }
   setName(n) { n = cleanName(n); if (this.host) { Object.assign(this.seats[this.seat], { name: n || this.game.nomad(this.seat), plain: !n }); this.tellAll(); } else if (this.link) this.link.send({ t: 'name', name: n }); }
+  setMap(k) { if (!this.host || this.st === 'play' || k === this.map || !int(k, 0, this.game.maps - 1)) return; this.map = k; this.tellAll(); this.stage(); }   // the host's choice for the next round
   setSeat(n) { if (this.host) { if (this.st !== 'play') this.move(this.seat, n); } else if (this.link) this.link.send({ t: 'seat', n }); }
 
   /* ----- four times a second ----- */
   beat() {
-    const t = now(), slept = t - (this.beatAt || t); this.beatAt = t; if (this.st === 'off') return; const odd = this.n = (this.n || 0) + 1;
+    const t = now(), slept = t - (this.beatAt || t); this.beatAt = t; if (this.st === 'off') return; this.stage(); const odd = this.n = (this.n || 0) + 1;
     if (this.host) {
       if (slept > 4500) { for (const s of this.seats) if (s.pid && (!s.bot || s.link)) this.miss(s.pid); this.lookAt = t; }   // this phone slept while it was the host, too suddenly to hand over: the others have probably moved on
       this.lost = this.lost.filter(q => t - q.at < 150000 && !this.seats.some(s => s.pid === q.id && s.link && s.link.up && t - s.link.heard < 2000));

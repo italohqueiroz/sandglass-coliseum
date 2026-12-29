@@ -155,6 +155,29 @@
   .btn.spent .hudGlyph { opacity: .4; }
   .btn.spent::after { background: rgba(58,24,72,.6); }
 
+/* ---------- a controller in hand ---------- PAD */
+  .padKey { display: inline-block; width: 20px; height: 20px; vertical-align: -5px; flex: none; } .padKey svg { display: block; width: 100%; height: 100%; } .padKey text { font: 400 11.5px var(--font-display); fill: #ffe9a8; }
+  #padHint:not(.padKeys) { white-space: nowrap; } .padNote { margin: 12px 0 0; font-size: 12px; line-height: 1.4; color: var(--ink-soft); } .padNote.lost { font-size: 14px; font-weight: 900; color: var(--rose-lo); }
+  .padKeys { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-top: 5px; } .padNote.padKeys { margin-top: 12px; } .padKeys > span { display: inline-flex; align-items: center; gap: 4px; font: 900 11px/1 var(--font-text); letter-spacing: .03em; color: var(--ink-soft); white-space: nowrap; }
+  body.byPad .byThumb, body.byPad .menusKb { display: none; }
+  @media (min-width: 700px) and (min-height: 640px) and (max-height: 860px) { #menu .menusLogo { margin-top: 8px; padding-bottom: 18px; } #menu .menusLogo h1 { font-size: 48px; } #menu .menusMid { height: 36px; } #menu .menusLogo .tag { margin-top: 14px; } }   /* a laptop's window: one line more, and still no scrolling from 770 px up */
+  @media (min-height: 701px) and (max-height: 790px) and (orientation: portrait) { #menu .menusLogo { margin-top: 14px; padding-bottom: 14px; } #menu .menusLogo .tag { margin-top: 12px; } #menu .card { padding: 22px 16px 12px; } #menu .rules { margin-bottom: 11px; } #menu .hint { margin-top: 9px; } #menu .menusMore { margin-top: 8px; } }   /* a phone's browser with its bars: what holds below 700 px holds here too. The title with TRAINING and ONLINE scrolled by up to 43 px */
+  @media (max-height: 840px) { body.byPad #menu .byTitle { display: none; } #menu .padKeys { gap: 4px 8px; margin-top: 0; } }   /* there is room for one of the two */
+  @media (max-height: 660px) and (orientation: portrait), (max-height: 700px) and (max-width: 380px) and (orientation: portrait), (max-height: 380px) { #padHint:not(.padKeys) { display: none; } #menu .padKeys { gap: 1px 6px; } #menu .padKeys > span { font-size: 10px; gap: 3px; letter-spacing: 0; } #menu .padKey { width: 16px; height: 16px; } }   /* the smallest phones: the title may not scroll for it, and the pause panel says it too */
+  @media (orientation: landscape) and (max-height: 560px) { .padNote { margin-top: 8px; } .padNote.padKeys { gap: 3px 6px; margin-top: 7px; } .padNote.padKeys > span { gap: 3px; font-size: 10px; letter-spacing: 0; } .padNote .padKey { width: 17px; height: 17px; } }
+  @media (orientation: landscape) and (max-height: 340px) { .padNote { margin-top: 2px; } .padNote:not(.lost) { display: none; } }
+  body.byPad .padOn { outline: 4px solid var(--teal-lo); outline-offset: 3px; } body.byPad .feelVol input.padOn { border-radius: 10px; outline-offset: -4px; } body.byPad .tile.padOn { outline-offset: 1.5px; } body.byPad #net .netKeys .padOn { outline-offset: 1px; }
+  #pad .padKey { display: none; }
+  body.byPad.playing #pad { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 4px; width: auto; max-width: calc(100% - 20px); height: auto; right: 10px; bottom: 12px; padding: 5px 9px; border-radius: 26px; background: rgba(43,26,51,.42); pointer-events: none; }   /* nothing to press: what is ready, and which button does it */
+  body.byPad #pad::after { content: none; }
+  body.byPad #pad .btn { position: relative; right: auto; bottom: auto; width: 38px; height: 38px; border-width: 2.5px; opacity: .86; box-shadow: inset 0 -3px 0 var(--lo); animation: none; transform: none; } body.byPad #pad .btn.over { opacity: .4; } body.byPad #pad .btn.off { opacity: .3; }
+  body.byPad #pad .btn::before { display: none; } body.byPad #pad .btn > span { margin: 0; } body.byPad #pad .btn > span > span { display: none; } body.byPad #pad .btn .hudGlyph { width: 26px; height: 26px; margin: 0; }
+  body.byPad #pad .btn.armed { opacity: 1; box-shadow: inset 0 -3px 0 var(--lo), 0 0 0 3px #ffe9a8; } body.byPad #pad .btn.passive { box-shadow: inset 0 0 0 2px #c9822a; } body.byPad #pad .btn.passive.on { box-shadow: inset 0 0 0 2px #ffe9a8, 0 0 0 2px #2fd0b8; }
+  body.byPad #pad .padKey { display: block; width: 22px; height: 22px; margin-right: 5px; } body.byPad #pad .btn.off + .padKey { opacity: .4; } body.byPad #pad .btn.passive + .padKey { display: none; }
+  body.byPad #pad #bJump, body.byPad #pad #bJump + .padKey, body.byPad #pad #bStrike, body.byPad #pad #bStrike + .padKey { display: none; } body.byPad #pad.count #bJump, body.byPad #pad.count #bJump + .padKey, body.byPad #pad.count #bStrike, body.byPad #pad.count #bStrike + .padKey { display: grid; }   /* those two stand there only while the count runs: they are never on cooldown long enough to look at */
+  @media (max-width: 480px) { body.byPad #pad.count { gap: 6px 3px; padding: 5px 8px; } body.byPad #pad.count .btn { width: 34px; height: 34px; } body.byPad #pad.count .btn .hudGlyph { width: 23px; height: 23px; } body.byPad #pad.count .padKey { width: 20px; height: 20px; margin-right: 3px; } } @media (max-width: 345px) { body.byPad #pad.count .btn { width: 28px; height: 28px; } body.byPad #pad.count .btn .hudGlyph { width: 19px; height: 19px; } body.byPad #pad.count .padKey { width: 17px; height: 17px; margin-right: 1px; } }
+  #bJump, #bJump + .padKey { order: 1; } #bStrike, #bStrike + .padKey { order: 2; } #bSnare, #bSnare + .padKey { order: 3; } #bBomb, #bBomb + .padKey { order: 4; } #bShoe, #bShoe + .padKey { order: 5; }
+
   /* ---------- overlays ---------- */
   .overlay {
     position: fixed; inset: 0; display: none; flex-direction: column; padding: 12px;
@@ -385,6 +408,33 @@
   }
   @media (orientation: landscape) and (max-height: 340px) { .whoGrid { --whoFace: 88px; margin-top: 8px; } .whocard .desc, .gearcard.whocard .go { margin-top: 8px; } }
 
+  /* ---------- pick your arena ---------- WHERE */
+  .wherePic { display: block; border: 2.5px solid var(--ink); border-radius: 10px; background: #2b1a33; overflow: hidden; flex: none; } .wherePic svg { display: block; width: 100%; height: 100%; }
+  .gearGo { flex: none; display: flex; gap: 9px; margin-top: 7px; } .gearcard .gearGo .go { flex: 1 0 auto; width: auto; margin: 0; padding-left: 8px; padding-right: 8px; font-size: 20px; white-space: nowrap; }
+  .whereBtn { flex: 0 1 auto; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 7px; padding: 4px 9px 5px 5px; cursor: pointer; text-align: left; color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; background: linear-gradient(180deg, #fffaf0 0 50%, #f8e9c8 50%); box-shadow: 0 5px 0 var(--ink); transition: transform .05s, box-shadow .05s; }
+  .whereBtn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); } .whereBtn[hidden] { display: none; } .whereBtn:focus-visible, .whereNext:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .whereBtn .wherePic { width: 58px; height: 34px; border-width: 2px; border-radius: 8px; } .whereBtn > span:last-child { display: grid; min-width: 0; } .whereBtn small { font: 900 9px/1.25 var(--font-text); letter-spacing: .05em; color: var(--ink-soft); white-space: nowrap; } .whereBtn b { font: 400 13.5px/1.1 var(--font-display); letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .whereGrid { display: grid; gap: 9px; margin-top: 11px; }
+  .whereGrid .whereTile { grid-template: auto / 118px minmax(0, 1fr); gap: 11px; align-items: center; padding: 6px 30px 7px 7px; border-radius: 16px; text-align: left; text-wrap: wrap; }
+  .whereTile .wherePic { width: 118px; height: 69px; } .whereText { display: grid; gap: 2px; min-width: 0; } .whereText b { font: 400 17px/1.15 var(--font-display); letter-spacing: .02em; } .whereText span { font: 700 12px/1.25 var(--font-text); color: var(--ink-soft); } .whereText small { display: flex; align-items: center; gap: 4px; font: 900 11.5px/1.2 var(--font-text); color: var(--rose-lo); }
+  .whereTile canvas, .whereTile[aria-pressed="true"] canvas { width: 14px; height: 14px; margin: 0; animation: none; flex: none; } .whereTile.tile::after { top: 6px; right: 6px; width: 17px; height: 17px; } .whereTile.tile::before { top: 9.5px; right: 12px; }
+  .whereLine { min-height: 16px; margin: 9px 0 0; font: 800 12.5px/1.3 var(--font-text); color: var(--ink-soft); } .wherecard .go { margin-top: 6px; }
+  .whereNext { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin: 9px 0 -3px; padding: 2px 6px; border: 0; background: none; color: var(--ink-soft); cursor: pointer; font: 800 13.5px/1.2 var(--font-text); } .whereNext:disabled { cursor: default; }
+  .whereNext .wherePic { width: 48px; height: 28px; border-width: 2px; border-radius: 7px; } .whereNext b { font: 400 15px/1.1 var(--font-display); color: var(--ink); letter-spacing: .01em; } .whereNext i { font: 900 10.5px/1 var(--font-text); letter-spacing: .05em; padding: 5px 8px; border: 2px solid var(--ink); border-radius: 99px; background: #fffaf0; color: var(--ink); }
+  #end { transition: background-color .16s; } #end.turning { background-color: rgba(29,24,56,.94); }   /* the scenery changes behind the card: see whereOver() */
+  @media (max-height: 700px) and (orientation: portrait) { #end .card > .whereNext { min-height: 32px; margin: 4px 0 -11px; } .whereNext::after { content: ""; position: absolute; inset: -5px 0 -7px; } }   /* the thumb's target stays 44 px */
+  @media (max-height: 620px) and (orientation: portrait) { .whereGrid { gap: 6px; margin-top: 7px; } .whereGrid .whereTile { grid-template-columns: 92px minmax(0, 1fr); gap: 8px; padding: 4px 26px 5px 5px; } .whereTile .wherePic { width: 92px; height: 54px; } .whereText b { font-size: 15.5px; } .whereText span { font-size: 11px; line-height: 1.18; } .whereText small { font-size: 10.5px; } .whereLine { margin-top: 6px; } .whereBtn { padding-right: 7px; gap: 5px; } .whereBtn .wherePic { width: 48px; height: 28px; } }
+  @media (max-width: 400px) and (orientation: portrait) { .gearGo { gap: 7px; } .gearcard .gearGo .go { font-size: 18.5px; letter-spacing: .02em; padding-left: 7px; padding-right: 7px; } .whereBtn { gap: 6px; padding-right: 7px; } .whereBtn .wherePic { width: 48px; height: 28px; } .whereBtn b { font-size: 13px; } .whereBtn small { letter-spacing: .02em; } }
+  @media (max-width: 350px) { .whereBtn .wherePic { display: none; } .whereBtn { padding-left: 9px; } .gearcard .gearGo .go { font-size: 18px; } }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .whereGrid .whereTile { padding: 6px 28px 7px 7px; }
+    .gearcard.wherecard { display: block; width: min(700px, 100%); padding: 10px 16px 12px; } .gearcard.wherecard h2 { justify-content: center; padding-left: 0; } .whereGrid { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; } .gearcard.wherecard .go { width: 100%; margin: 6px 0 0; padding: 9px 15px 10px; font-size: 20px; }
+    .gearGo { grid-area: 1 / 3; margin: 0 4px 6px 0; gap: 8px; } .gearcard .gearGo .go { flex: none; padding: 5px 20px 6px; font-size: 18px; } .whereBtn { min-height: 44px; padding: 2px 8px 3px 5px; border-radius: 13px; box-shadow: 0 4px 0 var(--ink); }
+    #end .card > .whereNext { position: absolute; left: 56%; right: 18px; bottom: 74px; width: auto; margin: 0; } body.online #end .card > .whereNext { bottom: 104px; }   /* in the free corner beside the podium */
+  }
+  @media (orientation: landscape) and (max-height: 560px) and (max-width: 790px) { .gearcard h2 { font-size: 17px; } .gearcard h2 svg { display: none; } .gearcard.wherecard h2 { font-size: 21px; } .whereBtn .wherePic { width: 44px; height: 26px; } .whereNext { gap: 6px; font-size: 12.5px; } .whereNext .wherePic { width: 40px; height: 24px; } .whereNext b { font-size: 13.5px; } .whereNext i { font-size: 9.5px; padding: 4px 6px; } .whereBtn { gap: 5px; } .gearcard .gearGo .go { padding-left: 13px; padding-right: 13px; font-size: 16px; } }
+  @media (orientation: landscape) and (max-height: 380px) { .whereGrid .whereTile { grid-template-columns: 96px minmax(0, 1fr); padding: 4px 26px 5px 5px; } .whereTile .wherePic { width: 96px; height: 56px; } .whereText b { font-size: 15.5px; } .whereText span { font-size: 11.5px; } .whereLine { margin-top: 6px; } }
+
   /* ---------- title: secondary controls ---------- */
   .menusMore { display: flex; gap: 8px; margin-top: 10px; }
   .menusMore .go { flex: 1 1 0; width: auto; display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0;
@@ -560,6 +610,53 @@
     #gear .menusDh { gap: 6px; } #gear .menusDh b { font-size: 14px; letter-spacing: 0; } #gear .menusStats { gap: 5px; } #gear .menusStat i { width: 4px; } #gearDemo .demoCap b { display: inline-block; }
   }
   @media (orientation: landscape) and (max-height: 380px) { #gear .gearcard { --menusWellH: 33px; --menusIcon: 42px; } }
+
+  /* ---------- the player's own controls ---------- OPTS */
+  body.opting #menu, body.opting #pauseBox { visibility: hidden; }   /* the sheet lies over them: both stay open, so that whoever asks still finds the round waiting */
+  .optscard .go { margin-top: 12px; } .optsRows { display: grid; gap: 7px; }
+  .optsRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: 9px; font: 900 12.5px/1.15 var(--font-text); letter-spacing: .04em; text-align: left; } .optsRow[hidden] { display: none; }
+  .optsSeg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 2.5px solid var(--ink); border-radius: 13px; overflow: hidden; background: #fffaf0; box-shadow: 0 3px 0 var(--ink); }
+  .optsSeg button { min-height: 44px; padding: 0 1px 1px; border: 0; background: none; cursor: pointer; touch-action: manipulation; font: 400 14.5px/1 var(--font-display); letter-spacing: .01em; color: var(--ink-soft); } .optsSeg button + button { box-shadow: inset 2px 0 0 rgba(36,20,38,.2); }
+  .optsSeg button[aria-pressed="true"] { background: linear-gradient(180deg, #ffd06a 0 50%, var(--gold) 50%); color: var(--ink); box-shadow: inset 0 -4px 0 var(--brass-lo); } .optsSeg button:focus-visible, body.byPad .optsSeg .padOn { outline: 4px solid var(--teal-lo); outline-offset: -5px; border-radius: 10px; }
+  .optsPic { margin: 6px auto 11px; line-height: 0; } .optsPic svg { height: 96px; border: 2.5px solid var(--ink); border-radius: 12px; background: linear-gradient(180deg, #7d4a5a, #48307a 70%, #2b1a33 70%); }
+  @media (max-height: 700px) { .optsPic svg { height: 70px; } } @media (orientation: portrait) and (max-height: 620px) { .optsPic { display: none; } .optsRows { gap: 5px; } .optscard .go { margin-top: 9px; } }
+  @media (max-width: 345px) { .optsRow { font-size: 11px; letter-spacing: .02em; } .optsSeg button { font-size: 12.5px; letter-spacing: 0; } }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .gearcard.optscard { grid-template-columns: 1fr auto auto; grid-template-rows: auto auto; align-items: center; width: min(780px, 100%); gap: 9px 14px; padding: 10px 14px 13px; } .optscard h2 { margin: 0; } .gearcard.optscard h2 { grid-area: 1 / 1; padding-left: 38px; justify-content: flex-start; } .optsPic { grid-area: 1 / 2; margin: 0; } .optsPic svg { height: 56px; }
+    .gearcard.optscard .go { grid-area: 1 / 3; margin: 0; padding: 8px 26px 9px; } .optsRows { grid-area: 2 / 1 / 3 / 4; grid-template-columns: 1fr 1fr; gap: 9px 18px; }
+  }
+  @media (orientation: landscape) and (max-height: 380px) { .optsPic svg { height: 44px; } .gearcard.optscard { gap: 6px 10px; padding: 6px 12px 10px; } .optsRows { gap: 6px 12px; } .optsRow { font-size: 11px; gap: 6px; letter-spacing: .02em; } .optsSeg button { font-size: 12.5px; letter-spacing: 0; } }
+  /* the two doors to it: in the title's second row, and between SOUND and LEAVE */
+  #optsBtn { flex: 1 1 0; } #installBtn:not([hidden]) + #optsBtn { flex: 0 0 48px; padding-left: 0; padding-right: 0; } #installBtn:not([hidden]) + #optsBtn span { display: none; } @media (max-width: 420px), (orientation: landscape) and (max-width: 740px) { #installBtn svg { display: none; } #installBtn, #howto { padding-left: 4px; padding-right: 4px; font-size: 13.5px; white-space: nowrap; } } @media (orientation: landscape) and (max-width: 740px) { #installBtn, #howto { font-size: 12.5px; letter-spacing: .02em; } } @media (max-width: 345px), (orientation: landscape) and (max-width: 600px) { #installBtn:not([hidden]) + #optsBtn { flex-basis: 44px; } #installBtn, #howto { font-size: 11.5px; letter-spacing: .02em; } }
+  #pauseBox .menusBtns { grid-template-columns: 1.32fr 1.1fr .84fr; } #pauseBox .menusBtns .go.alt { padding-left: 4px; padding-right: 4px; white-space: nowrap; } @media (max-width: 400px) { #pauseBox .menusBtns { gap: 10px 8px; } #pauseBox .menusBtns .go.alt { font-size: 15px; letter-spacing: .02em; } } @media (max-width: 345px) { #pauseBox .menusBtns .go.alt { font-size: 13px; letter-spacing: 0; } }
+  @media (orientation: landscape) and (max-height: 560px) { .guideBtns .go { min-height: 44px; } } @media (max-width: 345px) { #pauseBox .menusBtns .go.alt { min-height: 44px; } }   /* these were 43 */
+  /* size and glass. A pad's strip is neither: there is nothing to press */
+  body.sized:not(.byPad) #pad { transform: scale(var(--size)); transform-origin: 100% 100%; } body.sized:not(.byPad) #pad::after { inset: 0 calc(-14px / var(--size)) calc(-18px / var(--size)) 0; }
+  body.glassy:not(.byPad) #pad .btn:not(.on) { opacity: calc(.5 * var(--see)); } body.glassy:not(.byPad) #pad .btn.off { opacity: calc(.27 * var(--see)); } body.glassy:not(.byPad) #pad .btn.over { opacity: calc(.22 * var(--see)); } body.glassy:not(.byPad) #pad .btn.down { opacity: .92; }
+  /* for the left hand: the same buttons in the mirror. PAUSE stays where it is, but on a phone held sideways it would stand on them: there it moves up beside the board */
+  body.lefty:not(.byPad) #pad { left: 14px; right: auto; transform-origin: 0 100%; } body.lefty:not(.byPad) #pad::after { inset: 0 0 -18px -14px; } body.lefty.sized:not(.byPad) #pad::after { inset: 0 0 calc(-18px / var(--size)) calc(-14px / var(--size)); }
+  body.lefty:not(.byPad) #bJump { left: 0; right: auto; } body.lefty:not(.byPad) #bStrike { left: 104px; right: auto; } body.lefty:not(.byPad) #bSnare { left: 139px; right: auto; } body.lefty:not(.byPad) #bShoe { left: 1px; right: auto; } body.lefty:not(.byPad) #bBomb { left: 77px; right: auto; }
+  @media (orientation: landscape) and (max-height: 479px) { body.lefty #pause { left: 134px; top: 14px; } body.lefty #netHud { left: 134px; top: 62px; } }
+  @media (orientation: landscape) and (max-height: 340px) { .guidecard { padding: 15px 12px 9px; } .guideBeats { gap: 4px; margin-top: 5px; } .guideBeats li { padding: 1px 8px 2px; line-height: 1.2; } .guideBeats .dot { height: 24px; } .guidePips { margin: 7px 0 6px; } }   /* a third line in the first lesson */
+
+  /* ---------- the results tell the round's story (fix/edits/v12feel.mjs) ---------- */
+  #end .endFacts { display: grid; gap: 1px; margin: 5px 0 0; font: 800 13px/1.3 var(--font-text); color: var(--ink); } #end .endFacts[hidden] { display: none; }
+  .honour { display: inline-block; max-width: 100%; font: 800 10.5px/1.25 var(--font-text); color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .honour.first { color: #8a4a12; } .honour.first::before { content: "\2605\2009"; color: var(--brass-lo); }
+  .board .row .honour { margin-left: 9px; vertical-align: 1px; }
+  /* where there is no room: the pedestals pay for the honours, and of the two facts the greater one stays. The very smallest phone keeps the honours and the first line */
+  @media (max-height: 700px) and (orientation: portrait) { .board .p1 { --h: 44px; } .board .p2 { --h: 36px; } .board .p3 { --h: 31px; } #end .endFacts { margin-top: 1px; } #end .endFacts span + span { display: none; } .board { margin: 11px 0 12px; } }
+  @media (max-height: 600px) and (orientation: portrait) { #end .endFacts { display: none; } #end .tag { font-size: 13px; } #endTitle { font-size: 24px; } .board { margin: 10px 0 11px; } }
+  @media (max-width: 350px) { .board .row { gap: 7px; padding: 5px 9px 6px; } .board .row .honour { margin-left: 5px; font-size: 10px; } }
+  @media (orientation: landscape) and (max-height: 560px) {
+    #end .card > .endFacts { position: absolute; left: 56%; right: 18px; bottom: 121px; margin: 0; } body.online #end .card > .endFacts { bottom: 151px; }   /* beside the podium, over the line that names the next arena */
+    .board .p1 { --h: 38px; } .board .p2 { --h: 31px; } .board .p3 { --h: 27px; }
+  }
+  @media (orientation: landscape) and (max-height: 380px) { #end .tag { font-size: 12px; line-height: 1.25; } #end .endFacts { font-size: 12px; } .board { margin: 5px 0 9px; } }
+  @media (orientation: landscape) and (max-height: 340px) { #end .endFacts { display: none; } .board .p1 { --h: 33px; } .board .p1 .menusFace { width: 48px; height: 48px; } .board .p1 .menusFace canvas { width: 54px; height: 54px; } }
+  /* in a room one line more stands over the buttons, "Next round in 19" */
+  @media (max-height: 760px) and (orientation: portrait) { body.online #end .endFacts span + span { display: none; } }
+  @media (max-height: 700px) and (orientation: portrait) { body.online #end .endFacts { display: none; } body.online .board .p1 { --h: 41px; } }
+  @media (orientation: landscape) and (max-height: 560px) { body.online #end #netEnd { margin-bottom: 5px; } body.online .board { margin: 4px 0 6px; } body.online .board .p1 { --h: 33px; } body.online .board .p2 { --h: 29px; } body.online #end .card > .endFacts { bottom: 143px; } body.online #end .card > .whereNext { bottom: 96px; } }
 </style>
 </head>
 <body>
@@ -599,7 +696,7 @@ window.LOAD = (() => {
   <button class="btn" id="bStrike" aria-label="Strike"><span><canvas class="hudGlyph" id="hudStrikeIco" width="88" height="88" aria-hidden="true"></canvas><span>STRIKE<small>J</small></span></span></button>
   <button class="btn" id="bJump" aria-label="Jump"><span><svg class="hudGlyph" viewBox="0 0 36 36" aria-hidden="true"><path d="M10.5 31 18 23.5 25.500 31 22.300 34.200 18 29.900 13.700 34.200Z" fill="#c9822a" stroke="#241426" stroke-width="2.6" stroke-linejoin="round"/><path d="M4.500 18.500 18 5 31.500 18.500 26.500 23.500 18 15 9.500 23.500Z" fill="#f5b93a" stroke="#241426" stroke-width="2.6" stroke-linejoin="round"/><path d="M8.300 18.200 18 8.500 21 11.500" fill="none" stroke="#ffe9a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>JUMP<small>SPACE</small></span></span></button>
 </div>
-<button id="pause" type="button" aria-label="Pause"></button>
+<button id="pause" type="button" tabindex="-1" aria-label="Pause"></button>
 
 <div class="overlay show" id="menu">
   <div class="menusFront">
@@ -637,8 +734,9 @@ window.LOAD = (() => {
       <div class="menusMore">
         <button class="go alt" id="howto" type="button">HOW TO PLAY</button>
         <button class="go alt menusInstall" id="installBtn" type="button" hidden><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="4" y="4" width="24" height="24" rx="7" fill="#fff4dc" stroke="#241426" stroke-width="3"/><path d="M16 10v12M10 16h12" stroke="#241426" stroke-width="3.4" stroke-linecap="round"/></svg>INSTALL APP</button>
+        <button class="go alt" id="optsBtn" type="button" aria-label="Options"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 9h24M4 23h24" stroke="#241426" stroke-width="4" stroke-linecap="round"/><circle cx="20.500" cy="9" r="5" fill="#f5b93a" stroke="#241426" stroke-width="3"/><circle cx="11.500" cy="23" r="5" fill="#2fd0b8" stroke="#241426" stroke-width="3"/></svg><span>OPTIONS</span></button>
       </div>
-      <p class="hint" id="bestLine"><span id="bestNum"></span>Drag to move. Hold Jump to go higher. Push up at a rope or gate. Down + Jump drops a tier.<span class="menusKb"><br>Keyboard: arrows or WASD, Space, J, K, L, I for bombs.</span></p>
+      <p class="hint" id="bestLine"><span id="bestNum"></span><span class="byThumb">Drag to move. </span><span class="byTitle">Hold Jump to go higher. Push up at a rope or gate. Down + Jump drops a tier.</span><span class="menusKb"><br>Keyboard: arrows or WASD, Space, J, K, L or E, I for bombs.<br></span> <span id="padHint">Controller: press any button.</span></p>
     </div>
   </div>
 </div>
@@ -671,7 +769,17 @@ window.LOAD = (() => {
       </section>
     </div>
     <button class="menusCue" id="gearCue" type="button" hidden>WEAPON &#8595;</button>
-    <button class="go" id="start">START ROUND</button>
+    <div class="gearGo"><button class="whereBtn" id="arenaBtn" type="button"></button><button class="go" id="start">START ROUND</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="where">
+  <div class="card gearcard wherecard">
+    <button class="menusBack" id="whereBack" type="button" aria-label="Back"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 2.500 4.500 8l5.500 5.500" fill="none" stroke="#241426" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2><svg viewBox="0 0 24 32" aria-hidden="true" focusable="false"><use href="#menusGlyph"/></svg>Pick your arena<svg viewBox="0 0 24 32" aria-hidden="true" focusable="false"><use href="#menusGlyph"/></svg></h2>
+    <div class="whereGrid" id="whereGrid"></div>
+    <p class="whereLine" id="whereNext" aria-live="polite"></p>
+    <button class="go" id="whereGo" type="button">START ROUND</button>
   </div>
 </div>
 
@@ -681,12 +789,14 @@ window.LOAD = (() => {
     <span class="menusOrn" id="menusPlace" aria-hidden="true"></span>
     <h1 id="endTitle">Time!</h1>
     <p class="tag" id="endTag"></p>
+    <p class="endFacts" id="endFacts" hidden></p>
     <ol class="board" id="board"></ol>
     <div class="menusBtns">
       <button class="go" id="again">PLAY AGAIN</button>
       <button class="go alt" id="regear">CHANGE GEAR</button>
       <button class="go alt" id="toMenu" type="button">MENU</button>
     </div>
+    <button class="whereNext" id="endNext" type="button"></button>
   </div>
 </div>
 
@@ -698,9 +808,21 @@ window.LOAD = (() => {
     <div class="menusBtns" style="margin-top:14px">
       <button class="go" id="resume" type="button">RESUME</button>
       <button class="go alt" id="sound" type="button">SOUND: ON</button>
+      <button class="go alt" id="opts2" type="button">OPTIONS</button>
       <button class="go alt" id="leave" type="button">LEAVE</button>
       <div class="feelVol" id="feelVol" hidden><label><span>VOLUME</span><input id="volAll" type="range" min="0" max="100" aria-label="Volume"></label><label><span>MUSIC</span><input id="volMusic" type="range" min="0" max="100" aria-label="Music"></label></div>
     </div>
+    <p class="padNote" id="padNote" aria-live="polite">Controller: press any button.</p>
+  </div>
+</div>
+
+<div class="overlay" id="opts" role="dialog" aria-labelledby="optsTitle">
+  <div class="card gearcard optscard">
+    <button class="menusBack" id="optsBack" type="button" aria-label="Back"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 2.500 4.500 8l5.500 5.500" fill="none" stroke="#241426" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="optsTitle"><svg viewBox="0 0 24 32" aria-hidden="true" focusable="false"><use href="#menusGlyph"/></svg>Options<svg viewBox="0 0 24 32" aria-hidden="true" focusable="false"><use href="#menusGlyph"/></svg></h2>
+    <div class="optsPic" id="optsPic" aria-hidden="true"></div>
+    <div class="optsRows" id="optsRows"></div>
+    <button class="go" id="optsGo" type="button">DONE</button>
   </div>
 </div>
 
@@ -755,21 +877,92 @@ const ROUND_TIME = 180, WEAK_AT = 0.4, TAU = Math.PI * 2, GRAV = 1500;
 
 // VIEW_TOP: nothing above it is ever on screen (a leap off the top deck, the open view of the first count). FRAME_TOP: where the upper edge of the picture rests
 // stone tiers; index 0 is the arena floor
-const P = [
-  { x: 0,   y: GROUND, w: WW,  tier: 0, ground: true },
-  { x: 0,   y: 820, w: 460, tier: 1 }, { x: 740, y: 820, w: 460, tier: 1 },   // lower pair, gap in the middle
-  { x: 0,   y: 640, w: 460, tier: 2 }, { x: 740, y: 640, w: 460, tier: 2 },   // upper pair
-  { x: 380, y: 460, w: 440, tier: 3, start: true },                             // starting deck: everyone begins here
-];
-P.forEach((p, i) => p.i = i);
-// ropes: [x, upper tier index, lower tier index]
-const ROPES = [
-  [390, 1, 0], [810, 2, 0], [110, 3, 1], [1090, 4, 2], [420, 5, 3], [780, 5, 4],
-].map(([x, a, b]) => ({ x, top: P[a], bot: P[b], y1: P[a].y, y2: P[b].y - 8 }));
+const MAPS = [{
+  id: 'coliseum',
+  name: 'The Sandglass',
+  line: 'Two pairs of tiers round an open drop.',
+  rich: 'the upper pair',
+  tiers: [
+    { x: 0, y: 1000, w: 1200, tier: 0, ground: true },
+    { x: 0, y: 820, w: 460, tier: 1 },
+    { x: 740, y: 820, w: 460, tier: 1 },
+    { x: 0, y: 640, w: 460, tier: 2 },
+    { x: 740, y: 640, w: 460, tier: 2 },
+    { x: 380, y: 460, w: 440, tier: 3, start: true },
+  ],
+  ropes: [[390, 1, 0], [810, 2, 0], [110, 3, 1], [1090, 4, 2], [420, 5, 3], [780, 5, 4]],
+  gates: [[34, 1, 1], [1166, 2, -1]],
+  spawn: [504, 568, 632, 696],
+  cap: [4, 2, 2, 2, 2, 0],
+  bombs: [[0, 1200], [1, 460], [2, 460], [3, 460], [4, 460]],
+  fox: [3, 4],
+  homes: [0, 1, 2, 3, 4],
+  trickles: [{ x: 250, y0: 676, y1: 820 }, { x: 930, y0: 676, y1: 820 }, { x: 170, y0: 856, y1: 1000 }, { x: 1010, y0: 856, y1: 1000 }, { x: 600, y0: 506, y1: 1000, main: true }],
+  props: 11,
+  theme: 'court',
+},
+{
+  id: 'dial',
+  name: 'The Great Dial',
+  line: 'A fallen sundial. Everybody wants the middle.',
+  rich: 'the middle',
+  tiers: [
+    { x: 0, y: 1000, w: 1200, tier: 0, ground: true },
+    { x: 200, y: 820, w: 800, tier: 1, rich: 2 },
+    { x: 110, y: 640, w: 410, tier: 2, rich: 0 },
+    { x: 680, y: 640, w: 410, tier: 2, rich: 0 },
+    { x: 380, y: 460, w: 440, tier: 3, start: true },
+  ],
+  ropes: [[420, 1, 0], [780, 1, 0], [300, 2, 1], [900, 3, 1], [430, 4, 2], [770, 4, 3]],
+  gates: [[160, 2, 1], [1040, 3, -1]],
+  spawn: [504, 568, 632, 696],
+  cap: [4, 3, 1, 1, 0],
+  bombs: [[0, 1200], [1, 800], [2, 410], [3, 410]],
+  fox: [2, 3],
+  homes: [0, 1, 2, 3],
+  mix: true,
+  steady: true,
+  trickles: [{ x: 600, y0: 506, y1: 820, main: true }, { x: 600, y0: 866, y1: 1000, main: true }, { x: 250, y0: 676, y1: 820 }, { x: 950, y0: 676, y1: 820 }],
+  props: 1124,
+  theme: 'dial',
+},
+{
+  id: 'quarry',
+  name: 'The Quarry Stair',
+  line: 'You start high on one side. The prize is high on the other.',
+  rich: 'the high left',
+  tiers: [
+    { x: 0, y: 1000, w: 1200, tier: 0, ground: true },
+    { x: 110, y: 820, w: 330, tier: 1 },
+    { x: 760, y: 820, w: 440, tier: 1 },
+    { x: 240, y: 640, w: 660, tier: 2 },
+    { x: 50, y: 460, w: 400, tier: 3 },
+    { x: 730, y: 460, w: 400, tier: 3, start: true },
+  ],
+  ropes: [[400, 1, 0], [880, 2, 0], [320, 3, 1], [790, 3, 2], [400, 4, 3], [870, 5, 3]],
+  gates: [[150, 1, 1], [100, 4, 1]],
+  spawn: [770, 834, 898, 962],
+  cap: [4, 1, 2, 1, 2, 0],
+  bombs: [[0, 1200], [1, 330], [2, 440], [3, 660], [4, 400]],
+  fox: [4],
+  homes: [0, 2, 3, 4],
+  mix: true,
+  steady: true,
+  trickles: [{ x: 600, y0: 676, y1: 1000, main: true }, { x: 200, y0: 496, y1: 820 }, { x: 1020, y0: 506, y1: 820 }],
+  props: 601,
+  theme: 'quarry',
+}
+];   // MAPS: every arena there is. How it works, and the format: fix/edits/v12map.mjs. In a round: tier 0 is the floor, the last one the starting deck
+const RULES_V = 2;   // raised by whoever changes what a rival or a nomad does: two phones play together only if it agrees
+// What is played right now. The lists are refilled in place by useMap(), so whoever holds one (light.js, the online layer) always holds the present one; a map's tiers, ropes and gates are the same objects for good
+const P = [], ROPES = [], NEXT = [], HOPS = [], GATES = [], GATE_AT = [], PROPS = [], CAP = [], envTRICKLES = [], LAND = { k: -1, seat: [0, 1, 2, 3] }; let DECK = null;   // LAND: the rest of the present map. LAND.seat: which starting place each nomad has
+const wallOf = p => p.start || p.ground ? 0 : p.x <= 0 ? -1 : p.x + p.w >= WW ? 1 : 0;   // which end is built into a pillar, if any
+const WORLDS = [];
+function world(k) {
+  if (WORLDS[k]) return WORLDS[k]; const M = MAPS[k], P = M.tiers.map((p, i) => Object.assign({}, p, { i })), ROPES = M.ropes.map(([x, a, b]) => ({ x, top: P[a], bot: P[b], y1: P[a].y, y2: P[b].y - 8 }));
 
 // routing table for the rivals: NEXT[from][to] = { rope, up }
-const NEXT = P.map(() => []), HOPS = P.map(() => []);
-(function () {
+  const NEXT = P.map(() => []), HOPS = P.map(() => []); {
   const adj = P.map(() => []);
   for (const r of ROPES) { adj[r.bot.i].push({ to: r.top.i, rope: r, up: true }); adj[r.top.i].push({ to: r.bot.i, rope: r, up: false }); }
   for (const s of P) {
@@ -781,20 +974,27 @@ const NEXT = P.map(() => []), HOPS = P.map(() => []);
       for (const e of adj[n]) if (!seen.has(e.to)) { seen.add(e.to); NEXT[s.i][e.to] = NEXT[s.i][n]; HOPS[s.i][e.to] = HOPS[s.i][n] + 1; q.push(e.to); }
     }
   }
-})();
+  // from where a nomad who drops through tier s comes down on the tier he wants: every 4 steps along it. On the first map that is everywhere
+  const under = (x, y, skip) => { let b = null; for (const p of P) if (p !== skip && x >= p.x - 6 && x <= p.x + p.w + 6 && p.y > y && (!b || p.y < b.y)) b = p; return b; };
+  for (const s of P) for (const e of adj[s.i]) if (!e.up) { e.good = []; for (let x = s.x + 12; x <= s.x + s.w - 12; x += 4) if (under(x, s.y, s) === P[e.to] && under(x - 12, s.y, s) === P[e.to] && under(x + 12, s.y, s) === P[e.to]) e.good.push(x); e.all = e.good.length === Math.floor((s.w - 24) / 4) + 1; e.side = e.rope.x < s.x + s.w / 2 ? -1 : 1; }
+  }
+  const GATES = M.gates.map(([x, on, dir], i) => ({ x, plat: P[on], dir, i, y: P[on].y })), GATE_AT = P.map(p => GATES.find(g => g.plat === p) || null); GATES.forEach((g, i) => { g.to = GATES[1 - i]; });
+  return WORLDS[k] = { P, ROPES, NEXT, HOPS, GATES, GATE_AT, PROPS: propsOf(P, ROPES, GATES, M.props), CAP: M.cap, envTRICKLES: M.trickles };
+}
+function useMap(k) {   // puts map k into the lists above. Nobody may be standing on the old one afterwards: startRound() or idleScene() comes next, or the demo sandbox puts it back
+  if (LAND.k === k) return; const w = world(k), M = MAPS[k]; for (const [a, b] of [[P, w.P], [ROPES, w.ROPES], [NEXT, w.NEXT], [HOPS, w.HOPS], [GATES, w.GATES], [GATE_AT, w.GATE_AT], [PROPS, w.PROPS], [CAP, w.CAP], [envTRICKLES, w.envTRICKLES]]) { a.length = 0; for (const v of b) a.push(v); }
+  DECK = P[P.length - 1]; LAND.k = k; LAND.id = M.id; LAND.mix = !!M.mix; LAND.steady = !!M.steady; { const row = (p, i) => M.cap[i] ? p.rich === undefined ? p.tier : p.rich : -1, top = Math.max(...M.tiers.map(row)); LAND.best = k ? M.tiers.flatMap((p, i) => row(p, i) === top ? [i] : []) : []; } LAND.spawn = M.spawn; LAND.fox = M.fox; LAND.homes = M.homes; LAND.herd = M.cap.reduce((a, b) => a + b); LAND.bombs = M.bombs.map(([i, n], j) => [i, M.bombs.slice(0, j + 1).reduce((a, q) => a + q[1], 0)]);
+}
 
 // Mirage gates: a linked pair at the outer corners of the middle tiers. A nomad standing at one who pushes UP steps out of the other.
 // r: how close to stand; cd: seconds before the same nomad may cross again; keep: how far scorpions and bombs drop in from a gate;
 // hop / edge / rest: how the rivals weigh a crossing against the ropes, and how long they leave the gates alone after one.
 const GATE = { r: 22, cd: 1.5, safe: 0.5, keep: 80, hop: 0.5, edge: 40, rest: 9, rich: 4, cy: 40, rx: 22, ry: 31 };   // safe: seconds after stepping out before a scorpion can bite (the far side cannot be seen from here; blasts still land). cy, rx, ry: the pane's centre above the foot and its half-sizes
-const GATES = [{ x: 34, plat: P[1], dir: 1 }, { x: WW - 34, plat: P[2], dir: -1 }];
-GATES.forEach((g, i) => { g.i = i; g.y = g.plat.y; g.to = GATES[1 - i]; });
-const gateOf = plat => plat === P[1] ? GATES[0] : plat === P[2] ? GATES[1] : null;
+const gateOf = plat => plat ? GATE_AT[plat.i] : null;
 
 // little props standing on the tiers (pure decoration)
-const PROPS = [];
-(function () {
-  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+function propsOf(P, ROPES, GATES, seed) {
+  const PROPS = []; let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (const p of P) {
     const n = p.ground ? 7 : Math.round(p.w / 190);
     for (let i = 0; i < n; i++) {
@@ -804,7 +1004,19 @@ const PROPS = [];
     }
   }
   for (let i = PROPS.length - 1; i >= 0; i--) if (GATES.some(g => g.y === PROPS[i].y && Math.abs(g.x - PROPS[i].x) < 56)) PROPS.splice(i, 1);   // nothing stands in a gate
-})();
+  return PROPS;
+}
+/* ---------- which arena ---------- WHERE
+   pick: 'random', or an arena's id (localStorage sandglass.arena). next: the number of the arena of the round to come. It is settled early, when the page loads and when a round is over, so that its scenery can be painted while a menu covers it. last: the one played last (sandglass.arena.last).
+   ?map=<id> in the address pins one for this visit: then neither the choice nor the dice are asked. Decoration's dice (Math.random), never the round's. Online the host's choice counts (lobby.js): there next is only what this phone comes home to */
+const WHERE = { pick: 'random', next: 0, last: -1, pin: -1, seen: {}, from: 'gear' }, mapNo = id => MAPS.findIndex(M => M.id === id), whereKeep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+{ const pin = /[?&]map=([a-z]+)/.exec(location.search || ''); WHERE.pin = pin ? mapNo(pin[1]) : -1; const p = whereKeep('sandglass.arena'); if (p && mapNo(p) >= 0) WHERE.pick = p; WHERE.last = mapNo(whereKeep('sandglass.arena.last')); try { WHERE.seen = JSON.parse(whereKeep('sandglass.arena.seen')) || {}; } catch (e) {} if (typeof WHERE.seen !== 'object') WHERE.seen = {}; }
+function whereRoll() {   // the next one. Random takes any but the one just played; the very first round is on the first arena, the one the lessons are made of
+  const k = mapNo(WHERE.pick); if (WHERE.pin >= 0) return WHERE.next = WHERE.pin; if (k >= 0) return WHERE.next = k; if (WHERE.last < 0) return WHERE.next = 0;
+  const o = MAPS.map((_, i) => i).filter(i => i !== WHERE.last); return WHERE.next = o[(Math.random() * o.length) | 0];
+}
+const inRoom = () => typeof NETPLAY !== 'undefined' && !!NETPLAY;      // the online layer is open: the room says where
+useMap(whereRoll());   // before the first picture is painted: the title already stands in the arena of the next round
 
 const MONSTERS = {
   beetle: { name: 'Glassback Armadillo', hp: 30,  r: 14, speed: 56,  worth: 1, aggro: false, pal: ['#f6d596', '#c98a4a', '#8f5a2c'] },
@@ -923,6 +1135,7 @@ let SOUND = null, IMPACT = null, WATCH = null;
 window.feel = { SOUND, IMPACT, WATCH, err: null };
 const feelSaid = []; function feelLook() { if (WATCH) try { const l = WATCH.frame(G); for (let i = 0; i < l.length; i++) feelSaid.push(l[i]); } catch (e) { feelOff(e); } }   // another step is still to come in this picture: what happened in this one is noted down first
 function feelFrame(now) {   // once a frame, after the last step and before anything is moved for the picture
+  seeRound();
   if (!WATCH) return;
   try { let list = WATCH.frame(G); if (feelSaid.length) { list = feelSaid.concat(list); feelSaid.length = 0; } IMPACT.frame(G, list, now); SOUND.frame(G, list, now); } catch (e) { feelOff(e); }
 }
@@ -934,14 +1147,14 @@ function feelDraw(draw0) {
   const I = IMPACT; if (!I || !I.held) { draw(); return; } I.begin(); try { draw(); } finally { I.end(); }
 }
 const feelZoom = () => IMPACT ? IMPACT.camera.zoom : 1;   // a capture leans in by a hundredth or three for a tenth of a second
-function feelOff(e) { window.feel.err = e; console.warn('no sound and impact: ' + (e && e.stack || e)); try { if (SOUND) SOUND.stop(); } catch (q) {} SOUND = IMPACT = WATCH = null; const v = document.getElementById('feelVol'); if (v) v.hidden = true; }
+function feelOff(e) { window.feel.err = e; console.warn('no sound and impact: ' + (e && e.stack || e)); try { if (SOUND) SOUND.stop(); } catch (q) {} SOUND = IMPACT = WATCH = null; const v = document.getElementById('feelVol'); if (v) v.hidden = true; padListen(); }
 function feelLoad() {
   let left = 4; for (const n of ['bank', 'audio', 'watch', 'impact']) { const s = document.createElement('script'); s.src = n + '.js'; s.onload = () => { if (!--left) feelOn(); }; document.head.append(s); }   // put in by script, so they come whenever they come and nobody waits for them
 }
 function feelOn() {
   try {
-    WATCH = SandWatch.create({ weakAt, phase: f => { const a = castOf(f); return a && !a.away && a.fig.phase !== undefined ? a.fig.phase : -1; } });
-    IMPACT = SandImpact.create({ beat: f => { const a = castOf(f); return a && !a.away ? a.beat : -1; } }); IMPACT.haptics = !QUIET;   // SOUND: OFF keeps the phone still too
+    WATCH = SandWatch.create({ weakAt, winds: f => windOf(f).aimT, dread: warnNear, phase: f => { const a = castOf(f); return a && !a.away && a.fig.phase !== undefined ? a.fig.phase : -1; } });
+    IMPACT = SandImpact.create({ vibrate: padBuzz, beat: f => { const a = castOf(f); return a && !a.away ? a.beat : -1; } }); IMPACT.strength = shakeK();   // whether the phone buzzes: optsNow()
     SOUND = SandSound.create({ boot: false });
   } catch (e) { feelOff(e); return; }
   Object.assign(window.feel, { SOUND, IMPACT, WATCH });
@@ -949,6 +1162,7 @@ function feelOn() {
   const t = setInterval(() => { if (LOAD.on) return; if (!SOUND || CAST.ready && BEASTS.ready) { clearInterval(t); if (SOUND) { SOUND.boot(); setTimeout(() => { if (SOUND && SOUND.prepare && G.mode !== 'play') SOUND.prepare(); }, 900); } } }, 200);   // the sounds are worked out in a Worker once the painted figures are in, or at the first tap if that comes sooner
   const a = guideEl('volAll'), m = guideEl('volMusic'); a.value = Math.round(SOUND.volume * 100); m.value = Math.round(SOUND.music * 100);
   a.addEventListener('input', () => { if (SOUND) SOUND.setVolume(a.value / 100); }); a.addEventListener('change', () => { if (SOUND) SOUND.play('jewel'); }); m.addEventListener('input', () => { if (SOUND) SOUND.setMusic(m.value / 100); }); soundSync();
+  padListen();   // last of all: the one moment in which an iPhone lets a pad start the sound must find the real thing
 }
 /* ---------- the small synth, for when the files above are not there (starts on first tap) ---------- */
 let AC = null, MUTE = false, QUIET = false;   // MUTE: the demo sandbox plays its scenes silently. QUIET: the player turned sound off on the pause panel
@@ -1006,8 +1220,8 @@ function newFighter(i) {
   return {
     id: i, look: k, name: i ? q.name : 'You', color: q.color, dark: q.dark, trim: q.trim, skin: q.skin, hair: q.hair, isBot: i > 0,
     aggr: p.aggr || 0, sloppy: p.sloppy || 0, spd: p.speed || 1, swing: p.swing || 2.6, reel: p.reel || 3.6, react: p.react || 0, greed: p.greed || 1,
-    x: 504 + i * 64, y: P[5].y, vx: 0, vy: 0, kx: 0, turning: false, rise: false, coy: 0, dir: i < 2 ? -1 : 1, moving: false,
-    grounded: true, plat: P[5], onRope: null, ropeLock: 0, dropT: 0, dropPlat: null,
+    x: LAND.spawn[LAND.seat[i]], y: DECK.y, vx: 0, vy: 0, kx: 0, turning: false, rise: false, coy: 0, dir: LAND.seat[i] < 2 ? -1 : 1, moving: false,
+    grounded: true, plat: DECK, onRope: null, ropeLock: 0, dropT: 0, dropPlat: null,
     jewels: 0, caught: 0, strikeCd: 0, snareCd: 0, stun: 0, inv: 0, swingT: 0, swingDur: 0.14, stabAlt: 0, step: 0,
     shoe: SHOES[gear.s], weapon: WEAPONS[gear.w], shoeCd: 0, ghostT: 0, burrowT: 0, dashT: 0, chill: 0, airJumps: 0, slam: false, rangOut: false,
     bomb: false, bombT: 0, bombInv: 0, aimT: 0, fling: 0, vxe: 0, bombed: 0, threw: 0,   // carrying one, when it was picked up, blast immunity, wind-up, blast launch speed, how fast they are moving
@@ -1029,7 +1243,7 @@ function startRound(seed) {
   G.stat = { spawned: 0, picked: 0, thrown: 0, blasts: 0, hits: 0, spilled: 0, bats: 0, faded: 0 };
   G.scarabDone = false; G.spawnT = 0; G.tierRest = []; G.shake = 0; G.lastTick = 0; G.intro = 3; G.introTick = 4;
   G.fighters.forEach(f => { if (f.isBot) f.ai.rest = rollIn(0, 1.2); });   // rivals do not all leave on the same frame
-  for (let i = 0; i < 12; i++) spawnMonster();
+  for (let i = 0; i < LAND.herd; i++) spawnMonster();
   G.monsters.forEach(m => m.grow = 1);
   G.recount = false;
   moveCamera(1); LOOP.ahead = 0;
@@ -1040,7 +1254,7 @@ function startRound(seed) {
   document.getElementById('menu').classList.remove('show');
   document.getElementById('end').classList.remove('show');
   document.getElementById('gear').classList.remove('show');
-  for (const id of ['who', 'guide', 'install']) document.getElementById(id).classList.remove('show'); demoStop();
+  for (const id of ['who', 'where', 'guide', 'install']) document.getElementById(id).classList.remove('show'); demoStop();
   { const sh = G.player.shoe;   // an always-on shoe keeps its place on the pad as a medallion, not a button
     elShoe.style.display = ''; elShoe.disabled = !sh.active; elShoe.classList.toggle('passive', !sh.active); elShoe.classList.remove('on', 'spent'); elShoe.hudOn = elShoe.hudSpent = undefined;
     elShoe.setAttribute('aria-label', sh.active ? 'Shoe ability' : sh.name + ', always on');
@@ -1050,12 +1264,11 @@ function startRound(seed) {
 function setBanner(text, t) { G.banner = { text, t, max: t }; }
 
 /* ---------- spawning ---------- */
-const CAP = [4, 2, 2, 2, 2, 0];   // most scorpions each tier may hold: floor, lower pair, upper pair, starting deck
 function spawnMonster(forceType) {
   const count = P.map(() => 0);
   for (const m of G.monsters) count[m.plat.i]++;
   let plat, type = forceType;
-  if (forceType) plat = P[3 + ((roll() * 2) | 0)];
+  if (forceType) plat = P[LAND.fox[(roll() * LAND.fox.length) | 0]];
   else {
     // fill the emptiest tier first, relative to its cap
     let bestKey = 1e9;
@@ -1071,8 +1284,9 @@ function spawnMonster(forceType) {
     for (const f of G.fighters) if (Math.abs(f.y - plat.y) < 60) gap = Math.min(gap, Math.abs(f.x - cx) - 90);
     if (gap > room) { room = gap; x = cx; }
   }
+  if (LAND.steady && !type && room < -30) return;
   if (!type) {
-    const r = roll(), t = plat.tier;
+    const r = roll(), t = plat.rich === undefined ? plat.tier : plat.rich;
     type = r < 0.05 + 0.13 * t ? 'golem' : r < 0.35 + 0.2 * t ? 'imp' : 'beetle';
   }
   G.monsters.push(newMonster(type, plat, x));
@@ -1169,7 +1383,156 @@ function puff(x, y, color, n, speed, kind) {
     }
   }
 }
-function floatText(x, y, text, color, small) { G.texts.push({ x, y, text, color: color || '#fff', life: 1.0, small }); }
+/* ---------- what this screen notices about the round ---------- GLANCE
+   Asked once a picture, after the steps, on every screen: in Training, on the host and on a guest, who never runs update(). It reads the round and never writes to it, but for the banner. Nothing here may throw into the frame or roll the round's dice. */
+const GLANCE = [], MARKED = { armed: null, lead: null };   // MARKED: whose name tag says something more. armed: the nearest rival with a bomb on your tier. lead: who holds the most. Never you
+const tagMarks = f => (f === MARKED.armed ? 1 : 0) | (f === MARKED.lead ? 2 : 0);   // light.js keeps a tag as a picture and paints it again when this changes
+let GLANCED = null;   // whose round it is: every round has a new list of nomads
+function seeRound() {
+  if (G.mode !== 'play') { if (GLANCED) { GLANCED = null; MARKED.armed = MARKED.lead = null; NEWS.length = 0; } return; }   // the small scenes of the menus borrow drawWorld(): no mark of the round may reach them
+  if (G.paused || !G.player) return;
+  const fresh = GLANCED !== G.fighters; if (fresh) { GLANCED = G.fighters; MARKED.armed = MARKED.lead = null; NEWS.length = 0; }
+  for (const look of GLANCE) try { look(fresh); } catch (e) { if (!seeRound.err) console.warn(seeRound.err = e); }
+  if (NEWS.length && !G.banner && !(G.intro > 0)) { const n = NEWS.shift(), text = G.clock < n.until && n.say(); if (text) setBanner(text, n.t); }
+}
+const NEWS = [];   // banners of this screen's own. They wait for one that is up, and what to say is asked when it is their turn
+function bannerSoon(say, t, wait) { NEWS.push({ say, t, until: G.clock + wait }); }
+let LOSSWORD = null;   // the word that jewels are lost, the only one in this pink: while it stands, other words close to it are not drawn
+/* ---------- a rival's throw announces itself ---------- WARN
+   From the first picture of his wind-up: the way the bomb will take, to the first body in it, and there the reach of the burst. Looks only: the way is worked out by stepWorld()'s own sums, once a wind-up; who stands in it is asked in every picture. */
+const WARN = { lanes: new WeakMap(), air: new WeakMap(), hit: { x: 0, y: 0, who: null, n: 0 }, me: { aimT: 0, x: 0, y: 0, dir: 1 } };
+const windOf = f => !DEMO.busy && inRoom() && NETPLAY.wind ? NETPLAY.wind(f, WARN.me) : f;   // a guest is shown his rivals a tenth of a second late. The wind-up is taken from the host's last word: that tenth is what a jump needs
+function laneFrom(p, x, y, vx, vy, fuse) {   // where the bomb is after each step, up to where it bursts if it meets nobody
+  p.length = 0;
+  for (let end = false; !end && p.length < 240;) {
+    fuse -= STEP; vy = Math.min(900, vy + GRAV * STEP); const was = y; x += vx * STEP; y += vy * STEP; end = fuse <= 0 || x < 10 || x > WW - 10;
+    if (!end && vy >= 0) { const l = findLanding(x, was, y, null); if (l) { y = l.y; end = true; } }
+    p.push(x, y);
+  }
+}
+function laneMeets(p, owner, from) {   // the first body in the way right now, or the end of it. from: the places it has passed already
+  const S = WARN.hit, last = p.length - 2; S.who = null; S.n = last + 2;
+  for (const m of G.monsters) if (!m.dead) laneAsk(p, from, m, m.r + 8, m.y - m.r * 2 - 8, m.y + 6);
+  for (const f of G.fighters) if (f !== owner && !bombProof(f)) laneAsk(p, from, f, 18, f.y - 68, f.y + 4);
+  if (!S.who) S.n = last; S.x = p[S.n]; S.y = p[S.n + 1]; return S;
+}
+function laneAsk(p, from, o, side, top, foot) {   // does it touch this body, before it touches the one found so far?
+  const S = WARN.hit; if (Math.abs(o.x - p[from]) + Math.abs(o.x - p[p.length - 2]) > Math.abs(p[p.length - 2] - p[from]) + side * 2) return;
+  for (let i = from; i < S.n; i += 2) if (Math.abs(p[i] - o.x) < side && p[i + 1] > top && p[i + 1] < foot) { S.n = i; S.who = o; return; }
+}
+function laneOf(f, w) {   // the way of the throw he is winding up for
+  let L = WARN.lanes.get(f); if (!L) WARN.lanes.set(f, L = { p: [], t: 0, x: 0, y: 0, dir: 0 });
+  if (w.aimT > L.t + 0.02 || Math.abs(w.x - L.x) > 2 || Math.abs(w.y - L.y) > 2 || w.dir !== L.dir) { L.x = w.x; L.y = w.y; L.dir = w.dir; laneFrom(L.p, w.x + w.dir * 16, w.y - 40, w.dir * BOMB.vx, BOMB.vy, BOMB.fuse); }   // a new one, or he was shoved
+  L.t = w.aimT; return laneMeets(L.p, f, 0);
+}
+const inBurst = (x, y) => { const f = G.player, dx = f.x - x, dy = f.y - 26 - y; return dx * dx + dy * dy <= BOMB.R * BOMB.R && !bombProof(f); };
+function warnNear(f) {   // for the ear: is it meant for you, or close to you on your tier?
+  const w = windOf(f), me = G.player; if (f.plat === me.plat && Math.abs(w.x - me.x) < 320) return true; if (Math.abs(w.x - me.x) > 420 || Math.abs(w.y - me.y) > 300) return false; const S = laneOf(f, w); return inBurst(S.x, S.y);
+}
+const WARNED = [];   // of each arm that goes back in this picture: the places of its lane that are drawn, where it bursts, would that reach you
+function bombWarn() {   // in the world, under the thumbs' buttons and over the stone. However many arms go back, all lanes are one path and all rings another: three strokes, and one fill more if a burst would reach you
+  if (G.mode !== 'play' || G.intro > 0 && !G.recount) return; const me = G.player, half = W / SCALE / 2; let n = 0, hot = false;
+  for (const f of G.fighters) {
+    if (f === me) continue; const w = windOf(f); if (!(w.aimT > 0) || Math.abs(w.x - G.cam.x) > half + 330) continue;
+    const S = laneOf(f, w), q = WARNED[n] || (WARNED[n] = {}), l = findLanding(S.x, S.y - 1, 9999, null); n++; q.p = WARN.lanes.get(f).p; q.n = S.n; q.x = S.x; q.y = S.y; q.foot = (l ? l.y : S.y) + 1; q.hot = inBurst(S.x, S.y); if (q.hot) hot = true;
+  }
+  if (n) {
+    ctx.lineJoin = ctx.lineCap = 'round'; ctx.globalAlpha = 1; ctx.setLineDash([1.5, 11]); ctx.lineDashOffset = CALM.on ? 0 : -(G.clock * 90) % 12.5; ctx.beginPath();
+    for (let k = 0; k < n; k++) { const q = WARNED[k]; if (q.n < 7) continue; ctx.moveTo(q.p[0], q.p[1]); for (let i = 4; i < q.n; i += 4) ctx.lineTo(q.p[i], q.p[i + 1]); ctx.lineTo(q.x, q.y); }
+    ctx.lineWidth = 8.2; ctx.strokeStyle = 'rgba(36,20,38,.75)'; ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = '#ff8a5c'; ctx.stroke(); ctx.lineDashOffset = 0;
+    const rings = only => { ctx.beginPath(); for (let k = 0; k < n; k++) { const q = WARNED[k]; if (only && !q.hot) continue; ctx.moveTo(q.x + BOMB.R * 0.96, q.foot); ctx.ellipse(q.x, q.foot, BOMB.R * 0.96, BOMB.R * 0.2, 0, 0, TAU); } };
+    if (hot) { rings(true); ctx.fillStyle = 'rgba(255,90,60,.3)'; ctx.fill(); } rings(false); ctx.setLineDash([9, 6]); ctx.lineCap = 'butt'; ctx.lineWidth = 3; ctx.strokeStyle = '#ff8a5c'; ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'round';
+  }
+  const f = MARKED.armed; if (!f || DEMO.busy) return; const dx = (f.x - G.cam.x) * SCALE;   // an armed rival close by on your tier, but out of the picture: from which side he comes
+  if (Math.abs(dx) > W / 2 + 8 * SCALE) { const s = dx < 0 ? -1 : 1, u = 1 / SCALE, x = G.cam.x + s * (half - 9 * u), y = f.y - 44; ctx.globalAlpha = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - s * 15 * u, y - 11 * u); ctx.lineTo(x - s * 11 * u, y); ctx.lineTo(x - s * 15 * u, y + 11 * u); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 5 * u; ctx.strokeStyle = INK; ctx.stroke(); ctx.fillStyle = '#ff8a5c'; ctx.fill(); }
+}
+function hudChip(f, me) {   // the pennant beside a name in the standings, painted once: five strokes of the brush for each row were more than the lanes cost
+  return hudSprite('chip' + f.color + f.dark + f.trim + (me ? 1 : 0), 14, 16, k => {
+    const path = () => { k.beginPath(); k.moveTo(2.6, 2.8); k.lineTo(11.4, 2.8); k.lineTo(11.4, 8.6); k.lineTo(7, 14); k.lineTo(2.6, 8.6); k.closePath(); }; path(); k.fillStyle = f.color; k.fill();
+    k.fillStyle = f.dark || f.color; k.beginPath(); k.moveTo(2.6, 2.8); k.lineTo(6.4, 2.8); k.lineTo(6.4, 13.2); k.lineTo(2.6, 8.6); k.closePath(); k.fill(); k.fillStyle = f.trim || '#fff4dc'; k.fillRect(2.6, 2.8, 8.8, 2); path(); k.lineWidth = 1.2; k.strokeStyle = me ? '#fff4dc' : 'rgba(255,244,220,.7)'; k.stroke();
+  });
+}
+function bombEnds(b) {   // a bomb in the air: where its ring belongs. On the first body in its way, if somebody stands in it: that is where it will burst
+  let L = WARN.air.get(b); if (!L) WARN.air.set(b, L = { p: [], vx: 0 });
+  const x = b.ox === undefined ? b.x : b.ox, y = b.oy === undefined ? b.y : b.oy, S = WARN.hit;
+  if (L.vx !== b.vx) { L.vx = b.vx; let vy = b.vy; if (b.land && (b.lx - x) / b.vx > 0.04) { const t = (b.lx - x) / b.vx; vy = (b.ly - y) / t - GRAV * t / 2; } laneFrom(L.p, x, y, b.vx, vy, b.fuse); }   // a guest has its speed of a moment ago and its place of now: the fall follows from where it lands
+  let i = 0; const s = sign(b.vx), last = L.p.length - 2; while (i < last && (L.p[i] - x) * s < 0) i += 2; laneMeets(L.p, b.owner, i);
+  if (S.who) { const l = findLanding(S.x, S.y - 1, 9999, null); S.y = l ? l.y : S.y; } else { S.x = b.lx; S.y = b.ly; } return S;
+}
+GLANCE.push(() => {   // the nearest rival with a bomb in hand on your tier. He keeps the mark a little further out than he got it, or it would come and go at the border
+  const me = G.player; let b = null, bd = 1e9; if (!me.onRope) for (const f of G.fighters) { if (f === me || !f.bomb || f.onRope || f.plat !== me.plat) continue; const d = Math.abs(f.x - me.x) - (f === MARKED.armed ? 40 : 0); if (d < 320 && d < bd) { bd = d; b = f; } }
+  MARKED.armed = b;
+});
+/* ---------- who holds the most ---------- LEAD */
+const LEAD = { f: null, at: -9, said: false };
+GLANCE.push(fresh => {
+  if (fresh) { LEAD.f = null; LEAD.at = -9; LEAD.said = false; } if (G.intro > 0) return; let top = null;
+  if (LEAD.f && LEAD.f.jewels < 5) LEAD.f = null;   // he has just lost it all: nobody wears the mark over an empty bag
+  for (const f of G.fighters) if (f.jewels >= 5 && (!top || f.jewels > top.jewels || f.jewels === top.jewels && f === LEAD.f)) top = f;
+  if (top !== LEAD.f && G.clock - LEAD.at >= 2) { LEAD.f = top; LEAD.at = G.clock; if (top === G.player && !LEAD.said && G.time > 36) { LEAD.said = true; bannerSoon(() => LEAD.f === G.player && 'You lead. They are coming for you.', 2.2, 4); } }   // from hand to hand at most every two seconds
+  MARKED.lead = LEAD.f === G.player ? null : LEAD.f;
+});
+function leadGlass(x, y, u) {   // a small brass sandglass, 9 wide and 12 high
+  ctx.beginPath(); ctx.moveTo(x - 4.2 * u, y - 5 * u); ctx.lineTo(x + 4.2 * u, y - 5 * u); ctx.lineTo(x + 0.8 * u, y); ctx.lineTo(x + 4.2 * u, y + 5 * u); ctx.lineTo(x - 4.2 * u, y + 5 * u); ctx.lineTo(x - 0.8 * u, y); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 3 * u; ctx.strokeStyle = nomadsBrass[1]; ctx.stroke(); ctx.fillStyle = nomadsBrass[0]; ctx.fill();
+  ctx.fillStyle = '#7d4a22'; ctx.beginPath(); ctx.moveTo(x - 3.2 * u, y + 5 * u); ctx.lineTo(x, y + 1.4 * u); ctx.lineTo(x + 3.2 * u, y + 5 * u); ctx.closePath(); ctx.fill();
+}
+/* ---------- how to win, said once more ---------- */
+const HALFMIN = { was: 0 };
+GLANCE.push(fresh => { const s = G.time; if (!fresh && HALFMIN.was > 30 && s <= 30 && s > 20) bannerSoon(lastHalf, 2, 7); HALFMIN.was = s; });   // only on a screen that saw the clock pass 0:30
+function lastHalf() {
+  let n = 0; for (const f of G.fighters) n = Math.max(n, f.jewels); if (!n) return 'Last 30! Most jewels wins'; const top = G.fighters.filter(f => f.jewels === n), me = top.includes(G.player);
+  return top.length > 2 ? 'Last 30! ' + top.length + ' nomads hold ' + n : top.length > 1 ? me ? 'Last 30! You and ' + top.find(f => f !== G.player).name + ' hold ' + n : 'Last 30! ' + top[0].name + ' and ' + top[1].name + ' hold ' + n : me ? 'Last 30! Hold on to your ' + n : 'Last 30! ' + top[0].name + ' holds ' + n;
+}
+/* ---------- the story of the round, for the results ---------- STORY
+   Looked at once a picture and told of every spill (blastFighter, and SAY.spill online). Online everybody shows the host's numbers: they come with his table. */
+const STORY = { of: null, whole: false, men: [], lost: null, won: null, rows: null, honours: null };
+function storyNew() { STORY.of = G.fighters; STORY.whole = G.intro > 0 && !G.recount; STORY.lost = STORY.won = STORY.rows = null; STORY.men = G.fighters.map(f => ({ peak: f.jewels, inv: f.inv, bombed: f.bombed, since: G.time, calm: 0, spilled: 0 })); }
+function storyLook() {
+  if (STORY.of !== G.fighters) storyNew(); const now = Math.max(0, G.time);
+  for (const f of G.fighters) { const s = STORY.men[f.id]; if (f.jewels > s.peak) s.peak = f.jewels; if (f.inv > s.inv + 0.3 && f.bombed === s.bombed) s.since = now; if (s.since - now > s.calm) s.calm = s.since - now; s.inv = f.inv; s.bombed = f.bombed; }   // a bite: he cannot be hurt for a moment, and it was no bomb. Counted by the round's clock, which stands still while a pause counts down
+}
+GLANCE.push(storyLook);
+function storySpill(seat, by, n, sec) {   // sec: what the clock on the screen said
+  if (DEMO.busy || !(n > 0)) return; if (STORY.of !== G.fighters) storyNew(); const f = G.fighters[seat], o = G.fighters[by], e = { n, sec }; if (!f) return; if (o) STORY.men[by].spilled += n;
+  if (f === G.player) { if (!STORY.lost || n > STORY.lost.n) { e.who = o ? o.name : ''; STORY.lost = e; } } else if (o === G.player && (!STORY.won || n > STORY.won.n)) { e.who = f.name; STORY.won = e; }
+}
+function storyRow(f) { const s = STORY.men[f.id], whole = STORY.whole; return [f.gated, whole ? s.spilled : 0, whole ? Math.floor(s.calm) : 0, s.peak]; }   // gates crossed, jewels his bombs made others drop, longest without a bite, most ever held. Whoever has not seen the whole round does not claim the two in the middle
+function storyRows() { storyLook(); return STORY.rows || G.fighters.map(storyRow); }
+function storyTake(rows) { if (STORY.of !== G.fighters) storyNew(); STORY.rows = G.fighters.map(f => (rows.find(r => r[0] === f.id) || []).slice(4)); for (const r of STORY.rows) while (r.length < 4) r.push(0); }   // a guest: the host's table
+function storyTag(mine, best, tie) {
+  const s = STORY.men[G.player.id], peak = STORY.rows && STORY.whole ? STORY.rows[G.player.id][3] : s ? s.peak : 0;   // who came late held what he saw himself hold
+  return 'You held ' + (mine || 'nothing') + ' at the end' + (mine > best && best > 0 ? ', a new personal best.' : '.') + (peak > mine ? ' You once held ' + peak + '.' : '') + (best > mine ? ' Your best is ' + best + '.' : '') + (tie ? ' ' + tie : '');
+}
+function storyFacts() {   // at most two, the greater one first: a small phone has room for one
+  const at = e => Math.floor(e.sec / 60) + ':' + String(e.sec % 60).padStart(2, '0'), L = STORY.lost, W = STORY.won, out = [];
+  if (L && L.n > 2) out.push([L.n, (L.who ? L.who + "'s bomb" : 'A bomb') + ' cost you ' + L.n + ' at ' + at(L) + '.']); if (W && W.n > 2) out.push([W.n, 'Your bomb made ' + W.who + ' drop ' + W.n + ' at ' + at(W) + '.']);
+  const el = document.getElementById('endFacts'); el.textContent = ''; for (const [, t] of out.sort((a, b) => b[0] - a[0])) el.append(menusEl('span', '', t)); el.hidden = !out.length;
+}
+const HONOURS = [   // what a nomad can be named for. best: only if nobody else has as many
+  { of: (f, r) => f.caught, best: 'Most creatures', text: n => n + (n === 1 ? ' creature' : ' creatures'), full: n => 'Caught ' + n + (n === 1 ? ' creature' : ' creatures') },
+  { of: (f, r) => r[1], best: 'Best bomber', text: n => 'Blew ' + n + ' loose', full: n => 'Their bombs made others drop ' + n + (n === 1 ? ' jewel' : ' jewels') },
+  { of: (f, r) => r[2], text: n => n + ' s unbitten', full: n => n + ' seconds without a bite' },
+  { of: (f, r) => r[0], best: 'Most gates', text: n => n + (n === 1 ? ' gate' : ' gates'), full: n => 'Crossed ' + n + (n === 1 ? ' mirage gate' : ' mirage gates') },
+];
+function storyHonours() {   // one each: as many as can be the best at something, no two for the same thing if it can be helped, and nobody for nothing
+  const rows = storyRows(), F = G.fighters, V = F.map(f => HONOURS.map(h => h.of(f, rows[f.id]) | 0)), top = HONOURS.map((_, k) => Math.max(...V.map(v => v[k]))), sole = HONOURS.map((_, k) => V.filter(v => v[k] === top[k]).length === 1);
+  const worth = (i, k) => k > 3 ? 0 : !V[i][k] ? -99 : V[i][k] === top[k] && sole[k] ? 10 : 2.2 + V[i][k] / top[k]; let best = null, bs = -1e9;
+  for (let n = 0; n < 625; n++) { const pick = [n % 5, (n / 5 | 0) % 5, (n / 25 | 0) % 5, n / 125 | 0]; let s = 0; for (let i = 0; i < 4; i++) { s += worth(i, pick[i]); if (pick[i] < 4 && pick.indexOf(pick[i]) !== i) s -= 2; } if (s > bs + 1e-9) { bs = s; best = pick; } }
+  return F.map((f, i) => { const k = best[i]; if (k > 3) return null; const h = HONOURS[k], n = V[i][k], first = n === top[k] && sole[k]; return { text: first && h.best || h.text(n), first, full: h.full(n) + (first ? ', the most of all' : '') }; });
+}
+function storyHonour(f) { const h = STORY.honours && STORY.honours[f.id]; if (!h) return null; const e = menusEl('span', 'honour' + (h.first ? ' first' : ''), h.text); e.title = h.full; return e; }
+function floatText(x, y, text, color, small) { const t = { x, y, text, color: color || '#fff', life: 1.0, small }; G.texts.push(t); if (color === '#ff8fa9' && !DEMO.busy) LOSSWORD = t; }
+const hushed = (x, y, t) => !!LOSSWORD && t !== LOSSWORD && LOSSWORD.life > 0 && Math.abs(x - LOSSWORD.x) < 120 && Math.abs(y - LOSSWORD.y) < 120;
+const lossNow = () => { if (LOSSWORD && !G.texts.includes(LOSSWORD)) LOSSWORD = null; };
+// Your blows on one creature add up in one number for as long as it stands over it. The numbers are kept beside the creatures, not on them: whatever a creature carries goes over the wire
+const SUMS = new WeakMap();
+function floatHit(m, x, y, v) {   // m: the creature, or null when only the place is known: a guest hears of the last blow when it is gone already
+  let q = m ? SUMS.get(m) : null; if (!m) for (const t of G.texts) if (t.sum && t.life > 0.05 && Math.abs(t.x - x) < 48 && Math.abs(t.y - y) < 40) q = t;
+  if (q && q.life > 0.05) { q.sum += v; q.text = String(q.sum); q.x = x + q.off; q.y = y; q.life = 0.92; return; }
+  const off = rand(-8, 8); floatText(x + off, y, String(v), '#ffd77a', true); q = G.texts[G.texts.length - 1]; q.sum = v; q.off = off; if (m) SUMS.set(m, q);
+}
+let STRUCK = null;   // online, on the phone that runs the rules: the creature this blow is about
+function preyAt(x, y) { if (STRUCK) return STRUCK; let b = null, d = 90; for (const m of G.monsters) { const e = Math.abs(m.x - x); if (e < d && Math.abs(m.y - y) < 30) { d = e; b = m; } } return b; }   // online a blow is told by its place
 const OWN_UP = 146;   // over your own tag and the pointer that bobs there
 function floatGain(f, v) {   // jewels picked up one after the other count up in one number
   const q = G.texts[G.texts.length - 1]; if (q && q.gain && q.life > 0.72) { q.gain += v; q.text = '+' + q.gain; q.w = 0; q.x = f.x; q.y = f.y - OWN_UP; q.life = 0.92; return; }
@@ -1242,7 +1605,7 @@ function hitMonster(f, m, dmg, dir, chained) {
   if (w.id === 'hammer') { m.daze = 1.2; m.atkCd = Math.max(m.atkCd, 1.4); }
   if (w.id === 'fan') m.chill = 3;
   puff(m.x, m.y - m.r, w.id === 'fan' ? '#bfefff' : '#fff4dc', 4, 110);
-  if (near(f)) floatText(m.x + rand(-8, 8), m.y - m.r * 2 - 8, String(dmg), f === G.player ? '#ffd77a' : '#e8d6c0', true);
+  if (f === G.player) floatHit(m, m.x, m.y - m.r * 2 - 8, dmg);
   if (m.hp <= 0) {
     m.dead = true; puff(m.x, m.y - m.r, '#b98d56', 16, 170);
     if (f === G.player) { floatText(m.x, m.y - m.r * 2 - 24, 'Crumbled!', '#ffd9a0'); sfx.dust(); }
@@ -1259,7 +1622,7 @@ function hitMonster(f, m, dmg, dir, chained) {
 function spawnBomb() {   // on any tier but the starting deck, at a spot with nobody standing near
   let spot = null, room = -1e9;
   for (let tries = 0; tries < 12; tries++) {
-    const r = roll() * 3040, plat = r < 1200 ? P[0] : P[1 + Math.min(3, ((r - 1200) / 460) | 0)];
+    const Q = LAND.bombs, r = roll() * Q[Q.length - 1][1], plat = P[(Q.find(q => r < q[1]) || Q[Q.length - 1])[0]];
     const gt = gateOf(plat), x = rollIn(gt && gt.dir > 0 ? gt.x + GATE.keep : plat.x + 44, gt && gt.dir < 0 ? gt.x - GATE.keep : plat.x + plat.w - 44);   // and not at a mirage gate
     let gap = 1e9;
     for (const f of G.fighters) if (Math.abs(f.y - plat.y) < 70) gap = Math.min(gap, Math.abs(f.x - x));
@@ -1327,7 +1690,7 @@ function blastFighter(f, dir, owner) {
   if (!anchor) { f.stun = BOMB.stun; f.onRope = null; f.grounded = false; f.vy = BOMB.up; f.vx = 0; f.rise = false; f.coy = 0; f.fling = dir * BOMB.fling; f.kx = 0; f.burrowT = 0; f.slam = false; f.dashT = 0; }
   f.aimT = 0; f.inv = Math.max(f.inv, BOMB.safe); f.bombInv = BOMB.safe; f.bombed++;
   G.stat.hits++; G.stat.spilled += n;
-  puff(f.x, f.y - 24, '#fff', 8, 180);
+  puff(f.x, f.y - 24, '#fff', 8, 180); storySpill(f.id, owner ? owner.id : -1, n, Math.ceil(G.time));
   if (f === G.player) { sfx.ouch(); if (n > 0) floatText(f.x, f.y - OWN_UP, anchor ? 'Half your jewels spilled!' : 'All your jewels spilled!', '#ff8fa9'); }
   else if (owner === G.player && n > 0) floatText(f.x, f.y - 134, 'Spilled ' + n + '!', '#ffe9a8');
 }
@@ -1503,7 +1866,7 @@ function slamImpact(f) {
 
 /* ---------- input ---------- */
 const keys = {};
-const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0, ext: 0, edir: 0, lx: 0 };   // ext, edir, lx: the thumb's furthest reach while it runs one way, which way that is, and where the thumb is now
+const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0, ext: 0, edir: 0, lx: 0, ly: 0, ey: 0, steep: false, level: false, steered: false };   // ext, edir, lx: the thumb's furthest reach while it runs one way, which way that is, and where the thumb is now (ly: its height). ey, steep: how high it was at that furthest reach, and was it asking for UP or DOWN there. level: it is being pulled straight back. steered: has this finger pushed at all
 const held = { strike: false, jump: false };
 const TAP = { jump: false, strike: false, net: false, shoe: false, bomb: false };   // buttons pressed since the last step. A press never acts by itself: the next step picks it up, so the same presses always give the same round
 const press = k => { if (G.mode === 'play' && !G.paused) TAP[k] = true; };
@@ -1513,16 +1876,48 @@ function jumpHeard() {
   const left = LOOP.ahead + STEP, by = LOOP.last + left * 1000;   // this step's own time; the last step of a frame hears everything
   while (EDGE.length && (left > -1e-6 || EDGE[0].t <= by)) { held.jump = EDGE.shift().down; if (held.jump) press('jump'); }
 }
-function noTaps() { EDGE.length = 0; TAP.jump = TAP.strike = TAP.net = TAP.shoe = TAP.bomb = false; if (G.player) { const f = G.player; f.jumpB = f.netB = f.shoeB = 0; f.shoeAsk = false; } }
+function noTaps() { EDGE.length = ASK.n = LEAN.n = 0; TAP.jump = TAP.strike = TAP.net = TAP.shoe = TAP.bomb = false; if (G.player) { const f = G.player; f.jumpB = f.netB = f.shoeB = 0; f.shoeAsk = false; } }
+/* ---------- how thumbs are read ---------- INPUT
+   All of it stands before the packet: the rules get the same kind of packet as ever, so a recorded round and an online one play as they did. */
+const ASK = { n: 0, cd: 0 };   // a STRIKE tapped a moment too early is remembered for 9 steps (0.15 s) and swings once. n: steps left, cd: the weapon's cooldown one step ago
+const LEAN = { n: 0, was: false, ok: false };   // steps since the player last asked for DOWN: let go up to 5 steps (0.08 s) before JUMP it still means "drop". ok: only a DOWN that was asked for on the tier and stayed there. The one that climbed down a rope or slammed is spent: JUMP jumps
+const KEYLAST = { x: 1, y: 1 };   // of two opposite keys the one pressed later counts
+const WHYNOT = { t: -9 };
+const FRESH = { stick: [], pad: [] };   // fingers that have landed since the last touchstart: their pointer's number, and when. A browser says pointerdown first and touchstart right after it: whatever is older than that has been here before
+const handX = x => OPT.side === 'left' ? W - x : x;   // the mirror for the left hand
+const nearEdge = room => 52 / clamp(room, 20, 52);    // a thumb that lands close to the edge of the glass has less way to go, so what way there is counts for more
+const steepNow = () => { const y = joy.y > 0 ? joy.y * nearEdge(H - joy.oy) : joy.y; return Math.abs(y) > 0.55 && Math.abs(joy.y) > Math.abs(joy.x); };   // is the thumb asking for UP or DOWN?
+const THUMBS = new Map();     // every finger on the arena, and the place where it began to rest without the stick
+function joyTake(id, x, y) { joy.id = id; joy.ox = joy.lx = x; joy.oy = joy.ly = y; joy.x = joy.y = 0; joy.edir = 0; joy.level = joy.steered = false; try { cv.setPointerCapture(id); } catch (e) {} }
+const freshNow = (e, k) => { const l = FRESH[k].splice(0); return l.filter(q => e.timeStamp - q[1] < 100).map(q => q[0]); };
+const newAlone = e => ![...e.targetTouches].some(t => ![...e.changedTouches].some(c => c.identifier === t.identifier));   // no other finger rests on this surface
+function sayWhy(p) {   // a press that cannot do anything here says so, once a second at most. The packet is made already, and no dice are thrown
+  const f = G.player; if (!f || G.intro > 0 || Math.abs(G.clock - WHYNOT.t) < 1) return; const bomb = p.bomb && f.bomb, el = f.onRope ? bomb ? elBomb : p.net ? elSnare : p.strike ? elStrike : null : bomb && f.stun > 0 ? elBomb : null;
+  if (el) { WHYNOT.t = G.clock; notReady(el, f, f.onRope ? 'Not on a rope' : 'Still stunned'); }
+}
+function keysOff(e) { for (const k in keys) keys[k] = false; if (![...padHeld.values()].some(b => b.el === elStrike)) held.strike = false; if (held.jump) jumpEdge(false, e); }   // macOS keeps the lift of a key to itself while Command is down
+// A screen is open: Enter presses the button in focus, or else the screen's main one. Escape goes back. The arrows move the focus. Nothing reaches the round behind it
+function menuKey(e) {
+  const r = UI.top(); if (!r) return false; if (G.mode !== 'play' || G.paused) keys[e.code] = true;   // held into the round that begins or goes on
+  const at = document.activeElement, mine = r.contains(at) && at !== r, go = b => { e.preventDefault(); if (b) { initAudio(); b.click(); } };
+  if (e.code === 'Enter' || e.code === 'NumpadEnter') { if (!(mine && at.matches('button, a'))) go(UI.main(r)); }
+  else if (e.code === 'Escape' || e.code === 'KeyP' && r.id === 'pauseBox') go(UI.back(r));
+  else if (e.code.startsWith('Arrow')) { const dx = e.code === 'ArrowLeft' ? -1 : e.code === 'ArrowRight' ? 1 : 0; if (dx && mine && at.type === 'range') return true; e.preventDefault(); UI.sync(); if (!mine && !(UI.el && UI.el.type === 'text')) { if (UI.el) UI.focus(UI.el); return true; } if (mine && at !== UI.el) UI.focus(at); UI.move(r, dx, e.code === 'ArrowUp' ? -1 : e.code === 'ArrowDown' ? 1 : 0); }
+  return true;
+}
 // Everything the thumbs are doing, for exactly one step. This is the only door from the screen and the keys into the simulation: a recorded round, or one played online, feeds the same packets here.
 function readPad() {
   let mx = 0, up = false, down = false; jumpHeard();
   if (joy.edir) joy.ext += clamp(joy.lx - joy.ext, -60 * STEP, 60 * STEP);   // the remembered reach follows a thumb that only relaxes, so just a quick pull back counts as a turn
-  if (Math.abs(joy.x) > 0.22) mx = clamp(joy.x * 1.5, -1, 1);
-  if (Math.abs(joy.y) > 0.55 && Math.abs(joy.y) > Math.abs(joy.x)) { up = joy.y < 0; down = joy.y > 0; }
-  if (keys.KeyA || keys.ArrowLeft) mx = -1; if (keys.KeyD || keys.ArrowRight) mx = 1;
-  if (keys.KeyW || keys.ArrowUp) up = true; if (keys.KeyS || keys.ArrowDown) down = true;
-  const p = { mx, up, down, jump: TAP.jump, hold: held.jump, strike: TAP.strike, swing: held.strike, net: TAP.net, shoe: TAP.shoe, bomb: TAP.bomb };
+  if (Math.abs(joy.x) > 0.22) mx = clamp(joy.x * 1.5 * nearEdge(joy.x < 0 ? joy.ox : W - joy.ox), -1, 1);
+  if (steepNow() && !(joy.level && joy.edir && (joy.ext - joy.lx) * joy.edir >= 2)) { up = joy.y < 0; down = joy.y > 0; }
+  { const l = keys.KeyA || keys.ArrowLeft, r = keys.KeyD || keys.ArrowRight, u = keys.KeyW || keys.ArrowUp, d = keys.KeyS || keys.ArrowDown; if (l || r) mx = l && r ? KEYLAST.x : l ? -1 : 1; if (u || d) { up = !!u && !(d && KEYLAST.y > 0); down = !!d && !(u && KEYLAST.y < 0); } }
+  if (GP.mx) mx = GP.mx; if (GP.up) up = true; if (GP.down) down = true;   // the controller's stick, or its cross
+  const f = G.player, cd = f ? f.strikeCd : 0; if (TAP.net) ASK.n = 0; else if (TAP.strike) ASK.n = 10; else if (ASK.n > 0 && cd > ASK.cd) ASK.n = 0; if (ASK.n > 0) ASK.n--; ASK.cd = cd;   // the wait ends with the first swing, and SNARE clears it: one blow more could crumble the prey
+  LEAN.ok = down && (LEAN.ok || !LEAN.was) && !!f && f.grounded && !f.onRope || !down && LEAN.ok; LEAN.was = down;
+  if (down) LEAN.n = LEAN.ok ? 6 : 0; else if (LEAN.n > 0) { LEAN.n--; if (LEAN.n && TAP.jump && !up && f && f.grounded && !f.onRope && !f.plat.ground) down = true; }   // only where DOWN and JUMP mean "drop": on a rope they mean something else
+  const p = { mx, up, down, jump: TAP.jump, hold: held.jump, strike: TAP.strike, swing: held.strike || GP.strike || ASK.n > 0, net: TAP.net, shoe: TAP.shoe, bomb: TAP.bomb };
+  if (p.strike || p.net || p.bomb) sayWhy(p);
   TAP.jump = TAP.strike = TAP.net = TAP.shoe = TAP.bomb = false;
   return p;
 }
@@ -1539,27 +1934,27 @@ const endLocked = () => G.mode === 'end' && performance.now() - G.endAt < END.lo
 function dropInput() {   // the window or tab lost focus, or the round paused: no key, button or stick stays held
   for (const k in keys) keys[k] = false;
   if (held.jump && G.player) G.player.rise = false;   // JUMP was still down: a pause, a call or another app takes the thumb away, not the jump. It is finished as it began, after the count too
-  held.strike = held.jump = false; noTaps(); joy.id = null; joy.x = joy.y = 0; joy.edir = 0;
+  held.strike = held.jump = false; noTaps(); joy.id = null; joy.x = joy.y = 0; joy.edir = 0; padRest();
   for (const b of padHeld.values()) b.el.classList.remove('down');
   padHeld.clear();
 }
 addEventListener('blur', dropInput);
 
 addEventListener('keydown', e => {
-  if (e.repeat || LOAD.on) return;
-  if (e.code === 'Enter' && G.mode !== 'play' && (e.target.id === 'play' || document.getElementById('who').classList.contains('show'))) return;   // here Enter only presses the button it is on. It also began a round: behind this step, or as the nomad of before
-  keys[e.code] = true;
-  if (G.mode !== 'play') { if (e.code === 'Enter' && !endLocked()) { initAudio(); startRound(); } return; }
-  if (G.paused) { if (e.code === 'Escape' || e.code === 'KeyP') resumeRound(); return; }
+  if (e.repeat || LOAD.on || e.metaKey) return;   // with Command down a letter is the browser's
+  if (menuKey(e)) return;
+  keys[e.code] = true; if (e.code === 'KeyA' || e.code === 'ArrowLeft') KEYLAST.x = -1; if (e.code === 'KeyD' || e.code === 'ArrowRight') KEYLAST.x = 1; if (e.code === 'KeyW' || e.code === 'ArrowUp') KEYLAST.y = -1; if (e.code === 'KeyS' || e.code === 'ArrowDown') KEYLAST.y = 1;
+  if (G.mode !== 'play') { if (e.code === 'Enter' && !endLocked()) { initAudio(); playNext(); } return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { pauseRound(); return; }
+  wayBack();
   if (e.code === 'Space') { jumpEdge(true, e); e.preventDefault(); }
-  if (e.code === 'KeyL' || e.code === 'ShiftLeft') press('shoe');
+  if (e.code === 'KeyL' || e.code === 'KeyE' || e.code === 'ShiftLeft') press('shoe');
   if (e.code === 'KeyJ') { press('strike'); held.strike = true; }
   if (e.code === 'KeyK') press('net');
   if (e.code === 'KeyI') press('bomb');
   if (e.code.startsWith('Arrow')) e.preventDefault();
 });
-addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyJ') held.strike = false; if (e.code === 'Space') jumpEdge(false, e); });
+addEventListener('keyup', e => { keys[e.code] = false; if (/^(Meta|OS)/.test(e.code)) keysOff(e); if (e.code === 'KeyJ') held.strike = false; if (e.code === 'Space') jumpEdge(false, e); });
 
 // a finger held on the timer for 0.7 s shows the frame meter, or puts it away. The stick is not asked to wait for it
 const timerHold = { t: 0, id: null, x: 0, y: 0 };
@@ -1570,24 +1965,35 @@ cv.addEventListener('pointerdown', e => {
   clearTimeout(timerHold.t); timerHold.id = e.pointerId; timerHold.x = e.clientX; timerHold.y = e.clientY; timerHold.t = setTimeout(() => { timerHold.id = null; document.body.classList.toggle('fps'); }, 700);
 });
 cv.addEventListener('pointerdown', e => {
-  initAudio();
-  if (G.mode !== 'play' || joy.id !== null) return;
-  joy.id = e.pointerId; joy.ox = joy.lx = e.clientX; joy.oy = e.clientY; joy.x = 0; joy.y = 0; joy.edir = 0;
-  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  initAudio(); if (G.mode === 'play') wayBack();
+  if (e.button) return; if (e.pointerType === 'touch') FRESH.stick.push([e.pointerId, e.timeStamp]);
+  THUMBS.set(e.pointerId, [e.clientX, e.clientY]); if (G.mode !== 'play' || joy.id !== null) return;
+  joyTake(e.pointerId, e.clientX, e.clientY);
 });
+cv.addEventListener('touchstart', e => {   // whoever holds the stick although no other finger is down has been lifted without a word
+  const now = freshNow(e, 'stick'); if (joy.id === null || now.includes(joy.id) || !newAlone(e)) return;
+  joy.id = null; joy.x = joy.y = 0; joy.edir = 0; const t = e.changedTouches[e.changedTouches.length - 1]; if (now.length && G.mode === 'play') joyTake(now[now.length - 1], t.clientX, t.clientY);
+}, { passive: true });
 cv.addEventListener('pointermove', e => {
-  if (joy.id === null && e.buttons && G.mode === 'play' && !G.paused) { joy.id = e.pointerId; joy.ox = joy.lx = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0; joy.edir = 0; }   // a thumb that was already down while a stray touch held the stick takes over from where it is
+  if (joy.id === null && e.buttons & 1 && G.mode === 'play' && !G.paused) joyTake(e.pointerId, e.clientX, e.clientY);   // a thumb that was already down while a stray touch held the stick takes over from where it is
+  if (e.pointerId !== joy.id && e.buttons & 1 && G.mode === 'play' && !G.paused && Math.abs(joy.x) < 0.3 && Math.abs(joy.y) < 0.3 && (handX(e.clientX) < handX(joy.lx) || !joy.steered && handX(joy.lx) < 30)) {   // a thumb that pushes takes the stick from a finger that only rests there: a right thumb that missed the pad, a palm at the very edge. Its centre is where it lay, so nothing of the push is lost. From a thumb that rests on its own side nobody takes it but a finger further out, whether it has steered yet or not: else a right thumb smearing beside the pad would run the nomad and lock the left one out
+    const q = THUMBS.get(e.pointerId); if (q && Math.hypot(e.clientX - q[0], e.clientY - q[1]) > 12) { THUMBS.set(joy.id, [joy.lx, joy.ly]); joyTake(e.pointerId, q[0], q[1]); }
+  }
   if (e.pointerId !== joy.id) return;
   // turning round: a quick pull back of 14 px from the thumb's furthest reach re-centres the stick under the thumb, so the nomad stops at once and turns after a few more
-  if (joy.x > 0.3) { joy.ext = joy.edir === 1 ? Math.max(joy.ext, e.clientX) : e.clientX; joy.edir = 1; if (joy.ext - e.clientX > 14) { joy.ox = e.clientX; joy.edir = 0; } }
-  else if (joy.x < -0.3) { joy.ext = joy.edir === -1 ? Math.min(joy.ext, e.clientX) : e.clientX; joy.edir = -1; if (e.clientX - joy.ext > 14) { joy.ox = e.clientX; joy.edir = 0; } }
-  else joy.edir = 0;
-  joy.lx = e.clientX;
+  joy.level = false;
+  if (Math.abs(joy.x) > 0.3) {
+    const s = joy.x > 0 ? 1 : -1; if (joy.edir !== s || (joy.ext - e.clientX) * s < 0) joy.ext = e.clientX;
+    const b = (joy.ext - e.clientX) * s; if (joy.edir !== s || b < 2) { joy.ey = e.clientY; joy.steep = steepNow(); }
+    joy.edir = s; joy.level = !joy.steep && Math.abs(e.clientY - joy.ey) < b;   // a pull straight back is a turn: height left over from the run is not a wish for UP or DOWN
+    if (b > 14) { joy.ox = e.clientX; if (joy.level) { const m = 24 / (e.clientY > joy.oy ? nearEdge(H - joy.oy) : 1); joy.oy = e.clientY - clamp(e.clientY - joy.oy, -m, m); } joy.edir = 0; }   // the new centre goes with the thumb in height too: what is left of the lean is less than UP or DOWN needs
+  } else joy.edir = 0;
+  joy.lx = e.clientX; joy.ly = e.clientY;
   let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), M = 52;
   if (d > M) { joy.ox += dx / d * (d - M); joy.oy += dy / d * (d - M); dx = dx / d * M; dy = dy / d * M; } // origin trails the thumb
-  joy.x = dx / M; joy.y = dy / M;
+  joy.x = dx / M; joy.y = dy / M; if (Math.abs(joy.x) >= 0.3 || Math.abs(joy.y) >= 0.3) joy.steered = true;
 });
-function joyEnd(e) { initAudio(); if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; joy.edir = 0; } }
+function joyEnd(e) { initAudio(); THUMBS.delete(e.pointerId); if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; joy.edir = 0; } }
 cv.addEventListener('pointerup', joyEnd); cv.addEventListener('pointercancel', joyEnd);
 addEventListener('contextmenu', e => e.preventDefault());
 
@@ -1595,40 +2001,209 @@ addEventListener('contextmenu', e => e.preventDefault());
 // Separate round hit areas left gaps and edges where a thumb aiming at STRIKE could land on SNARE.
 const PADBTN = [], padEl = document.getElementById('pad'), padHeld = new Map();
 function bindBtn(id, onDown, onUp) {
-  const el = document.getElementById(id);
+  const el = document.getElementById(id); el.tabIndex = -1;
   PADBTN.push({ el, onDown, onUp, bias: id === 'bStrike' || id === 'bJump' ? 0.86 : 1 });   // the two most used buttons win a close call
   return el;
 }
-function padPick(x, y) {
-  let best = null, bd = 1e9;
-  for (const b of PADBTN) {
-    if (b.el.classList.contains('passive')) continue;
-    const r = b.el.getBoundingClientRect(); if (!r.width) continue;
-    const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) / (r.width / 2) * b.bias;
+function padNear(x, y, list) {   // measured where the buttons stand at rest: one that is down sits 4 px lower
+  const R = padEl.getBoundingClientRect(), k = R.width / padEl.offsetWidth || 1; let best = null, bd = 1e9;
+  for (const b of list) {
+    const el = b.el, r = el.offsetWidth / 2; if (!r || el.classList.contains('passive')) continue;
+    const d = Math.hypot((x - R.left) / k - el.offsetLeft - r, (y - R.top) / k - el.offsetTop - r) / r * b.bias;
     if (d < bd) { bd = d; best = b; }
   }
   return best;
 }
+function padPick(x, y) {   // BOMB with empty hands leaves its ground to SNARE and SHOE, but not in the moment after a throw
+  const b = padNear(x, y, PADBTN); if (!b || b.el !== elBomb || G.player && G.player.bomb || performance.now() - elBomb.at <= 400) return b;
+  const R = padEl.getBoundingClientRect(), k = R.width / padEl.offsetWidth || 1, r = elBomb.offsetWidth / 2; if (Math.hypot((x - R.left) / k - elBomb.offsetLeft - r, (y - R.top) / k - elBomb.offsetTop - r) <= r) return b;   // on its own painted circle it stays BOMB: a thumb that comes a moment before the bomb, or just after losing it, may not throw the net
+  return padNear(x, y, PADBTN.filter(q => q.el === elSnare || q.el === elShoe));
+}
 padEl.addEventListener('pointerdown', e => {
-  e.preventDefault(); initAudio();
+  e.preventDefault(); initAudio(); if (e.button) return; if (e.pointerType === 'touch') FRESH.pad.push([e.pointerId, e.timeStamp]);
   const b = padPick(e.clientX, e.clientY); if (!b) return;
   padHeld.set(e.pointerId, b); b.el.classList.add('down');
   try { padEl.setPointerCapture(e.pointerId); } catch (err) {}
-  if (G.mode === 'play') b.onDown(e);
+  if (G.mode === 'play') { wayBack(); b.onDown(e); }
 });
 function padUp(e) {
   initAudio();   // a phone may only let sound start again on the lift of a finger
   const b = padHeld.get(e.pointerId); if (!b) return;
-  padHeld.delete(e.pointerId); b.el.classList.remove('down'); if (b.onUp) b.onUp(e);
+  padHeld.delete(e.pointerId); for (const q of padHeld.values()) if (q === b) return;   // another finger is still on it
+  b.el.classList.remove('down'); if (b.onUp) b.onUp(e);
 }
+padEl.addEventListener('touchstart', e => { const now = freshNow(e, 'pad'); if (padHeld.size && newAlone(e)) for (const id of [...padHeld.keys()]) if (!now.includes(id)) padUp({ pointerId: id, timeStamp: e.timeStamp }); }, { passive: true });
+padEl.addEventListener('pointermove', e => {
+  const a = OPT.slide && padHeld.get(e.pointerId); if (!a || a.el !== elStrike && a.el !== elSnare || G.mode !== 'play' || G.paused) return; const b = padPick(e.clientX, e.clientY); if (!b || b === a || b.el !== elStrike && b.el !== elSnare) return;
+  const r = b.el.getBoundingClientRect(); if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > r.width / 2) return; padUp(e); padHeld.set(e.pointerId, b); b.el.classList.add('down'); b.onDown(e);
+});
 padEl.addEventListener('pointerup', padUp); padEl.addEventListener('pointercancel', padUp);
 const elStrike = bindBtn('bStrike', () => { press('strike'); held.strike = true; }, () => { held.strike = false; });
 const elSnare  = bindBtn('bSnare',  () => press('net'));
 bindBtn('bJump', e => jumpEdge(true, e), e => jumpEdge(false, e));
 const elShoe = bindBtn('bShoe', () => press('shoe'));
-const elBomb = bindBtn('bBomb', () => press('bomb'));   // lit only while a bomb is in hand; its place on the pad never changes
+const elBomb = bindBtn('bBomb', () => { if (G.player.bomb) elBomb.at = performance.now(); press('bomb'); }); elBomb.at = -1e9;   // lit only while a bomb is in hand; its place on the pad never changes
 document.getElementById('play').addEventListener('click', () => { initAudio(); if (guideS.seen) openWho(); else openGuide(openWho); });   // first launch: the short how-to-play comes first
-document.getElementById('again').addEventListener('click', () => { if (endLocked()) return; initAudio(); startRound(); });
+document.getElementById('again').addEventListener('click', () => { if (endLocked()) return; initAudio(); playNext(); });
+
+/* ---------- controller ---------- PAD
+   Buttons go by their place, never by a letter: bottom JUMP, left STRIKE, top or left shoulder SNARE, right BOMB, right shoulder SHOE, start PAUSE. The pad knocks on the doors the thumbs and keys use
+   (press, jumpEdge, readPad), so the round, the packet and the online game know nothing of it. Until a pad has shown itself nothing here runs. */
+const OPT = { side: 'right', size: 'normal', see: 'off', slide: false, buzz: null, shake: 'full', swap: null, rumble: null }, OPT0 = { ...OPT };   // the player's settings, kept between visits (the sheet that shows them: OPTS). Every default is how the game always was. buzz, rumble: null, as long as nobody has chosen: they follow SOUND. swap: is what the browser calls bottom and right (left and top) the other way round? null: guess from the pad's name
+try { Object.assign(OPT, JSON.parse(localStorage.getItem('sandglass.opts') || '{}')); } catch (e) {}
+const optKeep = (k, v) => { OPT[k] = v; try { localStorage.setItem('sandglass.opts', JSON.stringify(OPT)); } catch (e) {} };
+const FINE = (() => { try { return !matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();   // a mouse, no fingers
+let MODE = FINE ? 'keys' : 'touch';   // 'touch', 'pad' or 'keys': how the player steers, by the last thing done on purpose
+function setMode(m) {
+  if (MODE === m) return; const pad = m === 'pad' || MODE === 'pad'; MODE = m; if (!pad) return; if (m === 'pad' && !padEl.querySelector('.padKey')) for (const [id, k] of [['bSnare', 'net'], ['bBomb', 'bomb'], ['bShoe', 'shoe'], ['bJump', 'jump'], ['bStrike', 'strike']]) guideEl(id).after(padKey(k));   // the strip: beside each button the pad's own
+  document.body.classList.toggle('byPad', m === 'pad'); padSay(); GP.lockAt = 0;
+  if (guideEl('guide').classList.contains('show')) guideStep(guideS.i);   // the lesson on the screen speaks of what is in the player's hands
+}
+const PB = { jump: 1, bomb: 1 << 1, strike: 1 << 2, net: 1 << 3 | 1 << 4 | 1 << 6, shoe: 1 << 5 | 1 << 7 | 1 << 11, pause: 1 << 8 | 1 << 9, up: 1 << 12, down: 1 << 13, left: 1 << 14, right: 1 << 15 };
+const STICK = { in: 0.2, out: 0.92, full: 0.7, lean: 0.45, rest: 0.3, meant: 0.5 };   // noise inside `in` is nothing, `out` and beyond is all the way, `full` of the way is already full speed. rest: let go. meant: pushed on purpose
+// at: the slot of the pad in charge. seen: what is down, slot by slot. mask, stuck: buttons and stick that were held when a pad, a screen or the window changed: they count for nothing until they have been let go once
+const GP = { on: false, live: false, at: -1, seen: [], was: 0, mask: 0, stuck: false, fresh: true, far: false, play: false, x: 0, y: 0, mx: 0, up: false, down: false, strike: false, jump: false, stamp: { timeStamp: 0 }, guess: false, motor: null, force: 0, till: 0, lost: false, t: 0, said: 0, saidAt: 0, hit: 0, look: 0, dir: 0, rep: 0, lock: null, lockAt: 0, touch: -1, after: '', quiet: 0, bad: 0, box: document.getElementById('pauseBox').classList };
+function padBits(g, was) {   // a trigger that slides goes down at 0.3 and comes up at 0.2; a plain button is what it says. The home button (16) belongs to the system
+  let m = 0; const l = g.buttons, n = Math.min(l.length, 16); for (let i = 0; i < n; i++) { const b = l[i], v = b.value; if (v > 0 && v < 1 ? v > (was >> i & 1 ? 0.2 : 0.3) : b.pressed) m |= 1 << i; } return m;
+}
+function padRest() { GP.x = GP.y = GP.mx = 0; GP.up = GP.down = GP.strike = false; GP.fresh = true; if (GP.lost) { GP.lost = false; padSay(); } }   // from dropInput(): nothing stays held
+function padFeed(now) { try { padLook(now); } catch (e) { padRest(); if (++GP.bad >= 5) { GP.live = false; console.warn('controller: ' + (e && e.stack || e)); } } }   // once a picture, before its steps. Whatever is wrong with a pad costs the pad, not the game: after the fifth time nobody asks it again until it is plugged in anew
+function padLook(now) {
+  const list = navigator.getGamepads(), fresh = GP.fresh; let g = null, took = 0, from = -1;   // took: the new press with which another pad has just taken over, from: whose place it took
+  for (let i = 0; i < list.length; i++) {   // whoever pressed a button last is in charge. Pads are never added up. Some systems list one controller twice (a remapper beside the real one): what the pad in charge has down, or has pressed in the last quarter of a second, is an echo and takes nothing over
+    const q = list[i]; if (!q || !q.connected) continue; const k = q.index, was = GP.seen[k] | 0, b = padBits(q, was), news = b & ~was; GP.seen[k] = b; if (!news) continue; if (now - GP.saidAt > 250) GP.said = 0;
+    if (k !== GP.at) { if (!(news & ~(GP.at < 0 ? 0 : GP.seen[GP.at] | GP.said))) continue; from = GP.at; padTake(q); took = news; GP.said = 0; } GP.said |= news; GP.saidAt = now;
+  }
+  for (let i = 0; i < list.length; i++) if (list[i] && list[i].connected && list[i].index === GP.at) g = list[i];
+  if (!g) { if (GP.at >= 0) GP.seen[GP.at] = GP.said = 0; if (GP.was || GP.mx || GP.up || GP.down) { padRest(); GP.was = 0; if (GP.jump) padJump(false, now); } return; }   // gone without a word: let go of everything. The word (gamepaddisconnected) does the rest
+  const face = m => (OPT.swap === null ? GP.guess : OPT.swap) ? m & ~15 | (m & 5) << 1 | (m & 10) >> 1 : m, raw = face(GP.seen[GP.at]);
+  const ax = +g.axes[0] || 0, ay = +g.axes[1] || 0, far = Math.hypot(ax, ay), play = G.mode === 'play' && !G.paused && !GP.box.contains('show');   // online the panel is up while the round goes on
+  GP.motor = g.vibrationActuator || null;
+  if (fresh || took || play !== GP.play) {   // the press with which another pad takes over counts, and what both hold goes on: an echo that comes a moment early may not stop a run
+    const same = took && from >= 0 && !fresh && play === GP.play, o = same && [...list].find(q => q && q.index === from); GP.mask = took && !fresh && play === GP.play ? raw & ~face(took | (same ? GP.seen[from] : 0)) : raw; GP.stuck = far > STICK.rest && !(o && Math.hypot(o.axes[0] || 0, o.axes[1] || 0) > STICK.rest);
+    if (play && !GP.play) UI.focus(null); GP.play = play; GP.fresh = false;
+  }
+  GP.mask = now < GP.quiet ? raw : GP.mask & raw; if (far < STICK.rest) GP.stuck = false;
+  const bits = raw & ~GP.mask, went = bits & ~GP.was, k = GP.stuck || far <= STICK.in ? 0 : Math.min(1, (far - STICK.in) / (STICK.out - STICK.in)) / far, x = GP.x = ax * k, y = GP.y = ay * k, push = !GP.stuck && far > STICK.meant;   // a round dead zone, the rest of the travel stretched over 0 to 1
+  GP.was = bits; const woke = (went || push && !GP.far) && MODE !== 'pad'; GP.far = push; if (went || push) GP.t = now; if (woke) setMode('pad'); if (went) initAudio();
+  if (now > GP.lockAt) { GP.lockAt = now + 1000; padAwake(now); }
+  if (GP.jump && !(bits & PB.jump)) padJump(false, now);
+  if (!play || MODE !== 'pad') { GP.mx = 0; GP.up = GP.down = GP.strike = false; if (!play) padMenu(now, bits, went, woke); return; }   // not in hand: a worn stick that rests a little to one side may not steer for somebody who plays by touch
+  GP.mx = bits & (PB.left | PB.right) ? (bits & PB.right ? 1 : 0) - (bits & PB.left ? 1 : 0) : clamp(x / STICK.full, -1, 1);
+  const lean = GP.up || GP.down ? Math.abs(y) > STICK.lean - 0.1 && Math.abs(y) > Math.abs(x) * 0.8 : Math.abs(y) > STICK.lean && Math.abs(y) > Math.abs(x) * 1.15;   // a little harder to enter than to stay: the corner between running and UP must not flicker at a gate
+  GP.up = !!(bits & PB.up) || lean && y < 0; GP.down = !!(bits & PB.down) || lean && y > 0; GP.strike = !!(bits & PB.strike);
+  if (!went) return;
+  if (went & PB.pause) { pauseRound(); return; }
+  if (went & PB.jump) padJump(true, now);
+  if (went & PB.strike) press('strike'); if (went & PB.net) press('net'); if (went & PB.shoe) press('shoe'); if (went & PB.bomb) press('bomb');
+}
+function padJump(down, now) { GP.jump = down; GP.stamp.timeStamp = now; jumpEdge(down, GP.stamp); }
+function padTake(g) {   // Safari hands over the printed letters of a B-A-Y-X pad, Chrome its places: the ending is Safari's own
+  GP.at = g.index; GP.guess = g.mapping === 'standard' && /extended gamepad\s*$/i.test(g.id) && /pro controller|joy-?con|nintendo/i.test(g.id); GP.fresh = true;
+}
+function padHere(e) {   // the press that wakes a pad does nothing else. On an iPhone this is the one moment in which a pad may start the sound, hence padListen() at the end of feelOn()
+  const g = e.gamepad, meant = Math.hypot(g.axes[0] || 0, g.axes[1] || 0) > STICK.meant || padBits(g, 0); GP.live = true; GP.bad = 0; if (GP.at < 0 || meant) padTake(g); GP.seen[g.index] = padBits(g, 0);
+  if (GP.lost) { GP.lost = false; padSay(); } initAudio(); GP.quiet = performance.now() + 150; if (meant) { GP.t = performance.now(); setMode('pad'); }   // quiet: the news of the pad may come a picture before the press itself
+}
+function padGone(e) {
+  const k = e.gamepad.index; GP.seen[k] = 0; let l = []; try { l = navigator.getGamepads(); } catch (q) {} GP.live = false; for (const g of l) if (g && g.connected && g.index !== k) GP.live = true;
+  if (k !== GP.at) return; GP.at = -1; GP.was = 0; GP.motor = null; padRest(); if (GP.jump) padJump(false, performance.now()); if (MODE !== 'pad') return;   // a pad that falls asleep beside a player who steers by touch is nobody's business
+  setMode(FINE ? 'keys' : 'touch'); padAwake(0); if (G.mode !== 'play') return;
+  if (inRoom()) { setBanner('Controller lost. Tap to play on.', 2.4); return; }   // online the sand does not wait
+  pauseRound(); GP.lost = true; padSay();
+}
+function padListen() { if (GP.on || !navigator.getGamepads) return; GP.on = true; addEventListener('gamepadconnected', padHere); addEventListener('gamepaddisconnected', padGone); }
+// the screen stays awake while a pad plays: nobody touches it. Online the lobby sees to it
+async function padAwake(now) {
+  const want = MODE === 'pad' && GP.live && !document.hidden && !inRoom() && (G.mode === 'play' && !G.paused || now - GP.t < 120000);
+  try { if (want && !GP.lock) { GP.lock = 1; const w = GP.lock = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (GP.lock === w) GP.lock = null; }); } else if (!want && GP.lock && GP.lock.release) GP.lock.release(); } catch (e) { GP.lock = null; }
+}
+function padBuzz(p) {   // what impact.js would give the phone's motor. While a pad is in hand it goes to the pad's two, or nowhere
+  if (MODE !== 'pad') return phoneBuzz(p);
+  const a = GP.motor, P = SandImpact.POWER, now = performance.now(); if (!optsNow('rumble') || !a || !a.playEffect || a.effects && !a.effects.includes('dual-rumble')) return false;
+  let ms, weak, strong; const top = Array.isArray(p) ? Math.max(...p.filter((_, i) => !(i % 2))) : p;   // every second number is a pause
+  if (p === P.blast.buzz) [ms, weak, strong] = [260, 0.6, 1]; else if (p === P.hurt.buzz) [ms, weak, strong] = [140, 0, 0.6]; else if (Array.isArray(p)) [ms, weak, strong] = [Math.min(200, 60 + p.reduce((m, v) => m + v, 0)), 0.4, top < 20 ? 0 : Math.min(0.5, top / 100)]; else [ms, weak, strong] = top >= 20 ? [90, 0, 0.4] : top >= 9 ? [60, 0.3, 0] : [40, 0.15, 0];
+  const force = weak + 2 * strong; if (now < GP.till && force < GP.force) return false; GP.till = now + ms; GP.force = force;   // a small one never cuts a big one short
+  try { const q = a.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {}); } catch (e) {} return true;
+}
+/* ---------- the last thing done on purpose decides who steers ---------- */
+addEventListener('pointerdown', e => {
+  const m = e.pointerType === 'mouse' ? 'keys' : 'touch'; if (MODE !== 'pad') { setMode(m); return; }
+  if (G.mode === 'play' && !G.paused && (e.target === cv || padEl.contains(e.target))) { GP.touch = e.pointerId; e.stopPropagation(); initAudio(); setMode(m); }   // the first touch in a round played by pad only brings the thumbs' buttons back: they were not there to be aimed at
+  else GP.after = m;   // in a menu it presses what it touches, and the lines of text change once it has: nothing moves from under the finger
+}, true);
+for (const k of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(k, e => {
+  if (GP.after && k !== 'pointermove') { const m = GP.after; GP.after = ''; setTimeout(() => setMode(m), 60); }
+  if (e.pointerId !== GP.touch) return; e.stopPropagation(); if (k !== 'pointermove') { GP.touch = -1; initAudio(); }   // nor does that finger become the stick
+}, true);
+addEventListener('keydown', e => { if (!e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && e.target.tagName !== 'INPUT' && /^(Key[WASDEJKLIP]|Arrow\w+|Space|ShiftLeft|Enter|Tab|Escape)$/.test(e.code)) setMode('keys'); }, true);
+
+/* ---------- the open screen, for whoever has no finger on it: pad now, keys next ----------
+   UI.top(): the screen in front, or null. UI.main(), UI.back(): its main button and its way out, or null: elements, to be clicked. UI.focus(el): puts the ring there. */
+const UI = {
+  el: null, at: '', was: null, memo: {},
+  top() { if (document.body.classList.contains('loading') || LOAD.on) return null; const l = document.querySelectorAll('.overlay.show'); return l.length ? l[l.length - 1] : null; },
+  main(r = UI.top(), any) {   // any: also while the results screen is still locked
+    if (!r) return null; if (r.id === 'net') return r.querySelector('.card > .go:not(.alt)') || (r.firstElementChild.dataset.on === 'dial' ? null : r.querySelector('.card > .go'));   // INVITE is a .go too, further in
+    if (r.id === 'end' && endLocked() && !any) return null; return guideEl({ menu: 'play', guide: 'guideNext', who: 'whoGo', gear: 'start', where: 'whereGo', end: 'again', pauseBox: 'resume', opts: 'optsGo', install: 'installClose' }[r.id]);
+  },
+  back(r = UI.top()) {
+    if (!r || r.id === 'menu') return null; if (r.id === 'net') return r.querySelector('.menusBack') || [...r.querySelectorAll('.card > .go')].pop() || null;   // knocking: CANCEL. No answer: BACK
+    if (r.id === 'end' && endLocked()) return null; return guideEl({ guide: guideEl('guideSkip').hidden ? 'guideNext' : 'guideSkip', who: 'whoBack', gear: 'gearBack', where: 'whereBack', end: 'toMenu', pauseBox: 'resume', opts: 'optsBack', install: 'installClose' }[r.id]);
+  },
+  list: r => [...r.querySelectorAll('button, input')].filter(e => !e.disabled && !e.classList.contains('menusCue') && !e.closest('[hidden]') && e.getClientRects().length),   // not the WEAPON cue: it only scrolls, and the ring does that itself
+  name: e => e.getAttribute('aria-label') || e.textContent.trim(),
+  first: r => r.querySelector('.tile[aria-pressed="true"], .optsSeg [aria-pressed="true"]') || UI.main(r, true) || UI.list(r).find(e => !e.classList.contains('menusBack')) || UI.list(r)[0] || null,
+  focus(el) {
+    for (const e of document.querySelectorAll('.padOn')) e.classList.remove('padOn'); const old = UI.el; UI.el = el || null;
+    if (!el) { if (old && old === document.activeElement) old.blur(); UI.was = null; UI.at = ''; return; }   // Space is JUMP, and must not press it again
+    el.classList.add('padOn'); if (el.type === 'text') { if (document.activeElement) document.activeElement.blur(); } else el.focus({ preventScroll: true });   // the name: the ring only. With the cursor in it a phone's keyboard would open, and the lobby would stop being drawn (render)
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = el.getBoundingClientRect(), r = UI.top(); UI.was = { name: UI.name(el), main: !!r && el === UI.main(r, true), x: b.left + b.width / 2, y: b.top + b.height / 2 };
+  },
+  again(r, w) {   // the lobby builds its card anew whenever somebody comes or is ready, and the button just pressed may say something else now: its role, its words, else whoever stands where it stood
+    if (!w) return null; const l = UI.list(r), m = w.main ? UI.main(r, true) : null; if (m) return m; const s = l.find(e => UI.name(e) === w.name); if (s) return s; let best = null, bd = 1e9;
+    for (const e of l) { const b = e.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - w.x, b.top + b.height / 2 - w.y); if (d < bd) { bd = d; best = e; } } return best;
+  },
+  sync() {   // another screen, or the button is gone: where does the ring go?
+    const r = UI.top(), at = r ? r.id === 'net' ? 'net ' + r.firstElementChild.dataset.on : r.id : ''; if (!r) { if (UI.el) UI.focus(null); return null; }
+    if (at !== UI.at) { const m = UI.memo[at], from = UI.at; if (from) UI.memo[from] = { to: at, was: UI.was }; UI.at = at; UI.focus(m && from && m.to === from && UI.again(r, m.was) || UI.first(r)); }   // straight back from the next screen: where you left off
+    else if (!UI.el || !UI.el.isConnected || UI.el.disabled || !UI.el.getClientRects().length) UI.focus(UI.again(r, UI.was) || UI.first(r));
+    return r;
+  },
+  next(from, r, dx, dy) {   // the nearest button that way. Left and right stay in their row; what overlaps comes before what does not
+    const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, bs = 1e9;
+    for (const e of UI.list(r)) {
+      if (e === from || MODE !== 'pad' && e.type === 'text') continue; const b = e.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2; if ((dx ? (bx - ax) * dx : (by - ay) * dy) <= 2) continue;
+      const over = dx ? Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) : Math.min(a.right, b.right) - Math.max(a.left, b.left); if (dx && over <= 0) continue;
+      const s = Math.max(0, dx > 0 ? b.left - a.right : dx < 0 ? a.left - b.right : dy > 0 ? b.top - a.bottom : a.top - b.bottom) + Math.max(0, -over) * 2 + Math.abs(dx ? by - ay : bx - ax) * 0.15; if (s < bs - 1) { bs = s; best = e; }
+    } return best;
+  },
+  move(r, dx, dy) {
+    const el = UI.el; if (!el) return; if (dx && el.type === 'range') { el.value = +el.value + dx * 5; for (const k of ['input', 'change']) el.dispatchEvent(new Event(k, { bubbles: true })); return; }
+    const n = UI.next(el, r, dx, dy); if (n) UI.focus(n);
+  },
+  press() { const el = UI.el; if (!el) return; if (el.type === 'text') el.focus(); else if (el.matches('.tile[aria-pressed="true"]')) UI.focus(UI.main()); else el.click(); },   // what is chosen already: on to the button that goes on, so one button leads through every step
+};
+function padMenu(now, bits, went, woke) {
+  const x = bits & PB.right ? 1 : bits & PB.left ? -1 : Math.abs(GP.x) > 0.5 && Math.abs(GP.x) > Math.abs(GP.y) ? Math.sign(GP.x) : 0, y = x ? 0 : bits & PB.down ? 1 : bits & PB.up ? -1 : Math.abs(GP.y) > 0.5 ? Math.sign(GP.y) : 0, dir = x || y * 2, turn = dir !== GP.dir, go = turn ? !!dir : !!dir && now > GP.rep;
+  if (turn) GP.dir = dir; if (go) GP.rep = now + (turn ? 380 : 110); if (!went && !go && now < GP.look) return; GP.look = now + 120; if (MODE !== 'pad') return;
+  const r = UI.sync(); if (!r || woke) return;   // the first press after a touch only shows where the ring is
+  if (went & ~(PB.up | PB.down | PB.left | PB.right)) { const again = now - GP.hit < 500; GP.hit = now; if (again && r.id === 'end' && now - G.endAt < 5000) return; }   // still hammering JUMP from the round: that may not skip the results. The cross is free
+  if (go) UI.move(r, x, y); const k = went & PB.jump ? 'press' : went & PB.bomb ? 'back' : went & (r.id === 'pauseBox' ? PB.pause : 1 << 9) ? 'main' : ''; if (!k) return;
+  if (k === 'press') UI.press(); else { const b = UI[k](r); if (b) b.click(); } if (G.mode !== 'play' || GP.box.contains('show')) UI.sync();
+}
+/* ---------- the pad's buttons, drawn: four dots, one lit ---------- */
+function padKey(k) {
+  const e = document.createElement('i'); e.className = 'padKey'; e.setAttribute('aria-hidden', 'true'); const at = { jump: 2, strike: 3, net: 0, bomb: 1 }[k], P = [[12, 6.2], [17.8, 12], [12, 17.8], [6.2, 12]], tab = { shoe: 'R', net2: 'L' }[k];
+  e.innerHTML = '<svg viewBox="0 0 24 24" focusable="false">' + (tab ? '<path d="M2 19V11Q2 5 8 5H16Q22 5 22 11V19Z" fill="#2b1a33" stroke="#c9822a" stroke-width="1.6" stroke-linejoin="round"/><text x="12" y="16.400" text-anchor="middle">' + tab + '</text>'
+    : k === 'pause' ? '<rect x="1.500" y="4" width="21" height="16" rx="8" fill="#2b1a33" stroke="#c9822a" stroke-width="1.6"/><path d="M8 9h8M8 12h8M8 15h8" stroke="#ffe9a8" stroke-width="1.7" stroke-linecap="round"/>'
+    : '<circle cx="12" cy="12" r="11" fill="#2b1a33" stroke="#c9822a" stroke-width="1.6"/>' + P.map(([x, y], i) => i === at ? `<circle cx="${x}" cy="${y}" r="3.700" fill="#ffe9a8"/>` : `<circle cx="${x}" cy="${y}" r="2.200" fill="none" stroke="#c9822a" stroke-width="1.300"/>`).join('')) + '</svg>'; return e;
+}
+function padText(t) { const s = menusEl('span'); t.split(/\{(\w+)\}/).forEach((q, i) => s.append(i % 2 ? padKey(q) : q)); return s; }   // 'Snare it {net}': words with pictures in them
+const padLEGEND = ['{jump}JUMP', '{strike}STRIKE', '{net}{net2}SNARE', '{bomb}BOMB', '{shoe}SHOE', '{pause}PAUSE'];
+function padSay() {   // the small line on the title and on the pause panel. A page cannot know of a pad before one of its buttons is pressed
+  const word = GP.lost ? 'Controller lost. Reconnect it or tap to play.' : 'Controller: press any button.'; for (const id of ['padHint', 'padNote']) { const e = guideEl(id); e.textContent = ''; e.classList.toggle('padKeys', MODE === 'pad'); e.classList.toggle('lost', GP.lost); if (MODE === 'pad') for (const t of padLEGEND) { if (id === 'padNote' || t !== '{pause}PAUSE') e.append(padText(t)); } else e.append(word); }
+}
 
 // One step of a nomad steered by a person: the packet's presses become swings, throws and a stepFighter input. It reads nothing but the packet and the nomad.
 function playerInput(f, pad, dt) {
@@ -1667,7 +2242,7 @@ function gateTrip(b, t) {
   if (!g || t.plat === b.plat || b.ai.gateRest > G.clock || b.gateCd * 180 > Math.abs(b.x - g.x) + 1) return Infinity;
   return Math.abs(b.x - g.x) + Math.abs(t.x - g.to.x) + 170 * ((HOPS[g.to.plat.i][t.plat.i] || 0) + GATE.hop);
 }
-function cost(b, t) { return Math.min(ropeCost(b, t), gateTrip(b, t)); }
+function cost(b, t) { return Math.min(ropeCost(b, t), gateTrip(b, t)) + (LAND.steady && t.plat !== b.plat && b.ai.went && G.clock - b.ai.went[0] < 8 ? 420 : 0); }
 function viaGate(b, t) { return gateTrip(b, t) + GATE.edge < ropeCost(b, t) ? gateOf(b.plat) : null; }   // clearly shorter through the gate?
 // a gate this rival could step into this instant, for getting away
 function gateOut(b) { const g = b.gateCd <= 0 ? gateFor(b) : null; return g && Math.abs(b.x - g.x) <= GATE.r - 3 ? g : null; }
@@ -1738,9 +2313,9 @@ function botThink(b) {
   let best = null, bc = 620 * (b.greed || 1);
   for (const p of G.pickups) if (p.grounded && p.plat) { const c = cost(b, p) + claimed(b, p) * 150 - Math.min(120, ((p.v || 1) - 1) * 30); if (c < bc) { bc = c; best = p; } }
   if (best) { ai.mode = 'pick'; ai.target = best; return; }
-  // 2. a snare-ready scorpion, whoever weakened it, as long as the snare is back by the time we arrive
+  // 2. a snare-ready scorpion, as long as the snare is back by the time we arrive. One that somebody else has just been striking is left to him for a second and a half
   best = null; bc = 900;
-  for (const m of G.monsters) if (weakFor(b, m)) { const c = cost(b, m) + claimed(b, m) * 140; if (c < bc) { bc = c; best = m; } }
+  for (const m of G.monsters) if (weakFor(b, m) && !(m.foe && m.foe !== b && m.foeT > 2.5)) { const c = cost(b, m) + claimed(b, m) * 140; if (c < bc) { bc = c; best = m; } }
   if (best && b.snareCd < 0.9 + bc / 200) { ai.mode = 'snare'; ai.target = best; return; }
   // 3. bomb in hand: close in on the richest rival within a short trip (the leader first), for a few seconds at a time
   let rich = null;
@@ -1754,7 +2329,7 @@ function botThink(b) {
       const sc = q.jewels * (q === rich ? 1.5 : 1) - c / 90; if (sc > bs) { bs = sc; o = q; }
     }
     if (o && (ai.mode === 'bomb' || roll() < 0.35 + b.aggr * 0.6)) {
-      if (ai.mode !== 'bomb') ai.bombUntil = G.clock + 4;
+      if (LAND.steady ? G.clock - (ai.bombLast || -9) > 2 : ai.mode !== 'bomb') ai.bombUntil = G.clock + (LAND.steady ? 3 : 4); ai.bombLast = G.clock;
       if (G.clock < ai.bombUntil) { ai.mode = 'bomb'; ai.target = o; return; }
       ai.bombRest = G.clock + 8;                                      // could not get the throw: back to the hunt for a while
     }
@@ -1771,12 +2346,14 @@ function botThink(b) {
   best = null; bc = 1e9;
   for (const m of G.monsters) {
     if (weakFor(b, m)) continue;
-    const c = cost(b, m) / (1 + m.def.worth * 0.45) + (m.foe && m.foe !== b ? 170 : 0) + claimed(b, m) * 260 + crowd(b, m) * 150 + tierLoad(b, m.plat) * TIER_SHY + (m.plat.i === (b.id + ((G.clock / 30) | 0)) % 5 ? 0 : HOME_PULL) + (weakNear(m, 70) ? 420 : 0) + rollIn(0, 50);
+    const c = cost(b, m) / (1 + m.def.worth * 0.45) + (m.foe && m.foe !== b ? 170 : 0) + claimed(b, m) * 260 + crowd(b, m) * 150 + tierLoad(b, m.plat) * TIER_SHY + (m.plat.i === LAND.homes[(b.id + ((G.clock / 30) | 0)) % LAND.homes.length] ? 0 : HOME_PULL) + (weakNear(m, 70) ? 420 : 0) + rollIn(0, 50);
     if (c < bc) { bc = c; best = m; }
   }
   ai.mode = 'hunt'; ai.target = best;
 }
 
+const dropAt = (b, hop) => { if (hop.all || b.plat.start || !hop.good.length) return null; let gx = hop.good[0]; for (const x of hop.good) if (Math.abs(x - b.x) < Math.abs(gx - b.x)) gx = x; return Math.abs(gx - b.x) > 4 ? gx : null; };   // the nearest place from where a drop ends on the tier this hop leads to; null where he stands on one, and wherever any place will do
+const hurdles = b => { const ai = b.ai; ai.leapN = ai.leapOn === b.plat && G.clock - ai.leapAt < 3 ? ai.leapN + 1 : 1; ai.leapOn = b.plat; ai.leapAt = G.clock; return ai.leapN > 2; }, faceIt = (b, m) => { const ai = b.ai; ai.leapN = 0; ai.mode = 'hunt'; ai.target = m; ai.think = 2.5; ai.pushUntil = 0; return NONE; };
 function botInput(b, dt) {
   const ai = b.ai; ai.think -= dt; ai.rest -= dt;
   if (b.onRope) return CLIMB;
@@ -1795,6 +2372,7 @@ function botInput(b, dt) {
     return ai.airMx || slam ? { mx: ai.airMx, up: false, down: slam, jump: false } : NONE;
   }
   ai.airMx = 0;
+  if (LAND.steady && b.plat !== ai.on) { ai.on = b.plat; const w = ai.went || (ai.went = [-99, -99, -99, -99]); w[0] = w[1]; w[1] = w[2]; w[2] = w[3]; w[3] = G.clock; }
   if (b.aimT > 0) return { mx: 0, up: false, down: false, jump: false, face: ai.aimDir };   // winding up a throw
   // reflex: get clear of a bomb in the air. Each rival notices a given bomb late, or not at all, so some throws land.
   for (const q of G.flying) {
@@ -1840,9 +2418,14 @@ function botInput(b, dt) {
   }
   const via = t && t.plat && t.plat !== b.plat ? viaGate(b, t) : null;   // the trip is shorter through the mirage gate
   const upHop = !via && t && t.plat && t.plat !== b.plat ? NEXT[b.plat.i][t.plat.i] : null;
-  const goalX = !t || !t.plat ? null : t.plat === b.plat ? t.x : via ? via.x : upHop && upHop.up ? upHop.rope.x : null;   // where this rival is headed on its own tier
+  const goalX = !t || !t.plat ? null : t.plat === b.plat ? t.x : via ? via.x : upHop && upHop.up ? upHop.rope.x : upHop && (threat || ai.bold > G.clock) ? dropAt(b, upHop) : null;   // where this rival is headed on its own tier
+  if (ai.bold > G.clock && ai.rest <= 0 && t && t.plat && t.plat !== b.plat && !b.plat.start) {   // standing by his choice (botSteady): down, or on to the rope or the gate, whatever sits beside it
+    if (!via && upHop && !upHop.up && findLanding(b.x, b.plat.y + 1, 9999, b.plat) === P[upHop.to]) { ai.bold = 0; b.dropPlat = b.plat; b.dropT = 0.3; b.grounded = false; return NONE; }
+    if (goalX !== null) { const rx = goalX - b.x, to = sign(rx), over = !!threat && sign(threat.x - b.x) === to && Math.abs(rx) > td && td < threat.r + 26; if (Math.abs(rx) <= 7) return CLIMB; if (over) ai.airMx = to; return { mx: to, up: false, down: false, jump: over }; }
+  }
   if (threat && ai.pushUntil > G.clock) {   // already committed to pushing past
     const ahead = sign(threat.x - b.x) === ai.pushDir, go = ahead && td < threat.r + 26;
+    if (go && LAND.steady && hurdles(b)) return faceIt(b, threat);
     if (go) ai.airMx = ai.pushDir;
     return { mx: ai.pushDir, up: false, down: false, jump: go };
   }
@@ -1850,7 +2433,7 @@ function botInput(b, dt) {
     const rx = goalX - b.x, toward = sign(rx);
     if (Math.abs(rx) > 24) { ai.pushDir = toward; ai.pushUntil = G.clock + 0.4; }
     if ((upHop || via) && Math.abs(rx) <= 15) return CLIMB;                 // the rope (or the gate) is right here: up and out of reach
-    if (sign(threat.x - b.x) === toward && Math.abs(rx) > td) { const go = td < threat.r + 26; if (go) ai.airMx = toward; return { mx: toward, up: false, down: false, jump: go }; }   // run at it, hurdle at the last moment
+    if (sign(threat.x - b.x) === toward && Math.abs(rx) > td) { const go = td < threat.r + 26; if (go && LAND.steady && hurdles(b)) return faceIt(b, threat); if (go) ai.airMx = toward; return { mx: toward, up: false, down: false, jump: go }; }   // run at it, hurdle at the last moment
     if (Math.abs(rx) > 24) return { mx: toward, up: false, down: false, jump: false };   // it is behind us: keep going
   }
   if (!threat && ai.fleeUntil > G.clock) return { mx: ai.fleeDir, up: false, down: false, jump: false, face: -ai.fleeDir };   // finish the step back
@@ -1873,15 +2456,17 @@ function botInput(b, dt) {
     const hop = NEXT[b.plat.i][t.plat.i];
     if (!hop) { ai.think = 0; return NONE; }
     if (!hop.up && b.plat.start) {   // solid deck: leave by walking off the nearer edge
-      const ex = hop.rope.x < WW / 2 ? b.plat.x - 14 : b.plat.x + b.plat.w + 14;
+      const ex = hop.side < 0 ? b.plat.x - 14 : b.plat.x + b.plat.w + 14;
       return { mx: sign(ex - b.x), up: false, down: false, jump: false };
     }
     if (!hop.up) {
       const land = findLanding(b.x, b.plat.y + 1, 9999, b.plat);
+      if (land !== P[hop.to] && hop.good.length) { let gx = hop.good[0]; for (const x of hop.good) if (Math.abs(x - b.x) < Math.abs(gx - b.x)) gx = x; if (Math.abs(gx - b.x) > 4) return { mx: sign(gx - b.x), up: false, down: false, jump: false }; }   // a drop from here would end on some other tier: first to where it does not. Never so on the first map
       if (ai.dodgeUntil > G.clock) return { mx: ai.dodgeDir, up: false, down: false, jump: false };
       for (const m of G.monsters) if (m.plat === land && !isWeak(m) && Math.abs(m.x - b.x) < 70) {
         ai.dodgeDir = b.x === m.x ? 1 : sign(b.x - m.x); ai.dodgeUntil = G.clock + 0.6;      // not on top of a biter
         if ((ai.dodgeDir < 0 && b.x < 60) || (ai.dodgeDir > 0 && b.x > WW - 60)) ai.dodgeDir = -ai.dodgeDir;   // the arena wall is that way (a rival fresh out of a mirage gate stands right at it): walk over the biter instead
+        if (!hop.all && !hop.good.some(x => (x - b.x) * ai.dodgeDir > 40)) ai.dodgeDir = -ai.dodgeDir;   // no place to drop that way (never so on the first map): over the biter instead
         return { mx: ai.dodgeDir, up: false, down: false, jump: false };
       }
       b.dropPlat = b.plat; b.dropT = 0.3; b.grounded = false; return NONE;
@@ -1930,6 +2515,7 @@ function botSteady(b, inp) {
   if (d === ai.wayDir) return inp;
   if (G.clock < ai.wayLock) return { mx: 0, up: inp.up, down: inp.down, jump: inp.jump, shoe: inp.shoe, face: inp.face };
   ai.wayDir = d; ai.wayLock = G.clock + 0.2;
+  if (LAND.steady) { ai.turns = G.clock - (ai.turnAt || 0) < 1.1 ? ai.turns + 1 : 1; ai.turnAt = G.clock; if (ai.turns >= 4 && (ai.mode !== 'hunt' || ai.target && ai.target.plat !== b.plat)) { ai.turns = 0; ai.think = 1.6; ai.bold = G.clock + 1.6; } }   // not on the first arena: it keeps the rounds it had
   return inp;
 }
 
@@ -2037,6 +2623,7 @@ function settle() {   // whatever part of a step an odd frame left over is given
   const off = LOOP.grid ? LOOP.ahead % LOOP.grid : 0; if (off > 1e-5 && LOOP.grid - off > 1e-5) LOOP.ahead -= Math.min(off, 0.0004);
 }
 function advance(now) {   // as many steps as the time since the last frame asks for
+  if (GP.live) padFeed(now);   // the controller, once a picture: Training, host and guest all pass here
   const raw = clamp((now - LOOP.last) / 1000, 0, LOOP.max), gap = beat(raw); LOOP.last = now; if (LOOP.ahead < -LOOP.max) LOOP.ahead = 0;   // steps that threw are not made up for in a burst
   if (G.mode === 'play') {
     if (!G.paused) { for (LOOP.ahead -= gap; LOOP.ahead < -1e-6 && G.mode === 'play'; LOOP.ahead += STEP) { update(STEP); if (LOOP.ahead < -STEP - 1e-6) feelLook(); } settle(); }
@@ -2161,7 +2748,7 @@ function update(dt) {
     readPad();   // presses during the count do nothing, and none is saved up for GO
     if (Math.ceil(G.intro) !== G.introTick) { G.introTick = Math.ceil(G.intro); if (G.intro > 0) sfx.tick(); }
     for (const m of G.monsters) m.anim += dt;
-    if (G.intro <= 0) { if (!(G.recount && G.banner)) setBanner(MOVED.done ? 'Go! Weaken, snare, bomb!' : 'Drag to move. Weaken, snare, bomb!', 2.2); sfx.horn(); }
+    if (G.intro <= 0) { if (!(G.recount && G.banner)) setBanner(goWords(), 2.2); sfx.horn(); }
     moveCamera(dt); gearWatch(); castStep(); return;
   }
   G.clock += dt; G.time -= dt;
@@ -2173,7 +2760,7 @@ function update(dt) {
   if (G.banner && (G.banner.t -= dt) <= 0) G.banner = null;
   G.shake = Math.max(0, G.shake - dt * 30);
   G.spawnT -= dt;
-  if (G.monsters.length < 12 && G.spawnT <= 0) { spawnMonster(); G.spawnT = 0.5; }
+  if (G.monsters.length < LAND.herd && G.spawnT <= 0) { spawnMonster(); G.spawnT = 0.5; }
   if ((G.bombT -= dt) <= 0) {   // a new bomb every 10 to 14 seconds, while fewer than three lie waiting
     if (G.bombs.length < BOMB.max) { spawnBomb(); G.bombT = rollIn(BOMB.gapMin, BOMB.gapMax); } else G.bombT = 1;
   }
@@ -2331,7 +2918,7 @@ function stepWorld(dt) {
 }
 
 // The camera leans ahead of a run, ignores hops, follows a fall and eases out a little while you move. A dt of 1 or more frames the view at once (a new round, a gate).
-const CAM = { near: 1.12, far: 1, open: 1, least: 1, past: () => [30, H < 480 ? 200 : 30], look: 74, lead: 16, hop: 128, pad: 214 };   // near, far: standing still, and at a full run. least: the farthest any scene looks from (the title). past: how far the view goes beyond the arena wall, left and right (further on the right of a phone held sideways, where the buttons are). light.js sizes its pictures on these. open: the round's first count shows the whole starting deck and all four nomads, and closes in on yours as it runs out. pad: css px at the foot of an upright phone that belong to the buttons, which reach 196 px up; the floor line always stays above them
+const CAM = { near: 1.12, far: 1, open: 1, least: 1, past: () => { const far = H < 480 ? 200 : 30; return SIDE.left ? [far, 30] : [30, far]; }, look: 74, lead: 16, hop: 128, pad: 214 };   // near, far: standing still, and at a full run. least: the farthest any scene looks from (the title). past: how far the view goes beyond the arena wall, left and right (further on the right of a phone held sideways, where the buttons are). light.js sizes its pictures on these. open: the round's first count shows the whole starting deck and all four nomads, and closes in on yours as it runs out. pad: css px at the foot of an upright phone that belong to the buttons, which reach 196 px up; the floor line always stays above them
 const CALM = { on: false };   // reduced motion: no zooming and no shaking
 try { const mq = matchMedia('(prefers-reduced-motion: reduce)'); CALM.on = mq.matches; if (mq.addEventListener) mq.addEventListener('change', e => { CALM.on = e.matches; }); } catch (e) {}
 function damp(o, k, vk, goal, time, dt) {   // a spring that arrives without overshooting
@@ -2354,8 +2941,8 @@ function moveCamera(dt) {
   if (open) c.zoom = CAM.near + (CALM.on ? 0 : (CAM.open - CAM.near) * open);
   else if (!cut) c.zoom += (CAM.near + (CAM.far - CAM.near) * (CALM.on ? 0 : clamp(Math.abs(f.vx) / MOVE.speed * 0.6 + (fall ? 0.5 : 0), 0, 1)) - c.zoom) * Math.min(1, dt * 1.7);
   const z = BASE * c.zoom, vw = W / z / 2, vh = H / z / 2, tall = H > W, vb = tall ? GROUND + CAM.pad / z : VIEW_BOTTOM, [past, wall] = CAM.past();   // the view goes this far past the arena wall, as in the lab: a nomad with its back to the pillar is whole, not cut by the edge of the screen (further on the right of a phone held sideways, where the buttons are)
-  const tx = 2 * vw < WW ? clamp(f.x + c.look + (P[5].x + P[5].w / 2 - f.x - c.look) * open, vw - past, WW - vw + wall) : WW / 2, ay = c.anchor - 70 + down;
-  const lo = (open ? P[5].y - (P[5].y - FRAME_TOP) * CAM.near / c.zoom : Math.min(FRAME_TOP, f.y - 110)) + vh, hi = vb - vh, ty = lo < hi ? clamp(ay, lo, hi) : Math.max((FRAME_TOP + VIEW_BOTTOM) / 2, tall ? GROUND - (H / 2 - CAM.pad) / z : 0);
+  const tx = 2 * vw < WW ? clamp(f.x + c.look + (DECK.x + DECK.w / 2 - f.x - c.look) * open, vw - past, WW - vw + wall) : WW / 2, ay = c.anchor - 70 + down;
+  const lo = (open ? DECK.y - (DECK.y - FRAME_TOP) * CAM.near / c.zoom : Math.min(FRAME_TOP, f.y - 110)) + vh, hi = vb - vh, ty = lo < hi ? clamp(ay, lo, hi) : Math.max((FRAME_TOP + VIEW_BOTTOM) / 2, tall ? GROUND - (H / 2 - CAM.pad) / z : 0);
   if (open && !cut) { c.x = tx; c.y = ty; c.vx = c.vy = 0; }
   else if (cut) { c.x = tx; c.y = ty; c.wx = c.x; c.wy = c.y; c.wz = c.zoom; }        // nothing in between is drawn
   else {
@@ -2387,12 +2974,12 @@ function endRound() {
   try { best = +localStorage.getItem('sandglass.best') || 0; if (mine > best) localStorage.setItem('sandglass.best', mine); } catch (e) {}
   const titles = ['<em>Champion</em> of the sands!', 'So close. Second place.', 'Third. On the podium.', 'Fourth. The crowd shrugs.', 'Fifth. Keep swinging.', 'Last. Dust yourself off.'];
   document.getElementById('endTitle').innerHTML = place === 1 && places.indexOf(1) !== places.lastIndexOf(1) ? 'A <em>shared</em> win!' : titles[place - 1];
-  document.getElementById('endTag').textContent = 'You banked ' + mine + (mine === 1 ? ' jewel' : ' jewels') +
-    (mine > best && best > 0 ? ', a new personal best.' : best > mine ? '. Your best is ' + best + '.' : '.') + (tie ? ' ' + tie : '');
+  STORY.honours = storyHonours(); document.getElementById('endTag').textContent = storyTag(mine, best, tie); storyFacts();
   const ol = document.getElementById('board'); ol.textContent = '';
   menusResult(ol, order, place, places);
   const at = G.endAt; setTimeout(() => { if (G.mode === 'end' && G.endAt === at) document.getElementById('end').classList.add('show'); }, END.still);
   if (place === 1) sfx.capture(); else sfx.horn();
+  whereOver();
 }
 
 /* =========================================================
@@ -2733,12 +3320,12 @@ function bombDrawLying(b) {
 }
 function bombDrawFlying(b) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  if (b.land) {   // where it will come down, and how far the blast will reach
+  const e = bombEnds(b); if (b.land || e.who) {   // where it will burst, and how far the blast will reach
     const k = 0.75 + 0.25 * Math.sin(G.clock * 22);
     ctx.globalAlpha = 0.8; ctx.setLineDash([8, 6]); ctx.lineCap = 'butt';
-    ctx.beginPath(); ctx.ellipse(b.lx, b.ly + 1, b.R * 0.96, b.R * 0.2, 0, 0, TAU); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(36,20,38,.6)'; ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#ff8a5c'; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(e.x, e.y + 1, b.R * 0.96, b.R * 0.2, 0, 0, TAU); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(36,20,38,.6)'; ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#ff8a5c'; ctx.stroke();
     ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.globalAlpha = 0.9 * k;
-    ctx.fillStyle = '#ff5a3c'; ctx.beginPath(); ctx.ellipse(b.lx, b.ly + 1, 9 * k, 3 * k, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#ff5a3c'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 1, 9 * k, 3 * k, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
   }
   const d = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / d, uy = b.vy / d;
   ctx.fillStyle = 'rgba(255,179,138,.5)'; ctx.beginPath(); ctx.moveTo(b.x - uy * 7, b.y + ux * 7); ctx.lineTo(b.x + uy * 7, b.y - ux * 7); ctx.lineTo(b.x - ux * 40, b.y - uy * 40); ctx.closePath(); ctx.fill();
@@ -2750,10 +3337,11 @@ function bombDrawAim(f) {   // you, with a bomb in hand: a dotted line shows the
   const pts = bombDrawAim.pts; pts.length = 0;
   const bd = f.want || f.dir, at = bombPath(f.x + bd * 16, f.y - 40, bd * BOMB.vx, BOMB.vy, BOMB.fuse, pts);   // the same way throwBomb will send it
   const ph = (G.clock * 2.2) % 1;
-  for (let i = 2; i < pts.length; i += 2) {
-    const k = (i / 2 + ph) % 2 < 1 ? 3.1 : 2.2;
-    ctx.globalAlpha = 0.8; ctx.fillStyle = fxINK; ctx.beginPath(); ctx.arc(pts[i], pts[i + 1], k + 1.3, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(pts[i], pts[i + 1], k, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 0.8;
+  for (let rim = 1.3; rim >= 0; rim -= 1.3) {
+    ctx.fillStyle = rim ? fxINK : '#ffe9a8'; ctx.beginPath();
+    for (let i = 2; i < pts.length; i += 2) { const k = ((i / 2 + ph) % 2 < 1 ? 3.1 : 2.2) + rim; ctx.moveTo(pts[i] + k, pts[i + 1]); ctx.arc(pts[i], pts[i + 1], k, 0, TAU); }
+    ctx.fill();
   }
   ctx.globalAlpha = 0.75; ctx.setLineDash([6, 6]); ctx.lineCap = 'butt';
   ctx.beginPath(); if (at.land) ctx.ellipse(at.x, at.y + 1, BOMB.R * 0.96, BOMB.R * 0.2, 0, 0, TAU); else ctx.arc(at.x, at.y, 14, 0, TAU);
@@ -2819,10 +3407,6 @@ function envTile(img, shift, y, tw, th, pad) {   // repeats a strip across the s
   for (let x = -o; x < W; x += tw) ctx.drawImage(img, Math.round(x * DPR) / DPR, y, tw + pad, th);
 }
 const envMOTES = Array.from({ length: 24 }, (_, i) => ({ u: (i * 0.6180339) % 1, v: (i * 0.3819660 + 0.13) % 1, s: 1.1 + (i * 7 % 5) * 0.3, sp: 0.5 + (i * 3 % 7) * 0.13, ph: i * 2.4, front: i % 3 === 0 }));
-const envTRICKLES = [
-  { x: 250, y0: 676, y1: 820 }, { x: 930, y0: 676, y1: 820 }, { x: 170, y0: 856, y1: GROUND }, { x: 1010, y0: 856, y1: GROUND },
-  { x: 600, y0: 506, y1: GROUND, main: true },   // the deck's spout: the sandglass never stops running
-];
 
 /* ---------- backdrop sprites ---------- */
 function dunes(L, hgt, amp, n, ph, top, bottom, lit, extra) {   // one tileable dune range with moonlit lee slopes
@@ -3124,7 +3708,7 @@ function envDrawChain(len) {   // 12 wide
 }
 function envDrawTier(p) {   // origin at the slab's top-left corner
   const w = p.w, S = envST, B = envBR, rnd = envRng(31 + p.i * 977), deck = !!p.start;
-  const att = deck ? 0 : p.x === 0 ? -1 : 1;   // which end is built into a pillar
+  const att = wallOf(p);   // which end is built into a pillar
   const ropes = ROPES.filter(r => r.top === p).map(r => r.x - p.x);
   const near = (x, d) => ropes.some(rx => Math.abs(rx - x) < d);
   const ux0 = att < 0 ? 0 : 12, ux1 = att > 0 ? w : w - 12;
@@ -3312,7 +3896,8 @@ function envDusk(c, k, tint, hue, top, foot, lip) {
   x.restore();
 }
 const envPix = (c, x, y) => { const d = c.getContext('2d').getImageData(Math.floor(x * c.width), Math.min(c.height - 1, Math.floor(y * c.height)), 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; };
-function envBuild() {
+function envBuild() { if (ENV.key === envKey()) return; const k = LAND.k; useMap(0); try { envPaint(); } finally { useMap(k); } }
+function envPaint() {
   const key = envKey();
   if (ENV.key === key) return;
   const E = ENV; E.key = key;
@@ -3348,7 +3933,7 @@ function envBuild() {
   E.rope = envCanvas(20, E.ropeLen + 6, kw, () => envDrawRope(E.ropeLen));
   E.chainLen = 480;
   E.chain = envCanvas(12, E.chainLen, kw, () => envDrawChain(E.chainLen));
-  E.tiers = P.map(p => p.ground ? null : envCanvas(p.w + 52, 118, kw, () => { ctx.translate(26, 14); envDrawTier(p); }));
+  E.tiers = new WeakMap(); E.legs = {};
   E.props = {};
   for (const kind of ['cactus', 'pot', 'lamp', 'rubble']) E.props[kind] = envCanvas(60, 70, kw * 1.3, () => { ctx.translate(30, 63); envDrawPropArt(kind); });
   E.gate = envCanvas(72, 100, kw * 1.3, () => { ctx.translate(36, 90); envDrawGate(); });
@@ -3357,7 +3942,7 @@ function envBuild() {
   envDusk(E.mon, k, 0.9, '#cc9444', '#c09468', '#e0b27c'); E.dunes.forEach((c, i) => envDusk(c, k, 0.95, '#cc8a34', ['#ffe0b0', '#f4cc98', '#e2b47e'][i], ['#e8b886', '#d29e6c', '#b88456'][i]));
   envDusk(E.wall, k, 0.94, '#c07c30', '#d8a878', '#5e4028'); E.foot = envPix(E.wall, 0.5, 1); envDusk(E.floor, kf, 0.8, '#b06e34', '#9a6e4c', '#2c1a14', [4, 10]); E.under = envPix(E.floor, 0.5, 1); E.side = envPix(E.floor, 0.002, 0.4);
   for (const c of E.pil) envDusk(c, kw, 0.85, '#8a5830', '#4e382c', '#33221a'); envDusk(E.rope, kw, 0.5, '#b0743c', '#8c6a4e', '#74543c'); envDusk(E.chain, kw, 0.5, '#b0743c', '#7a5a44', '#90684a');
-  for (const c of E.tiers) if (c) envDusk(c, kw, 0.8, '#a06a38', '#543c2e', '#20130e', [14, 8]); for (const q in E.props) envDusk(E.props[q], kw * 1.3, 0.45, '#b0703a', '#8c6c54', '#5c4030'); envDusk(E.gate, kw * 1.3, 0, '#000', '#c8b0a8', '#a08478');
+  for (const p of P) if (!p.ground) tierPic(p); for (const q in E.props) envDusk(E.props[q], kw * 1.3, 0.45, '#b0703a', '#8c6c54', '#5c4030'); envDusk(E.gate, kw * 1.3, 0, '#000', '#c8b0a8', '#a08478');
 }
 
 /* ---------- backdrop: dusk sky, moons, the horizon sandglass, dunes, arcade wall ---------- */
@@ -3543,6 +4128,32 @@ function drawPlaque(x, y, t0, text, down) {   // a brass plaque with an arrow, i
   ctx.restore();
 }
 
+/* ---------- what holds up a tier that touches no wall ---------- */
+// By the theme of the map: [what, x, the tier it carries (y), what it stands on (y)]. A chain hangs from above instead. All of it is dark and upright, and never has a lit edge that looks like a place to stand. light.js puts the same drawings on its sheet
+const LEGS = {
+  dial: [['pier', 236, 820], ['pier', 964, 820], ['post', 492, 640], ['post', 708, 640], ['chain', 124, 640], ['chain', 1076, 640]],
+  quarry: [['beam', 132, 820], ['beam', 340, 820], ['beam', 264, 640], ['beam', 862, 640], ['beam', 300, 460], ['chain', 64, 460]],
+}, LEG = { pier: [64, 186], post: [42, 186], beam: [80, 186], chain: [12, 480] };   // the size of each picture; its top centre is at x, y + 16 (a chain ends at y - 10)
+const legsNow = () => LEGS[MAPS[LAND.k].theme] || [], legAt = ([k, x, y]) => k === 'chain' ? [x - 6, y - 490] : [x - LEG[k][0] / 2, y + 16];
+function envDrawLeg(k) {   // origin: the picture's top left corner
+  const S = envST, [w, h] = LEG[k], c = w / 2, r = envRng(k === 'pier' ? 61 : k === 'post' ? 87 : 143), line = (x0, y0, x1, y1, lw, col) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+  if (k === 'chain') { envDrawChain(h); return; }
+  if (k === 'beam') {   // a squared trunk with two knees under the tier it carries, bound with iron, wedged at the foot
+    for (const d of [-1, 1]) { envPoly(S[4], [c + d * 8, 66, c + d * 34, 12, c + d * 25, 12, c + d * 8, 48]); line(c + d * 9, 60, c + d * 31, 15, 1.4, S[3]); }
+    envPoly(S[3], [c - 11, 0, c + 11, 0, c + 12, h, c - 12, h]); ctx.fillStyle = S[4]; ctx.fillRect(c - 12, 0, 7, h); ctx.fillStyle = S[2]; ctx.fillRect(c + 5, 0, 3.4, h);
+    for (let i = 0; i < 9; i++) { const x = c - 9 + r() * 18, y = r() * h, l = 24 + r() * 50; line(x, y, x + (r() - 0.5) * 3, y + l, 1.1, 'rgba(58,24,72,.5)'); } for (let i = 0; i < 3; i++) { ctx.strokeStyle = 'rgba(58,24,72,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(c - 4 + r() * 8, 30 + i * 52 + r() * 18, 3.2, 5, 0, 0, TAU); ctx.stroke(); }
+    for (const y of [74, 150]) { ctx.fillStyle = S[4]; ctx.fillRect(c - 13.5, y, 27, 7); ctx.fillStyle = S[3]; ctx.fillRect(c + 4, y + 1.5, 7, 4); } envPoly(S[4], [c - 25, h, c - 12, h - 22, c - 12, h]); envPoly(S[4], [c + 21, h, c + 12, h - 16, c + 12, h]); return;
+  }
+  // stone: a stack of drums, chipped, a little wider at the foot. The short leg is the same thing slimmer, with a waist
+  const top = k === 'pier' ? 19 : 11, foot = k === 'pier' ? 23 : 13, half = y => k === 'pier' ? top + (foot - top) * y / h : top - 2.4 * Math.sin(Math.min(1, y / h) * Math.PI) + 2 * y / h;
+  const L = [], R = []; for (let y = 0; y <= h; y += 6) { const chip = r() < 0.16 ? 2 + r() * 4 : 0; L.push(c - half(y) + (r() < 0.12 ? 2 + r() * 3 : 0), y); R.unshift(c + half(y) - chip, y); } for (let i = 0; i < R.length; i += 2) [R[i], R[i + 1]] = [R[i + 1], R[i]];
+  const right = []; for (let i = 0; i < R.length; i += 2) right.push(R[i + 1], R[i]); envPoly(S[3], [...L, ...right]); ctx.save(); ctx.clip();
+  ctx.fillStyle = S[4]; ctx.fillRect(0, 0, c - half(0) * 0.34, h); ctx.fillStyle = S[2]; ctx.fillRect(c + half(0) * 0.42, 0, half(0) * 0.26, h); for (let i = 1; i < (k === 'pier' ? 6 : 4); i++) { const u = i / (k === 'pier' ? 6 : 4) * 2 - 1, q = Math.sin(u * 1.4) / Math.sin(1.4); line(c + q * half(0), 0, c + q * half(h), h, 1.3, 'rgba(58,24,72,.42)'); }
+  for (let y = 34 + r() * 8; y < h - 8; y += (k === 'pier' ? 40 : 52) + r() * 9) { ctx.fillStyle = 'rgba(36,20,38,.62)'; ctx.fillRect(0, y, w, 2.2); if (r() < 0.6) envPoly(S[4], [c + half(y), y - 9, c + half(y) * 0.5, y + 1, c + half(y), y + 8]); } ctx.restore();
+  if (k === 'pier') { for (const d of [-1, 1]) envPoly(S[4], [c + d * top, 34, c + d * (top + 11), 14, c + d * (top + 11), 4, c + d * top, 4]); envPoly(S[4], [c - 31, h, c - 24, h - 13, c - foot + 2, h - 16, c - foot + 2, h]); envPoly(S[4], [c + 30, h, c + 26, h - 9, c + foot - 2, h - 12, c + foot - 2, h]); envGlass(c, 108, 13, 19, S[4]); } else envPoly(S[4], [c - 17, h, c - 14, h - 9, c + 14, h - 9, c + 17, h]);
+}
+function legPic(k) { const E = ENV; return E.legs[k] || (E.legs[k] = (c => { envDusk(c, E.kw, 0.8, '#6a4630', '#3a2720', '#1a0f0c', [-9, 0]); return c; })(envCanvas(LEG[k][0], LEG[k][1], E.kw, () => envDrawLeg(k)))); }   // the game's own canvas, without light.js
+function tierPic(p) { const E = ENV; let c = E.tiers.get(p); if (!c) { c = envCanvas(p.w + 52, 118, E.kw, () => { ctx.translate(26, 14); envDrawTier(p); }); envDusk(c, E.kw, 0.8, '#a06a38', '#543c2e', '#20130e', [14, 8]); E.tiers.set(p, c); } return c; }
 function drawTiers() {
   envBuild();
   const E = ENV, t = G.clock, vx = W / SCALE / 2 + 60;
@@ -3564,15 +4175,16 @@ function drawTiers() {
     }
   }
   // the deck hangs on two brass chains
-  const dk = P[5];
+  const dk = DECK;
   ctx.drawImage(E.chain, dk.x + 5.5, dk.y - 10 - E.chainLen, 12, E.chainLen); ctx.drawImage(E.chain, dk.x + dk.w - 17.5, dk.y - 10 - E.chainLen, 12, E.chainLen);
+  for (const q of legsNow()) { const [x, y] = legAt(q), [w, h] = LEG[q[0]]; if (Math.abs(q[1] - G.cam.x) < vx) ctx.drawImage(q[0] === 'chain' ? E.chain : legPic(q[0]), x, y, w, h); }
   // ropes hang behind the slabs
   for (const r of ROPES) ctx.drawImage(E.rope, r.x - 10, r.y1, 20, E.ropeLen + 6);
   // carved sandstone tiers
   for (const p of P) {
     if (p.ground) continue;
     if (p.x - G.cam.x > vx || G.cam.x - p.x - p.w > vx) continue;
-    const att = p.start ? 0 : p.x === 0 ? -1 : 1;
+    const att = wallOf(p);
     if (!p.start) for (let x = p.x + 62, i = 0; x < p.x + p.w - 40; x += 118, i++) {   // pennants, brass and muted plum
       const lx = x - p.x; if ((att < 0 && lx < 100) || (att > 0 && lx > p.w - 100) || ROPES.some(r => r.top === p && Math.abs(r.x - x) < 18)) continue;
       const sw = Math.sin(t * 2 + x * 0.02) * 2.6, y0 = p.y + 33, brass = (i + p.i) % 2 === 0;
@@ -3581,7 +4193,7 @@ function drawTiers() {
       ctx.fillStyle = brass ? '#a87238' : '#583314'; ctx.fillRect(x - 7.4, y0 + 1.6, 14.8, 2.2);
       ctx.strokeStyle = brass ? '#24120a' : '#1a0c0a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - 9, y0); ctx.lineTo(x + 9, y0); ctx.lineTo(x + sw, y0 + 25); ctx.closePath(); ctx.stroke();
     }
-    ctx.drawImage(E.tiers[p.i], p.x - 26, p.y - 14, p.w + 52, 118);
+    ctx.drawImage(tierPic(p), p.x - 26, p.y - 14, p.w + 52, 118);
     if (p.start) for (const f of [0.27, 0.73]) {   // the deck's lanterns
       const lx = p.x + p.w * f, fl = Math.sin(t * 60 + f * 9) * 0.5 + Math.sin(t * 37 + f * 5) * 0.5;
       envPoolAt(lx, p.y + 62, 46, 0.66 + fl * 0.08); envFlame(lx, p.y + 66.5, 4, t, f * 9);
@@ -5017,12 +5629,14 @@ function drawFighter(f) {
   fx.lift = (fx.lift || 0) + ((nomadsTagRow.get(f) || 0) - (fx.lift || 0)) * fx.k;
   const font = ctx.font = '800 ' + fs.toFixed(1) + 'px Nunito, system-ui, sans-serif'; ctx.textAlign = 'left';
   const num = String(f.jewels), nw = inkWidth(font, f.name), cw = inkWidth(font, num);
+  const mark = me || DEMO.busy ? 0 : tagMarks(f);   // 1: armed and close to you, 2: holds the most
   const kit = me || G.intro > 0 && !G.recount ? 0 : 35 * u;   // rivals carry a gear badge on the end of the tag: what they wear, what they swing
   const bw = f.bomb ? 17 * u : 0;   // and anyone holding a bomb shows it beside their jewel count
-  const tw = nw + cw + 44 * u + kit + bw, th = 19 * u, ly = f.y - 108 - fx.lift * 22 * u, x0 = clamp(f.x - tw / 2, 3, Math.max(3, WW - tw - 3)), y0 = ly - th / 2;   // kept inside the arena wall: a nomad at a mirage gate stands right against it
+  const lw = mark & 2 ? 12 * u : 0, tw = nw + cw + 44 * u + kit + bw + lw, th = 19 * u, ly = f.y - 108 - fx.lift * 22 * u, y0 = ly - th / 2; let x0 = clamp(f.x - tw / 2, 3, Math.max(3, WW - tw - 3));   // kept inside the arena wall: a nomad at a mirage gate stands right against it
   ctx.fillStyle = 'rgba(43,26,51,.86)'; ctx.beginPath(); ctx.roundRect(x0, y0, tw, th, th / 2); ctx.fill();
-  ctx.lineWidth = me ? 2 : 1.5; ctx.strokeStyle = me ? nomadsBrass[1] : 'rgba(201,130,42,.85)'; ctx.stroke();
+  ctx.lineWidth = me ? 2 : mark & 1 ? 2.8 : 1.5; ctx.strokeStyle = me ? nomadsBrass[1] : mark & 1 ? '#ff8a5c' : 'rgba(201,130,42,.85)'; ctx.stroke();
   ctx.strokeStyle = 'rgba(255,233,168,.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + th * 0.5, y0 + 2.2); ctx.lineTo(x0 + tw - th * 0.5, y0 + 2.2); ctx.stroke();
+  if (lw) { leadGlass(x0 + 10.5 * u, ly, u); x0 += lw; }
   ctx.beginPath(); ctx.moveTo(x0 + 10 * u, ly - 4.4 * u); ctx.lineTo(x0 + 14 * u, ly); ctx.lineTo(x0 + 10 * u, ly + 4.4 * u); ctx.lineTo(x0 + 6 * u, ly); ctx.closePath();   // cloak-colour chip
   ctx.fillStyle = f.color; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#fff4dc'; ctx.stroke();
   ctx.fillStyle = me ? nomadsBrass[0] : '#fff4dc'; ctx.fillText(f.name, x0 + 18 * u, ly + fs * 0.35);
@@ -5032,7 +5646,7 @@ function drawFighter(f) {
     ctx.fillStyle = ps > 1 ? '#fff' : me ? nomadsBrass[0] : '#fff4dc'; ctx.fillText(num, 0, fs * 0.35); ctx.restore(); ctx.textAlign = 'left';
     if (bw) { ctx.fillStyle = 'rgba(255,138,92,.34)'; ctx.beginPath(); ctx.arc(nx + cw + 9.5 * u, ly, 8 * u, 0, TAU); ctx.fill(); bombArt(nx + cw + 9.5 * u, ly + 2.2 * u, 5 * u, 1, 0); } }
   if (kit) {
-    const kx = x0 + tw - kit - 1.5 * u;
+    const kx = x0 - lw + tw - kit - 1.5 * u;
     ctx.strokeStyle = 'rgba(201,130,42,.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(kx, y0 + 3.5 * u); ctx.lineTo(kx, y0 + th - 3.5 * u); ctx.stroke();
     ctx.fillStyle = '#f1dcb4'; ctx.beginPath(); ctx.arc(kx + 10 * u, ly, 7.6 * u, 0, TAU); ctx.arc(kx + 26.5 * u, ly, 7.6 * u, 0, TAU); ctx.fill();
     ctx.drawImage(gearIco('s', f.shoe), kx + 2.6 * u, ly - 7.6 * u, 14.8 * u, 14.8 * u); ctx.drawImage(gearIco('w', f.weapon), kx + 19.1 * u, ly - 7.4 * u, 14.8 * u, 14.8 * u);
@@ -5445,7 +6059,7 @@ function gearDrawOver() {      // in front of the nomads: countdowns, grip pads,
     taken.push(o.x, o.y - 108 - ((of && of.lift) || 0) * 22 * bu, (o === G.player ? 42 : 62) * bu, 10 * bu);
   }
   for (let pass = 0; pass < 2; pass++) for (const g of S.tags) {   // yours are placed first and keep the best spot
-    const f = g.f, me = f === G.player; if (me !== !pass) continue;
+    const f = g.f, me = f === G.player; if (me !== !pass || hushed(f.x, f.y - 146)) continue;
     const age = t - g.t, fs = base * (me ? 1 : 0.88) * (1 - g.n * 0.07), u = fs / 12, nf = nomadsFx.get(f);
     const pop = fxOutBack(clamp(age / 0.18, 0, 1)), out = clamp((g.life - age) / 0.2, 0, 1), it = g.kind === 's' ? f.shoe : f.weapon;
     ctx.font = '900 ' + fs.toFixed(1) + 'px ' + HUD_T;
@@ -5481,7 +6095,7 @@ function drawWorld(back) {   // `back` lets the demo sandbox paint its own small
   (back || drawBackdrop)();
   nomadsTagRows();
   // shake as a fast decaying wobble instead of white noise: reads as a jolt, not a glitch
-  const kick = IMPACT && !DEMO.busy ? IMPACT.camera : null, sk = !kick && G.shake && !CALM.on ? G.shake * 0.5 : 0, sx = kick ? kick.x * SCALE : sk ? Math.sin(G.clock * 71) * sk + Math.sin(G.clock * 113 + 1.3) * sk * 0.35 : 0, sy = kick ? kick.y * SCALE : sk ? Math.cos(G.clock * 59 + 0.7) * sk * 0.75 : 0;   // FEEL: the kick instead of the wobble. G.shake stays in the round: the demos use it
+  const kick = IMPACT && !DEMO.busy ? IMPACT.camera : null, sk = !kick && G.shake && !CALM.on ? G.shake * 0.5 * shakeK() : 0, sx = kick ? kick.x * SCALE : sk ? Math.sin(G.clock * 71) * sk + Math.sin(G.clock * 113 + 1.3) * sk * 0.35 : 0, sy = kick ? kick.y * SCALE : sk ? Math.cos(G.clock * 59 + 0.7) * sk * 0.75 : 0;   // FEEL: the kick instead of the wobble. G.shake stays in the round: the demos use it
   ctx.save();
   ctx.translate(W / 2 + sx, H / 2 + sy); ctx.scale(SCALE, SCALE); ctx.translate(-G.cam.x, -G.cam.y);
   drawTiers();
@@ -5491,7 +6105,7 @@ function drawWorld(back) {   // `back` lets the demo sandbox paint its own small
   for (const p of G.pickups) if (Math.abs(p.x - G.cam.x) < cullX && Math.abs(p.y - G.cam.y) < cullY) fxDrawPickup(p);   // only the jewels in view are painted
   for (const b of G.bombs) if (Math.abs(b.x - G.cam.x) < cullX + 20) bombDrawLying(b);
   gearDrawUnder();
-  if (G.mode === 'play' && !(G.intro > 0)) bombDrawAim(G.player);
+  if (G.mode === 'play' && !(G.intro > 0)) bombDrawAim(G.player); bombWarn();
   for (const f of G.fighters) if (f !== G.player) drawFighter(f);
   if (G.player) drawFighter(G.player);
   for (const m of beastCast()) if (m.atkCd > 1) drawMonster(m);   // whoever bites right now comes in front of the one it bites
@@ -5504,7 +6118,8 @@ function drawWorld(back) {   // `back` lets the demo sandbox paint its own small
     if (p.gem) fxDrawFlyGem(p); else fxDrawPart(p);
   }
   ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-  for (const t of G.texts) {   // pops in with a little overshoot, drifts up, shrinks out
+  lossNow(); for (const t of G.texts) {   // pops in with a little overshoot, drifts up, shrinks out
+    if (hushed(t.x, t.y, t)) continue;
     const age = 1 - t.life, out = clamp(t.life / 0.14, 0, 1), sc = fxOutBack(clamp(age / 0.18, 0, 1)) * (0.6 + 0.4 * fxOutCubic(out));
     const plus = t.text[0] === '+', col = t.color === '#fff' ? '#fff4dc' : t.color;
     ctx.save(); ctx.translate(t.x, t.y - 34 * fxOutCubic(clamp(age / 0.85, 0, 1))); ctx.scale(sc, sc); ctx.globalAlpha = out;
@@ -5580,10 +6195,11 @@ function hudTimerSprite(label, state) {   // capsule + numerals, repainted once 
     k.beginPath(); k.roundRect(0, 0, w, h, h / 2); k.fill();
     // brass frame in hard bands
     k.save(); k.beginPath(); k.roundRect(2.6, 2.6, w - 5.2, h - 5.2, h / 2 - 2.6); k.clip();
-    k.fillStyle = '#f5b93a'; k.fillRect(0, 0, w, h);
-    k.fillStyle = '#ffe9a8'; k.fillRect(0, 0, w, 5.2);
-    k.fillStyle = '#c9822a'; k.fillRect(0, h * 0.56, w, h);
-    k.fillStyle = '#7d4a22'; k.fillRect(0, h - 5.4, w, 6);
+    const [f0, f1, f2, f3] = state === 'w' ? ['#ff8a5c', '#ffcfa6', '#d9532e', '#7a2a24'] : ['#f5b93a', '#ffe9a8', '#c9822a', '#7d4a22'];   // the last half minute: ember
+    k.fillStyle = f0; k.fillRect(0, 0, w, h);
+    k.fillStyle = f1; k.fillRect(0, 0, w, 5.2);
+    k.fillStyle = f2; k.fillRect(0, h * 0.56, w, h);
+    k.fillStyle = f3; k.fillRect(0, h - 5.4, w, 6);
     k.restore();
     // window
     const danger = state === 'd';
@@ -5669,12 +6285,12 @@ function hudGear(pl) {   // borrow the picker's icons for the pad glyphs and the
 const HUD_KW = 146, HUD_KH = 58;
 // Where the start count, the loadout plates and the banner go: under the starting deck, so nothing is ever drawn over the four nomads waiting on it. On a phone held sideways count and plates share one row.
 function hudCount() {
-  const land = H < 480, deck = (P[5].y - FRAME_TOP) * BASE * CAM.near;   // the deck's edge on the screen once the view has closed in
+  const land = H < 480, deck = (DECK.y - FRAME_TOP) * BASE * CAM.near;   // the deck's edge on the screen once the view has closed in
   if (!land) { const small = !G.recount && deck + 72 + 74 + HUD_KH > H - 196; return { land, k: small ? 0.66 : 1, drop: small ? 46 : 74, cx: W / 2, cy: G.recount ? H * 0.34 + 26 : small ? deck + 54 : Math.max(H * 0.34 + 26, deck + 72), rw: Math.min(176, (W - 28) / 2) }; }   // small: the shortest phones, where the plates would slide under the buttons
   if (G.recount) return { land, k: 1, drop: 74, cx: W / 2, cy: H * 0.34, rw: 166 };
-  return { land, k: 0.66, drop: 46, cx: Math.max(224, Math.min(W / 2, W - 415)), cy: Math.min(H - 46, deck + 80), rw: 166 };
+  return { land, k: 0.66, drop: 46, cx: handX(Math.max(224, Math.min(W / 2, W - 415))), cy: Math.min(H - 46, deck + 80), rw: 166 };
 }
-const hudLow = () => !!G.player.plat.start && G.player.y < P[5].y + 20;   // you are up on the starting deck: a banner goes under it
+const hudLow = () => !!G.player.plat.start && G.player.y < DECK.y + 20;   // you are up on the starting deck: a banner goes under it
 function hudFoot() {   // how far down the screen the count, the plates or a banner reach right now, in css px. For a renderer that keeps the panels at the top on a layer of their own
   if (G.intro > 0) { const o = hudCount(); return Math.min(H, Math.ceil(o.land && !G.recount ? o.cy + 46 : o.cy + o.drop + HUD_KH + 40)); }
   return G.banner && hudLow() ? Math.ceil(hudCount().cy + 30) : 212;
@@ -5701,12 +6317,12 @@ function hudKit(pl) {   // the still parts of the loadout readout: wells, icons,
 }
 function hudReveal(pl, i, rw) {   // one plate of the loadout reveal shown during the count
   const it = i ? pl.weapon : pl.shoe, tx = i ? gearWEAPON[it.id] : gearSHOE[it.id], gh = HUD_KH;
-  return hudSprite('rev' + i + it.id + rw + hudFontKey(), rw + 12, gh + 15, k => {
+  return hudSprite('rev' + i + it.id + rw + hudFontKey() + (MODE === 'pad' ? 'p' : ''), rw + 12, gh + 15, k => {
     k.translate(6, 6); hudPanel(0, 0, rw, gh, 15, true);
     hudWell(k, 28, gh / 2, 20); k.drawImage(gearIco(i ? 'w' : 's', it), 28 - 19, gh / 2 - 20, 38, 38);
     k.textAlign = 'left'; k.textBaseline = 'alphabetic';
     k.font = '900 9.5px ' + HUD_T; k.fillStyle = '#f5b93a';
-    k.fillText(i ? 'YOUR WEAPON' : it.active ? 'TAP ' + it.label + (it.cd > 999 ? ' · ONCE' : '') : it.id === 'stomp' ? 'SHOES · DOWN IN THE AIR' : 'SHOES · ALWAYS ON', 55, 16.5);
+    k.fillText(i ? 'YOUR WEAPON' : it.active ? (MODE === 'pad' ? 'SHOES · ' : 'TAP ') + it.label + (it.cd > 999 ? ' · ONCE' : '') : it.id === 'stomp' ? 'SHOES · DOWN IN THE AIR' : 'SHOES · ALWAYS ON', 55, 16.5);
     let fs = 15.5; k.font = '400 ' + fs + 'px ' + HUD_D;
     while (k.measureText(it.name).width > rw - 63 && fs > 11) { fs -= 0.5; k.font = '400 ' + fs + 'px ' + HUD_D; }
     k.fillStyle = '#fff4dc'; k.fillText(it.name, 55, 33.5);
@@ -5771,7 +6387,7 @@ function hudMiddle() {   // the start count with the loadout plates, and the ban
 }
 const PADS = { key: '', list: [] };
 function hudPadSee(pl) {   // looks only, a dozen times a second on a phone: is somebody or something that matters behind a button? Then it turns glassier. Where the buttons are is asked of the page once a screen size
-  const key = W + 'x' + H + document.body.classList.contains('playing') + elBomb.classList.contains('off') + (elShoe.disabled ? 1 : 0); if (PADS.key !== key) { PADS.key = key; PADS.list = [...document.querySelectorAll('#pad .btn')].map(el => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2, on: false, t: -9 }; }); }
+  const key = W + 'x' + H + document.body.classList.contains('playing') + elBomb.classList.contains('off') + (elShoe.disabled ? 1 : 0) + MODE + padEl.classList.contains('count'); if (PADS.key !== key) { PADS.key = key; PADS.list = [...document.querySelectorAll('#pad .btn')].map(el => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2, on: false, t: -9 }; }); }
   const now = G.clock; for (const b of PADS.list) {
     if (!b.r) continue; const wx = G.cam.x + (b.x - W / 2) / SCALE, wy = G.cam.y + (b.y - H / 2) / SCALE, r = b.r / SCALE, hit = (x, y, q) => (x - wx) * (x - wx) + (y - wy) * (y - wy) < (r + q) * (r + q); let on = hit(pl.x, pl.y - 26, 8) || hit(pl.x, pl.y - 62, 8);
     if (!on) for (const m of G.monsters) if (weakFor(pl, m) && hit(m.x, m.y - m.r, m.r * 0.5)) { on = true; break; } if (!on) for (const q of G.bombs) if (hit(q.x, q.y - 14, 6)) { on = true; break; } if (!on) for (const q of G.flying) if (hit(q.x, q.y, 6)) { on = true; break; }
@@ -5818,12 +6434,7 @@ function drawHUD() {
     ctx.textAlign = 'center'; ctx.font = '400 11px ' + HUD_D;
     ctx.fillStyle = hudS.place === 1 && f.jewels > 0 ? '#f5b93a' : 'rgba(255,244,220,.55)'; ctx.fillText(hudS.place, sx + 12.5, y + 4);
     // cloak chip: a small pennant in the nomad's colours
-    ctx.beginPath(); ctx.moveTo(cx - 4.4, y - 5.2); ctx.lineTo(cx + 4.4, y - 5.2); ctx.lineTo(cx + 4.4, y + 0.6); ctx.lineTo(cx, y + 6); ctx.lineTo(cx - 4.4, y + 0.6); ctx.closePath();
-    ctx.fillStyle = f.color; ctx.fill();
-    ctx.fillStyle = f.dark || f.color; ctx.beginPath(); ctx.moveTo(cx - 4.4, y - 5.2); ctx.lineTo(cx - 0.6, y - 5.2); ctx.lineTo(cx - 0.6, y + 5.2); ctx.lineTo(cx - 4.4, y + 0.6); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = f.trim || '#fff4dc'; ctx.fillRect(cx - 4.4, y - 5.2, 8.8, 2);
-    ctx.beginPath(); ctx.moveTo(cx - 4.4, y - 5.2); ctx.lineTo(cx + 4.4, y - 5.2); ctx.lineTo(cx + 4.4, y + 0.6); ctx.lineTo(cx, y + 6); ctx.lineTo(cx - 4.4, y + 0.6); ctx.closePath();
-    ctx.lineWidth = 1.2; ctx.strokeStyle = me ? '#fff4dc' : 'rgba(255,244,220,.7)'; ctx.stroke();
+    ctx.drawImage(hudChip(f, me), cx - 7, Math.round((y - 8) * DPR) / DPR, 14, 16);
     ctx.textAlign = 'left'; const font = ctx.font = (me ? '900' : '800') + ' 12px ' + HUD_T; ctx.fillStyle = me ? '#ffe9a8' : '#fff4dc';
     let nm = f.name; const room = sw - 9 - (cx + 9 - sx) - String(f.jewels).length * 7.4 - (tight ? 1 : 15);
     while (nm.length > 2 && inkWidth(font, nm) > room) nm = nm.slice(0, -1);
@@ -5833,7 +6444,7 @@ function drawHUD() {
     ctx.save(); ctx.translate(nx, y); ctx.scale(pop, pop);
     ctx.textAlign = 'right'; ctx.font = '900 12px ' + HUD_T; ctx.fillStyle = r.pop > 0 ? '#ff9cc0' : me ? '#ffe9a8' : '#fff4dc';
     const num = String(f.jewels); ctx.fillText(num, 0, 4.2);
-    if (!tight) hudGem(-inkWidth('900 12px ' + HUD_T, num) - 7, 0, 4.2);
+    if (!tight) ctx.drawImage(hudSprite('gem4', 12, 12, () => hudGem(6, 6, 4.2)), Math.round((-inkWidth('900 12px ' + HUD_T, num) - 13) * DPR) / DPR, Math.round((y - 6) * DPR) / DPR - y, 12, 12);
     ctx.restore();
   });
 
@@ -5855,7 +6466,7 @@ function drawHUD() {
   const mw = clamp(Math.floor((W - HUD_TW) / 2 - 16), 84, 118), mh = 66, mx = W - mw - 8, my = top;
   const kx = (mw - 14) / WW, ky = (mh - 24) / (GROUND - MAP_TOP);
   const X = x => mx + 7 + x * kx, Y = y => my + 14 + (y - MAP_TOP) * ky;
-  ctx.drawImage(hudSprite('map' + mw, mw + 12, mh + 12, k => {
+  ctx.drawImage(hudSprite('map' + LAND.k + '/' + mw, mw + 12, mh + 12, k => {
     const ox = 6 - mx, oy = 6 - my; k.translate(ox, oy);
     hudPanel(mx, my, mw, mh, 12, true);
     k.save(); k.beginPath(); k.roundRect(mx + 1.5, my + 1.5, mw - 3, mh - 3, 10.5); k.clip();
@@ -5868,22 +6479,22 @@ function drawHUD() {
       if (p.ground) continue;
       const x0 = X(p.x), x1 = X(p.x + p.w), y = Y(p.y);
       k.fillStyle = '#8a5040'; k.beginPath(); k.roundRect(x0, y - 0.6, x1 - x0, 3.6, 1.4); k.fill();
-      k.fillStyle = p.start ? '#f5b93a' : '#e2ae6e'; k.beginPath(); k.roundRect(x0, y - 1.4, x1 - x0, 2.8, 1.2); k.fill();
-      k.fillStyle = p.start ? '#ffe9a8' : '#fbe3b0'; k.fillRect(x0 + 1, y - 1.4, x1 - x0 - 2, 1);
+      const rich = LAND.best.includes(p.i); k.fillStyle = p.start ? '#f5b93a' : rich ? '#e0457b' : '#e2ae6e'; k.beginPath(); k.roundRect(x0, y - 1.4, x1 - x0, 2.8, 1.2); k.fill();
+      k.fillStyle = p.start ? '#ffe9a8' : rich ? '#ff9cc0' : '#fbe3b0'; k.fillRect(x0 + 1, y - 1.4, x1 - x0 - 2, 1);
     }
   }), mx - 6, my - 6, mw + 12, mh + 12);
-  for (const g of GATES) {   // the mirage gates: a violet hoop at each outer corner, dull while you may not cross
-    const x = X(g.x), y = Y(g.y) - 4.6;
-    ctx.beginPath(); ctx.ellipse(x, y, 2.5, 3.7, 0, 0, TAU); ctx.fillStyle = '#48307a'; ctx.fill();
+  {   // the mirage gates: a violet hoop at each outer corner, dull while you may not cross
+    ctx.beginPath(); for (const g of GATES) { ctx.moveTo(X(g.x) + 2.5, Y(g.y) - 4.6); ctx.ellipse(X(g.x), Y(g.y) - 4.6, 2.5, 3.7, 0, 0, TAU); } ctx.fillStyle = '#48307a'; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = HUD_INK; ctx.stroke(); ctx.lineWidth = 1.5; ctx.strokeStyle = pl.gateCd > 0 ? '#8f7bb8' : '#c9b6ff'; ctx.stroke();
   }
+  ctx.beginPath(); for (const m of G.monsters) if (m.type !== 'scarab' && !weakFor(pl, m)) ctx.rect(X(m.x) - 1.3, Y(m.y) - 3.2, 2.6, 2.6); ctx.fillStyle = 'rgba(255,244,220,.42)'; ctx.fill();
   for (const m of G.monsters) {
     const x = X(m.x), y = Y(m.y) - 2.6;
     if (m.type === 'scarab') { hudDiamond(x, y - 0.6, 3.4, '#f5b93a', '#ffe9a8'); continue; }
     if (weakFor(pl, m)) {
       ctx.fillStyle = '#2fd0b8'; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, TAU); ctx.fill();
       ctx.lineWidth = 1; ctx.strokeStyle = '#c9fff2'; ctx.stroke();
-    } else { ctx.fillStyle = 'rgba(255,244,220,.42)'; ctx.fillRect(x - 1.3, y - 0.6, 2.6, 2.6); }
+    }
   }
   for (const p of G.pickups) hudDiamond(X(p.x), Y(p.y) - 3.4, 2.6, '#ff9cc0');
   for (const b of G.bombs) {   // bombs waiting to be picked up: ember dots, ringed in ink
@@ -5894,7 +6505,7 @@ function drawHUD() {
   for (const f of G.fighters) {
     if (f === pl) continue;
     ctx.fillStyle = f.color; ctx.beginPath(); ctx.arc(X(f.x), Y(f.y) - 3.2, 2.7, 0, TAU); ctx.fill();
-    ctx.lineWidth = 1; ctx.strokeStyle = HUD_INK; ctx.stroke();
+    ctx.lineWidth = f === MARKED.lead ? 2 : 1; ctx.strokeStyle = f === MARKED.lead ? '#ffe9a8' : HUD_INK; ctx.stroke();
     if (f.bomb) { ctx.lineWidth = 1.3; ctx.strokeStyle = '#ff8a5c'; ctx.beginPath(); ctx.arc(X(f.x), Y(f.y) - 3.2, 4.4, 0, TAU); ctx.stroke(); }   // armed
   }
   {   // you: a brass-ringed dot with a pulse so the eye lands on it first
@@ -5930,7 +6541,7 @@ function drawHUD() {
       else if (pl.burrowT > 0) txt = 'Digging ' + pl.burrowT.toFixed(1) + 's';
       else if (pl.dashT > 0) txt = 'Dashing';
       else if (cd <= 0 && sh.id === 'swap' && !swapMate(pl)) { txt = 'No rival in reach'; col = 'rgba(255,244,220,.78)'; }
-      else if (cd <= 0) txt = 'Ready: tap ' + sh.label;
+      else if (cd <= 0) txt = (MODE === 'pad' ? 'Ready: ' : 'Ready: tap ') + sh.label;
       else if (once) { txt = 'Used up this round'; col = 'rgba(255,244,220,.6)'; }
       else { txt = 'Ready in ' + Math.ceil(cd) + 's'; col = 'rgba(255,244,220,.78)'; }
       ctx.textAlign = 'left'; ctx.font = '800 10px ' + HUD_T; ctx.fillStyle = col; ctx.fillText(txt, gx + 33, sy + 10.5);
@@ -5971,9 +6582,9 @@ function drawHUD() {
   if (!(ctx.canvas && ctx.canvas.id === 'hud' && ctx.canvas.height / DPR < hudFoot())) hudMiddle();   // light.js keeps the panels on a strip of their own: what would be cut off at its foot is painted by litPaint() instead
 
   // ---- joystick: where the thumb is, or, until you have steered once, a ghost of it that shows how ----
-  const hint = joy.id === null && !MOVED.done;
+  const hint = joy.id === null && !MOVED.done && MODE !== 'pad';
   if (joy.id !== null || hint) {
-    const ox = hint ? 70 : joy.ox, oy = hint ? H - 124 : joy.oy, kx2 = ox + (hint ? Math.sin(t * 3.2) * 0.7 : joy.x) * 52, ky2 = oy + (hint ? 0 : joy.y) * 52;
+    const ox = hint ? handX(70) : joy.ox, oy = hint ? H - 124 : joy.oy, kx2 = ox + (hint ? Math.sin(t * 3.2) * 0.7 : joy.x) * 52, ky2 = oy + (hint ? 0 : joy.y) * 52;
     if (hint) ctx.globalAlpha = 0.5;
     ctx.fillStyle = 'rgba(43,26,51,.3)'; ctx.beginPath(); ctx.arc(ox, oy, 52, 0, TAU); ctx.fill();
     ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(36,20,38,.55)'; ctx.stroke();
@@ -5990,6 +6601,7 @@ function drawHUD() {
   }
 
   // ---- pad buttons: cooldown wipes, and BOMB lit only while one is in hand ----
+  { const n = MODE === 'pad' && G.intro > 0; if (padEl.hudC !== n) { padEl.hudC = n; padEl.classList.toggle('count', n); } }   // all five buttons during the count
   { const armed = !!pl.bomb; if (elBomb.hudArmed !== armed) { elBomb.hudArmed = armed; elBomb.classList.toggle('armed', armed); elBomb.classList.toggle('off', !armed); } }
   hudCool(elStrike, pl.strikeCd, pl.weapon.cd);
   hudCool(elSnare, pl.snareCd, 1.0);
@@ -6006,10 +6618,11 @@ function drawHUD() {
 }
 
 /* ---------- attract scene behind the menu ---------- */
+function setMap(k) { if (G.mode === 'play' || LAND.k === k) return; useMap(k); idleScene(); if (LIT.lib) LIT.lib.lookSet({}); }
 function idleScene() {
   dealGear();
   G.fighters = ROSTER.map((_, i) => newFighter(i)); G.player = G.fighters[0];
-  G.monsters = []; G.tierRest = []; for (let i = 0; i < 12; i++) spawnMonster();
+  G.monsters = []; G.tierRest = []; for (let i = 0; i < LAND.herd; i++) spawnMonster();
   G.monsters.forEach(m => m.grow = 1);
   G.cam.x = WW / 2; G.cam.y = 745; G.cam.zoom = 1; LOOP.ahead = 0;
 }
@@ -6022,6 +6635,7 @@ function dealGear() {   // you carry what you picked; rivals get a random deal w
   const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = (roll() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const ss = mix(SHOES.length).filter(i => i !== G.pick.s && OFFER.s.includes(i)), ws = mix(WEAPONS.length).filter(i => i !== G.pick.w && OFFER.w.includes(i));   // the whole table is shuffled first, so the dice of the round fall as they always did
   G.gear = ROSTER.map((_, i) => i ? { s: ss[i - 1], w: ws[i - 1] } : { s: G.pick.s, w: G.pick.w });
+  LAND.seat = LAND.mix && G.mode === 'play' ? mix(4) : [0, 1, 2, 3];   // on a lopsided map the starting places are dealt too. Only there: one throw more would change every round on the others. Online this is not asked: the host deals them (arena.js)
 }
 const menusINK = '#241426', menusSHADE = 'rgba(58,24,72,.38)', menusLIGHT = 'rgba(255,236,190,.55)', menusCache = {};
 function iconCanvas(draw, size, res) {   // borrows the game's drawing code for a small picture
@@ -6178,8 +6792,8 @@ function buildGear() {
   }
 }
 function openGear() {
-  document.getElementById('menu').classList.remove('show'); document.getElementById('end').classList.remove('show');
-  document.getElementById('gear').classList.add('show');
+  for (const id of ['menu', 'end', 'where']) document.getElementById(id).classList.remove('show');
+  document.getElementById('gear').classList.add('show'); whereShow();
   const sc = document.querySelector('#gear .menusScroll'); if (sc) sc.scrollTop = 0;
   gearDemo(); gearCueSync();
 }
@@ -6203,7 +6817,7 @@ function whoFaces() {   // again when the painted figures come in: until then th
 }
 function whoPick(k) { NOMAD.pick = k; try { localStorage.setItem('sandglass.nomad', WHO[k].key); } catch (e) {} whoShow(); }
 function openWho() {
-  for (const id of ['menu', 'end', 'gear']) document.getElementById(id).classList.remove('show'); demoStop();
+  for (const id of ['menu', 'end', 'gear', 'where']) document.getElementById(id).classList.remove('show'); demoStop();
   document.getElementById('who').classList.add('show'); document.getElementById('who').scrollTop = 0; whoFaces(); whoShow();
 }
 document.getElementById('whoGo').addEventListener('click', () => { initAudio(); document.getElementById('who').classList.remove('show'); openGear(); });
@@ -6246,10 +6860,10 @@ function menusResult(ol, order, place, places) {
       const face = menusEl('span', 'menusFace'); face.style.setProperty('--cloak', f.color); face.append(menusPortrait(f));
       const kit = menusEl('span', 'menusKit'); kit.title = kitText; kit.setAttribute('aria-label', kitText); kit.append(shoeIcon(f.shoe), weaponIcon(f.weapon));
       const block = menusEl('span', 'menusBlock'); block.append(rank);
-      li.append(face, menusEl('span', 'menusName', f.name), pts, kit, block);
+      li.append(face, menusEl('span', 'menusName', f.name), ...[storyHonour(f)].filter(Boolean), pts, kit, block);
     } else {
       const chip = menusEl('span', 'chip'); chip.style.background = f.color;
-      const name = menusEl('span', '', f.name); name.append(menusEl('small', '', kitText));
+      const name = menusEl('span', '', f.name); name.append(...[storyHonour(f)].filter(Boolean), menusEl('small', '', kitText));
       li.append(rank, chip, name, pts);
     }
     ol.append(li);
@@ -6265,7 +6879,7 @@ function menusResult(ol, order, place, places) {
     }
   }
 }
-document.getElementById('start').addEventListener('click', () => { initAudio(); startRound(); });
+document.getElementById('start').addEventListener('click', () => { initAudio(); playNext(); });
 document.getElementById('regear').addEventListener('click', () => { if (endLocked()) return; initAudio(); openGear(); });
 buildGear();
 
@@ -6293,7 +6907,7 @@ function demoSwap(D, draw, fn) {   // run fn with the demo's world standing in f
   if (DEMO.busy) return;
   envBuild();
   const kc = ctx, kw = W, kh = H, kd = DPR, ks = SCALE, kk = ENV.key, km = MUTE, kr = Math.random;
-  DEMO.busy = true;
+  const km2 = LAND.k; useMap(0); DEMO.busy = true;
   for (const k of demoGK) { demoKeepG[k] = G[k]; G[k] = D.G[k]; }
   for (const k of demoSK) { demoKeepS[k] = gearS[k]; gearS[k] = D.S[k]; }
   MUTE = true; Math.random = draw ? D.rngDraw : D.rng;
@@ -6301,7 +6915,7 @@ function demoSwap(D, draw, fn) {   // run fn with the demo's world standing in f
   finally {
     for (const k of demoGK) { D.G[k] = G[k]; G[k] = demoKeepG[k]; demoKeepG[k] = null; }
     for (const k of demoSK) { D.S[k] = gearS[k]; gearS[k] = demoKeepS[k]; demoKeepS[k] = null; }
-    ctx = kc; W = kw; H = kh; DPR = kd; SCALE = ks; ENV.key = kk; MUTE = km; Math.random = kr; DEMO.busy = false;
+    ctx = kc; W = kw; H = kh; DPR = kd; SCALE = ks; ENV.key = kk; MUTE = km; Math.random = kr; DEMO.busy = false; useMap(km2);
   }
 }
 function demoBuild(sc) {
@@ -6620,7 +7234,7 @@ const DEMOS = {
 
   /* ----- how to play ----- */
   'g.capture': { len: 3.9, view: [360, 800, 840, 1026], hero: { x: 520, w: 'staff' }, mon: [{ x: 650 }],
-    run: (D, h, m) => demoHunt(D, h, m[0], { t0: 0.6, pause: 0.8 }),
+    run: (D, h, m) => { if (h.jewels) D.beat = 2; return demoHunt(D, h, m[0], { t0: 0.6, pause: 0.8 }); },
     pose: D => G.snares.length > 0 && G.snares[0].life < 0.5,   // the still frame: white ring showing, snare on its way
     ok: (D, h) => h.jewels === 1 },
   'g.bomb': { len: 4.5, seed: 81, view: [330, 780, 870, 1026], hero: { x: 380, w: 'staff' }, riv: [{ who: 1, x: 716, j: 4, s: 'dash', dir: -1 }], bombs: [440],
@@ -6661,9 +7275,9 @@ function gearDemo(key) {
 
 /* ---------- how to play: three short lessons, shown once before the first round (and again, once, when the rules change) ---------- */
 const GUIDE = [
-  { title: 'Weaken, then snare', sc: 'g.capture', beats: ['Drag to walk up, then strike until the white ring shows', 'Snare it to take its jewels'] },
-  { title: 'Bomb your rivals', sc: 'g.bomb', beats: ['Walk over a bomb to pick it up', 'Tap BOMB to throw it at a rival', 'Scoop up every jewel they spill'] },
-  { title: 'Climb for richer prey', sc: 'g.climb', beats: ['Push up at a rope to climb', 'Higher tiers pay more jewels'] },
+  { title: 'Weaken, then snare', sc: 'g.capture', beats: ['Drag to walk up, then strike until the white ring shows', 'Snare it to take its jewels', 'Most jewels at 0:00 wins'], pad: ['Walk up, then strike {strike} until the white ring shows', 'Snare it {net} to take its jewels', 'Most jewels at 0:00 wins'] },
+  { title: 'Bomb your rivals', sc: 'g.bomb', beats: ['Walk over a bomb to pick it up', 'Tap BOMB to throw it at a rival', 'Scoop up every jewel they spill'], pad: ['Walk over a bomb to pick it up', 'Press {bomb} to throw it at a rival', 'Scoop up every jewel they spill'] },
+  { title: 'Climb for richer prey', sc: 'g.climb', beats: ['Push up at a rope to climb', 'Higher tiers pay more jewels'], pad: ['Push up at a rope to climb. {jump} jumps', 'Higher tiers pay more jewels'] },
 ];
 const guideS = { i: 0, then: null, seen: false };
 try { guideS.seen = localStorage.getItem('sandglass.onboarded') === '2'; } catch (e) {}   // '2': the lessons that teach bombs
@@ -6674,7 +7288,7 @@ function guideStep(i) {
   guideS.i = i;
   guideEl('guideTitle').textContent = g.title; guideEl('guideSub').textContent = 'How to play · ' + (i + 1) + ' of ' + GUIDE.length;
   beats.textContent = ''; pips.textContent = '';
-  g.beats.forEach((text, n) => { const li = menusEl('li'), dot = menusEl('span', 'dot', n + 1); dot.style.cssText = ['--c1:#ffd06a;--c2:var(--gold)', '--c1:#63dfcb;--c2:var(--teal)', '--c1:#e9608f;--c2:var(--rose);color:var(--paper)'][n % 3]; li.append(dot, menusEl('span', '', text)); beats.append(li); });
+  (MODE === 'pad' && g.pad || g.beats).forEach((text, n) => { const li = menusEl('li'), dot = menusEl('span', 'dot', n + 1); dot.style.cssText = ['--c1:#ffd06a;--c2:var(--gold)', '--c1:#63dfcb;--c2:var(--teal)', '--c1:#e9608f;--c2:var(--rose);color:var(--paper)'][n % 3]; li.append(dot, padText(text)); beats.append(li); });
   GUIDE.forEach((_, n) => pips.append(menusEl('i', n === i ? 'on' : '')));
   guideEl('guideNext').textContent = last ? 'GOT IT' : 'NEXT'; guideEl('guideSkip').hidden = last;
   demoGUIDE.host.setAttribute('aria-label', g.title + ': ' + g.beats.join(', then ') + '.');
@@ -6683,7 +7297,7 @@ function guideStep(i) {
 function openGuide(then) {
   if (G.mode === 'play') return;
   guideS.then = then || null;
-  for (const id of ['menu', 'who', 'gear', 'end', 'install']) guideEl(id).classList.remove('show');
+  for (const id of ['menu', 'who', 'where', 'gear', 'end', 'install']) guideEl(id).classList.remove('show');
   guideEl('guide').classList.add('show'); guideEl('guide').scrollTop = 0;
   guideStep(0);
 }
@@ -6743,14 +7357,61 @@ guideEl('install').addEventListener('click', e => { if (e.target === e.currentTa
 addEventListener('keydown', e => { if (e.code === 'Escape') closeInstall(); });
 installOffer();
 
+/* ---------- pick your arena ---------- WHERE */
+function arenaPic(k) {   // a small drawing of its tiers, as on the little map: ropes, gates, the deck in brass, the rich tier in rose. k < 0: any of them
+  const box = menusEl('span', 'wherePic'), out = [], put = (n, o, more = '') => { out.push(`<${n} ${Object.entries(o).map(([a, v]) => a + '="' + v + '"').join(' ')}>${more}</${n}>`); }, sky = k < 0 ? ['#2b1a33', '#48307a'] : arenaSKY[MAPS[k].theme] || arenaSKY.court, id = 'sky' + (arenaPic.n = (arenaPic.n || 0) + 1); box.setAttribute('aria-hidden', 'true');
+  put('defs', {}, `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>`); put('rect', { width: 120, height: 70, fill: `url(#${id})` });
+  if (k < 0) { for (const [x, y, a, c] of [[37, 37, -13, 'court'], [83, 37, 13, 'quarry'], [60, 33, 0, 'dial']]) put('g', { transform: `translate(${x} ${y}) rotate(${a})` }, `<rect x="-15" y="-21" width="30" height="42" rx="5" fill="${arenaSKY[c][1]}" stroke="#241426" stroke-width="2.4"/>`); put('use', { href: '#menusGlyph', x: 50, y: 20, width: 20, height: 26.6 }); }
+  else {
+    const M = MAPS[k], X = x => +(x / 10).toFixed(1), Y = y => +((y - 372) / 10.6).toFixed(1), row = (p, i) => M.cap[i] ? p.rich === undefined ? p.tier : p.rich : -1, top = Math.max(...M.tiers.map(row)); put('rect', { x: 0, y: Y(1000), width: 120, height: 12, fill: '#c98a4a' }); put('rect', { x: 0, y: Y(1000), width: 120, height: 1.6, fill: '#fbe3b0' });
+    for (const [x, a, b] of M.ropes) put('line', { x1: X(x), x2: X(x), y1: Y(M.tiers[a].y), y2: Y(M.tiers[b].y) - 1, stroke: '#ffe9a8', 'stroke-width': 1, 'stroke-dasharray': '1.8 1.8', opacity: 0.75 });
+    M.tiers.forEach((p, i) => { if (p.ground) return; const rich = row(p, i) === top; put('rect', { x: X(p.x) + 0.6, y: Y(p.y) - 1, width: X(p.w) - 1.2, height: 4.8, rx: 1.8, fill: p.start ? '#f5b93a' : rich ? '#e0457b' : '#e2ae6e', stroke: '#241426', 'stroke-width': 1.3 }); put('rect', { x: X(p.x) + 2, y: Y(p.y) - 0.2, width: X(p.w) - 4, height: 1.1, rx: 0.5, fill: p.start ? '#ffe9a8' : rich ? '#ffb3cc' : '#fbe3b0' }); });
+    for (const [x, on] of M.gates) put('ellipse', { cx: X(x), cy: Y(M.tiers[on].y) - 5.4, rx: 2.7, ry: 4.2, fill: '#48307a', stroke: '#c9b6ff', 'stroke-width': 1.4 });
+  }
+  box.innerHTML = `<svg viewBox="0 0 120 70" focusable="false">${out.join('')}</svg>`; return box;
+}
+const arenaSKY = { court: ['#8f3f24', '#dc9048'], dial: ['#0f5963', '#7fbcb2'], quarry: ['#33481f', '#a9b06c'] };
+const arenaWord = () => WHERE.pin < 0 && mapNo(WHERE.pick) < 0 ? 'Random' : 'Always';
+function whereShow() {   // every place that names the next arena
+  const k = WHERE.next, b = guideEl('arenaBtn'), e = guideEl('endNext'); b.hidden = inRoom(); if (b.dataset.k !== k + arenaWord()) { b.dataset.k = k + arenaWord(); b.textContent = ''; const t = menusEl('span'); t.append(menusEl('small', '', 'ARENA · ' + arenaWord().toUpperCase()), menusEl('b', '', MAPS[k].name)); b.append(arenaPic(k), t); b.setAttribute('aria-label', 'Arena: ' + arenaWord() + ', next ' + MAPS[k].name + '. Change it'); }
+  if (!inRoom()) whereSay(k, true); [...guideEl('whereGrid').children].forEach(c => c.setAttribute('aria-pressed', c.dataset.id === (WHERE.pin >= 0 ? MAPS[WHERE.pin].id : WHERE.pick))); const n = guideEl('whereNext'); n.textContent = arenaWord() === 'Random' ? 'Next: ' + MAPS[k].name : ''; e.hidden = false;
+}
+function whereSay(k, mine) {   // under the results: where the next round is. mine: this phone may change it
+  const e = guideEl('endNext'), key = k + (mine ? '+' : ''); if (e.dataset.k === key) return; e.dataset.k = key; e.disabled = !mine; e.textContent = ''; const t = menusEl('span', '', 'Next: '); t.append(menusEl('b', '', MAPS[k].name)); e.append(arenaPic(k), t); if (mine) e.append(menusEl('i', '', 'CHANGE'));
+}
+function buildWhere() {
+  const grid = guideEl('whereGrid'); for (const k of [-1, ...MAPS.keys()]) { const M = MAPS[k], b = menusEl('button', 'tile whereTile'), t = menusEl('span', 'whereText'); b.type = 'button'; b.dataset.id = M ? M.id : 'random';
+    t.append(menusEl('b', '', M ? M.name : 'Random'), menusEl('span', '', M ? M.line : 'Never the same arena twice running.')); if (M) { const r = menusEl('small'); r.append(menusGem(), 'Richest: ' + M.rich); t.append(r); } b.append(arenaPic(k), t); b.addEventListener('click', () => wherePick(b.dataset.id)); grid.append(b); }
+}
+function wherePick(id) { WHERE.pick = id; whereKeep('sandglass.arena', id); whereRoll(); if (inRoom()) NETPLAY.arena(WHERE.next); else setMap(WHERE.next); whereShow(); }
+function openWhere(from) {   // from the gear step, the results, or the lobby ('net')
+  WHERE.from = from; for (const id of ['menu', 'who', 'gear', 'end', 'guide', 'install']) guideEl(id).classList.remove('show'); if (from === 'net') guideEl('net').classList.remove('show'); demoStop(); guideEl('whereGo').textContent = inRoom() ? 'DONE' : 'START ROUND'; guideEl('where').classList.add('show'); guideEl('where').scrollTop = 0; whereShow();
+}
+function closeWhere() { guideEl('where').classList.remove('show'); if (inRoom()) NETPLAY.arena(-1, WHERE.from); else if (WHERE.from === 'end' && G.mode === 'end') guideEl('end').classList.add('show'); else openGear(); }
+function whereReady() { if (LAND.k !== WHERE.next) useMap(WHERE.next); }   // a thumb quicker than the painting: light.js then does the rest in one go, under the count
+function playNext() { whereReady(); startRound(); wayBack(); }   // a person begins a round. Tools call startRound() itself, which plays whatever is in place
+function whereOver() {   // a round has ended
+  WHERE.last = LAND.k; whereKeep('sandglass.arena.last', LAND.id); WHERE.seen[LAND.id] = Math.min(99, (WHERE.seen[LAND.id] | 0) + 1); whereKeep('sandglass.arena.seen', JSON.stringify(WHERE.seen)); if (inRoom()) return;
+  whereRoll(); whereShow(); const at = G.endAt, here = () => G.mode === 'end' && G.endAt === at && !inRoom(), end = guideEl('end').classList; if (LAND.k === WHERE.next) return;
+  setTimeout(() => { if (here()) end.add('turning'); }, END.lock - 220); setTimeout(() => { if (here()) setMap(WHERE.next); setTimeout(() => end.remove('turning'), 420); }, END.lock + 30);   // behind the results, and only when nobody can press a button of theirs by mistake any more: setMap() puts new nomads on the deck and clears the round's last picture away. It is nearly black behind the card for that moment
+}
+function whereHome() { if (WHERE.next === WHERE.last && arenaWord() === 'Random') whereRoll(); setMap(WHERE.next); whereShow(); }   // back on the title, also out of a room
+const goWords = () => !MOVED.done && MODE !== 'pad' ? 'Drag to move. Weaken, snare, bomb!' : (WHERE.seen[LAND.id] | 0) < 2 && arenaGO[LAND.id] || 'Go! Weaken, snare, bomb!', arenaGO = { dial: 'Go! The middle pays best.', quarry: 'Go! The high left pays best.' };   // the word at GO in the first two rounds on an arena where "higher pays more" is not the whole truth
+buildWhere(); whereShow();
+guideEl('arenaBtn').addEventListener('click', () => { initAudio(); openWhere('gear'); });
+guideEl('endNext').addEventListener('click', () => { if (endLocked()) return; initAudio(); openWhere('end'); });
+guideEl('whereBack').addEventListener('click', closeWhere);
+guideEl('whereGo').addEventListener('click', () => { initAudio(); if (inRoom()) closeWhere(); else playNext(); });
+
 /* ---------- back to the title, and pausing ---------- */
 function showBest() { try { const b = +localStorage.getItem('sandglass.best') || 0; guideEl('bestNum').textContent = b > 0 ? 'Your best: ' + b + ' jewels. ' : ''; } catch (e) {} }
 function openMenu() {   // from the results screen, the gear picker or the pause panel
   if (endLocked()) return;
   G.mode = 'menu'; G.paused = false; G.intro = 0; dropInput(); demoStop();
   document.body.classList.remove('playing');
-  for (const id of ['who', 'gear', 'end', 'guide', 'install', 'pauseBox']) guideEl(id).classList.remove('show');
+  for (const id of ['who', 'where', 'gear', 'end', 'guide', 'install', 'pauseBox']) guideEl(id).classList.remove('show');
   G.bombs = []; G.flying = []; G.pickups = []; G.snares = []; G.shots = []; G.bolts = []; G.parts = []; G.texts = []; G.gateFx = []; G.banner = null; G.shake = 0;   // nothing of the last round is left lying in the title's scene
+  whereHome();
   idleScene(); showBest(); installOffer();
   guideEl('menu').classList.add('show'); guideEl('menu').scrollTop = 0;
 }
@@ -6765,8 +7426,67 @@ function resumeRound() {   // back in with a fresh 3-2-1, so thumbs are in place
 }
 function soundSync() { guideEl('sound').textContent = 'SOUND: ' + (QUIET ? 'OFF' : 'ON'); const v = guideEl('feelVol'); v.hidden = !SOUND; v.classList.toggle('off', QUIET); guideEl('volAll').disabled = guideEl('volMusic').disabled = QUIET; }   // FEEL: dimmed, not gone, or the buttons would move from under the finger
 guideEl('pause').addEventListener('click', e => { e.currentTarget.blur(); pauseRound(); });   // blur: Space is JUMP, and must not press this button again
+guideEl('pause').addEventListener('pointerup', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.pointerType !== 'mouse' && e.clientX > r.left - 6 && e.clientX < r.right + 6 && e.clientY > r.top - 6 && e.clientY < r.bottom + 6) pauseRound(); });   // browsers make no click for a second finger
 guideEl('resume').addEventListener('click', resumeRound);
-guideEl('sound').addEventListener('click', () => { QUIET = !QUIET; try { localStorage.setItem('sandglass.quiet', QUIET ? '1' : '0'); } catch (e) {} if (IMPACT) IMPACT.haptics = !QUIET; if (SOUND) SOUND.setOff(QUIET); soundSync(); if (!QUIET) { initAudio(); sfx.tick(); } });   // FEEL: off is off, no audio, no Worker, no memory
+guideEl('sound').addEventListener('click', () => { QUIET = !QUIET; try { localStorage.setItem('sandglass.quiet', QUIET ? '1' : '0'); } catch (e) {} if (SOUND) SOUND.setOff(QUIET); soundSync(); if (!QUIET) { initAudio(); sfx.tick(); } });   // FEEL: off is off, no audio, no Worker, no memory
+/* ---------- the player's own controls ---------- OPTS
+   One sheet, over the title or over the pause panel (which stays open behind it: that class is how everybody knows the round waits). Every default is how the game always was. Kept in OPT.
+   Nothing here touches a rule: it moves buttons and words, scales what is felt, and decides where the view leaves room. */
+const optsROWS = [   // key, words, choices, and when the row makes sense at all
+  ['side', 'BUTTONS ON THE', [['left', 'Left'], ['right', 'Right']]],
+  ['size', 'BUTTON SIZE', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]],
+  ['see', 'SEE-THROUGH BUTTONS', [['off', 'Off'], ['some', 'Some'], ['more', 'More']]],
+  ['slide', 'SLIDE FROM STRIKE TO SNARE', [[false, 'Off'], [true, 'On']]],
+  ['buzz', 'VIBRATION', [[false, 'Off'], [true, 'On']], () => !!navigator.vibrate && !FINE],   // no iPhone lets a page do it
+  ['shake', 'SHAKE AND FLASH', [['off', 'Off'], ['soft', 'Soft'], ['full', 'Full']]],
+  ['swap', 'CONTROLLER: SWAP FACE BUTTONS', [[false, 'Off'], [true, 'On']], () => GP.seen.length > 0],
+  ['rumble', 'CONTROLLER: RUMBLE', [[false, 'Off'], [true, 'On']], () => GP.seen.length > 0],
+];
+for (const [k, , c] of optsROWS) if ((OPT[k] !== null || OPT0[k] !== null) && !c.some(q => q[0] === OPT[k])) OPT[k] = OPT0[k];   // whatever an older or a broken page may have left there
+const optsNow = k => OPT[k] !== null ? OPT[k] : k === 'swap' ? GP.guess : !QUIET;   // null: not chosen yet. The pad's name decides, or SOUND, as before
+// what is felt. No buzz under 10 ms: motors do not even start for one. And a small one never cuts a big one short
+const SHAKE = { full: 1, soft: 0.4, off: 0 }, shakeK = () => SHAKE[OPT.shake], BUZZ = { till: 0, force: 0 };
+function phoneBuzz(p) {
+  if (!optsNow('buzz') || !navigator.vibrate) return false; const q = (Array.isArray(p) ? p : [p]).map((v, i) => i % 2 ? v : Math.max(10, v)), now = performance.now(); let force = 0, all = 0; q.forEach((v, i) => { all += v; if (!(i % 2)) force += v; });
+  if (now < BUZZ.till && force < BUZZ.force) return false; BUZZ.till = now + all; BUZZ.force = force; return navigator.vibrate(q.length > 1 ? q : q[0]);
+}
+const SIDE = { left: OPT.side === 'left', t: 0 };   // where the view leaves its room beyond the wall (CAM.past). It follows OPT.side as soon as the scenery can be painted anew
+function sideSettle() {   // only a phone held sideways has more room on one side: there the pictures of the scenery are cut to it. Behind a menu they come back piece by piece; an online round is let finish first
+  clearTimeout(SIDE.t); const left = OPT.side === 'left'; if (SIDE.left === left) return; if (G.mode === 'play' && !G.paused) { SIDE.t = setTimeout(sideSettle, 1000); return; }
+  SIDE.left = left; if (H < 480 && LIT.lib) LIT.lib.lookSet({}); if (G.mode === 'play') moveCamera(1);
+}
+const padSize = () => { const k = { small: 0.85, large: 1.2 }[OPT.size] || 1; return k > 1 ? clamp(H > W ? (W - 104) / 216 : (H - 164) / 178, 1, k) : k; };   // large as far as it fits: 90 px beside the pad stay the stick's, and sideways SHOE stays under the readout
+function optsLook() {   // the settings on the page: at the start, after a change, and when the phone is turned
+  const b = document.body.classList, z = padSize(), g = { some: 0.7, more: 0.45 }[OPT.see] || 1; b.toggle('lefty', OPT.side === 'left'); b.toggle('sized', z !== 1); b.toggle('glassy', g !== 1); padEl.style.setProperty('--size', z.toFixed(3)); padEl.style.setProperty('--see', g); PADS.key = ''; if (IMPACT) IMPACT.strength = shakeK();
+}
+function optsPic() {   // the foot of this screen, small: where the thumbs go, how big, how clear
+  const vw = W, vh = H > W ? W * 0.72 : H, z = padSize(), g = { some: 0.7, more: 0.45 }[OPT.see] || 1, L = OPT.side === 'left', at = (r, b, d, c) => { const x = 14 + (r + d / 2) * z, y = vh - 18 - (b + d / 2) * z; return `<circle cx="${(L ? x : vw - x).toFixed(1)}" cy="${y.toFixed(1)}" r="${(d / 2 * z - 2).toFixed(1)}" fill="${c}" stroke="#241426" stroke-width="5" opacity="${(0.25 + 0.75 * g * g).toFixed(2)}"/>`; }, sx = handX(70);
+  guideEl('optsPic').innerHTML = `<svg viewBox="0 0 ${vw} ${vh.toFixed(0)}" focusable="false"><circle cx="${sx}" cy="${vh - 110}" r="50" fill="rgba(43,26,51,.35)" stroke="#f5b93a" stroke-width="6"/><circle cx="${sx}" cy="${vh - 110}" r="20" fill="#f5b93a" stroke="#241426" stroke-width="5"/>${at(0, 0, 96, '#fff4dc')}${at(104, 4, 80, '#f5b93a')}${at(139, 104, 70, '#2fd0b8')}${at(1, 108, 70, '#c9b6ff')}${at(77, 113, 56, '#ff8a5c')}</svg>`;
+}
+function optsShow() { for (const r of guideEl('optsRows').children) { const [k, , c, when] = optsROWS[r.no]; r.hidden = !!when && !when(); const v = optsNow(k); [...r.lastChild.children].forEach((b, i) => b.setAttribute('aria-pressed', String(c[i][0] === v))); } optsPic(); }
+function optsSet(k, v) {
+  optKeep(k, v); optsLook(); optsShow(); if (k === 'swap') GP.fresh = true;   // the button that did it may mean something else now: it counts for nothing until it has been let go
+  if (k === 'buzz' && v) phoneBuzz(24); if (k === 'rumble' && v) padBuzz(24);
+}
+function optsBuild() {
+  const box = guideEl('optsRows'); optsROWS.forEach(([k, t, c], no) => { const r = menusEl('div', 'optsRow'), s = menusEl('div', 'optsSeg'); r.no = no; r.setAttribute('role', 'group'); r.setAttribute('aria-label', t); for (const [v, w] of c) { const b = menusEl('button', '', w); b.type = 'button'; b.setAttribute('aria-label', t + ': ' + w); b.addEventListener('click', () => { initAudio(); optsSet(k, v); }); s.append(b); } r.append(menusEl('span', '', t), s); box.append(r); });
+}
+function openOpts() { optsShow(); document.body.classList.add('opting'); guideEl('opts').classList.add('show'); guideEl('opts').scrollTop = 0; }
+function optsShut() { document.body.classList.remove('opting'); guideEl('opts').classList.remove('show'); sideSettle(); }   // also called by the lobby when it takes the panel behind it away
+optsBuild(); optsLook(); addEventListener('resize', () => { optsLook(); if (guideEl('opts').classList.contains('show')) optsPic(); });
+guideEl('optsBtn').addEventListener('click', () => { initAudio(); openOpts(); }); guideEl('opts2').addEventListener('click', () => { initAudio(); openOpts(); });
+guideEl('optsGo').addEventListener('click', optsShut); guideEl('optsBack').addEventListener('click', optsShut);
+
+/* ---------- the browser's own way back ---------- BACK
+   A swipe from the edge, or the phone's button, would leave the page in mid-round. So a round has one entry of its own in the browser's list of pages: going back takes that one away and opens the pause panel. It is laid down by START and by the first touch, never by the way back itself:
+   whoever goes back twice does leave. On an iPhone it is left out where there is nothing to go back to (a new tab, the installed app): there the swipe does nothing, and an entry would only bring it to life. */
+const BACK = { on: false };
+function wayBack() { if (BACK.on || 'standalone' in navigator && history.length < 2) return; BACK.on = true; try { history.pushState(null, ''); } catch (e) {} }
+addEventListener('popstate', () => {
+  BACK.on = false; if (LOAD.on) return; const r = UI.top(); if (!r) { pauseRound(); return; }
+  if (r.id === 'pauseBox') return; const b = UI.back(r); if (b) b.click();   // in a menu: one screen back, if there is one. The panel itself stays: a swipe may not start the count
+});
+
 guideEl('leave').addEventListener('click', openMenu);
 guideEl('toMenu').addEventListener('click', openMenu);
 guideEl('gearBack').addEventListener('click', openWho);
@@ -6811,6 +7531,7 @@ const gearCalm = async g => { while (G.mode === 'play' && !G.paused && !(G.intro
 import('./cast/gear/gear.js').then(m => m.load(gearCalm)).then(gearCalm).then(gearPainted).catch(e => console.warn('the gear keeps its old drawings: ' + (e && e.message))).then(gearIcons).then(() => LOAD.done('icons'));   // GEAR
 
 feelLoad();   // FEEL
+LOAD.later(() => setTimeout(padListen, 5000));   // should the sound never come, the pad still does
 
 showBest();
 idleScene();
@@ -6819,9 +7540,9 @@ function rehearse() {   // a list of small jobs, one between two breaths
   const swap = fn => () => { if (G.mode === 'play') return; const kg = {}, ks = {}, mute = MUTE; for (const k in g) { kg[k] = G[k]; G[k] = g[k]; } for (const k in s) { ks[k] = gearS[k]; gearS[k] = s[k]; } MUTE = true; try { fn(); } catch (e) { console.warn('rehearsal: ' + (e && e.message)); } finally { for (const k in g) { g[k] = G[k]; G[k] = kg[k]; } for (const k in s) { s[k] = gearS[k]; gearS[k] = ks[k]; } MUTE = mute; } };
   const jobs = [], act = fn => jobs.push(swap(fn)), kit = (k, list) => typeof OFFER !== 'undefined' ? OFFER[k] : list.map((_, i) => i), ws = kit('w', WEAPONS), ss = kit('s', SHOES), seats = ROSTER.length, n = Math.ceil(Math.max(ws.length, ss.length, 9) / seats);      // OFFER: the shorter list of gear, should there be one. Three turns at least: each shows other things
   for (let i = 0; i < n; i++) { for (let j = 0; j < seats; j++) { const a = WEAPONS[ws[(i * seats + j) % ws.length]], b = SHOES[ss[(i * seats + j) % ss.length]]; jobs.push(() => { gearIco('w', a); gearIco('s', b); }); }
-    act(() => { G.gear = ROSTER.map((_, j) => ({ w: ws[(i * seats + j) % ws.length], s: ss[(i * seats + j) % ss.length] })); G.fighters = ROSTER.map((_, j) => newFighter(j)); G.player = G.fighters[0]; G.fighters.forEach((f, j) => { f.isBot = true; f.x = 560 + j * 34; f.jewels = 3; f.bomb = i === 1 && j === 1; });
-      G.monsters = Object.keys(MONSTERS).map((t, j) => Object.assign(newMonster(t, P[5], 520 + j * 60), { grow: 1, hp: MONSTERS[t].hp * (i ? 0.35 : 1), chill: i === 2 ? 2 : 0, flash: i === 1 ? 0.12 : 0 })); G.pickups = [{ x: 600, y: P[5].y, vx: 0, vy: 0, grounded: true, plat: P[5], delay: 0, life: 20, bob: 0, v: 1, pull: null }]; G.bombs = [{ x: 640, y: P[5].y, plat: P[5], grounded: true, vy: 0, tele: 0, t: 9, bob: 0 }]; moveCamera(1); castStep(); paint(); });
-    act(() => { G.fighters.forEach(f => { f.strikeCd = 0; f.swingT = f.swingDur = 0.2; f.stabAlt++; }); if (i === 0) throwSnare(G.player); if (i === 1) { throwBomb(G.fighters[1]); blast(620, P[5].y, G.player, 60, 0); } if (i === 2) capture(G.player, G.monsters[0]); for (let q = 0; q < 4; q++) update(STEP); paint(); });
+    act(() => { G.gear = ROSTER.map((_, j) => ({ w: ws[(i * seats + j) % ws.length], s: ss[(i * seats + j) % ss.length] })); G.fighters = ROSTER.map((_, j) => newFighter(j)); G.player = G.fighters[0]; G.fighters.forEach((f, j) => { f.isBot = true; f.x = DECK.x + 180 + j * 34; f.jewels = 3; f.bomb = i === 1 && j === 1; });
+      G.monsters = Object.keys(MONSTERS).map((t, j) => Object.assign(newMonster(t, DECK, DECK.x + 140 + j * 60), { grow: 1, hp: MONSTERS[t].hp * (i ? 0.35 : 1), chill: i === 2 ? 2 : 0, flash: i === 1 ? 0.12 : 0 })); G.pickups = [{ x: DECK.x + 220, y: DECK.y, vx: 0, vy: 0, grounded: true, plat: DECK, delay: 0, life: 20, bob: 0, v: 1, pull: null }]; G.bombs = [{ x: DECK.x + 260, y: DECK.y, plat: DECK, grounded: true, vy: 0, tele: 0, t: 9, bob: 0 }]; moveCamera(1); castStep(); paint(); });
+    act(() => { G.fighters.forEach(f => { f.strikeCd = 0; f.swingT = f.swingDur = 0.2; f.stabAlt++; }); if (i === 0) throwSnare(G.player); if (i === 1) { throwBomb(G.fighters[1]); blast(DECK.x + 240, DECK.y, G.player, 60, 0); } if (i === 2) capture(G.player, G.monsters[0]); for (let q = 0; q < 4; q++) update(STEP); paint(); });
     act(() => { if (CAST.lib) for (const f of G.fighters) CAST.lib.shade(ctx, f, f.x, f.y, f.color); G.player.stun = i === 1 ? 0.5 : 0; for (let q = 0; q < 6; q++) update(STEP); G.intro = i ? 0 : 2.6; paint(); }); }
   return jobs;
 }

@@ -14,15 +14,16 @@
 
   /* opt.weakAt(f): the share of health at which this nomad's net holds.
      opt.rules(): true when this phone runs the rules itself. Then two more things can be read off the round: a net thrown at somebody so near that it closed within the beat it was thrown, and a blow that took no health. An online guest is told of its own blows and nets before they show, so there it is false
+     opt.winds(f): the seconds left of a rival's wind-up for a throw, 0 when there is none. opt.dread(f): is that throw worth a warning to you
      opt.phase(f): how many turns of the run the painted legs have made, or -1 when nobody paints them just now. A whole turn is two footfalls, the near foot's on the whole number and the far foot's on the half */
   function create(opt) {
     opt = opt || {};
-    const weakAt = opt.weakAt || (f => f && f.weapon.id === 'hook' ? (f.isBot ? 0.5 : 0.65) : 0.4), phase = opt.phase || (() => -1), rules = opt.rules || (() => true);
+    const weakAt = opt.weakAt || (f => f && f.weapon.id === 'hook' ? (f.isBot ? 0.5 : 0.65) : 0.4), phase = opt.phase || (() => -1), rules = opt.rules || (() => true), winds = opt.winds || (f => f.aimT || 0), dread = opt.dread || (() => true);
     const men = new Map(), nets = new Map(), bolts = new Set(), lying = new Map(), flying = new Map(), list = [], told = [], bitten = [], threw = []; let beasts = [];
     let lead = false, leadAt = -9, moved = false, mode = '', blasts = 0, introTick = 0, lastTick = 0, intro = 0, gilt = false, player = null, paused = false, clock = 0;
     const say = (k, o) => { o.k = k; o.me = !!o.f && o.f === player; list.push(o); };
     const half = f => { const p = phase(f); return p < 0 ? -1 : Math.floor(p * 2); };
-    const memo = f => ({ x: f.x, y: f.y, g: !!f.grounded, rope: f.onRope, vy: f.vy, top: f.y, walk: 0, climb: 0, stk: f.strikeCd, shoe: f.shoeCd, net: f.snareCd, stun: f.stun, inv: f.inv, jw: f.jewels, ct: f.caught, bm: f.bombed, bomb: !!f.bomb, gt: f.gated, rang: !!f.rangOut, aj: f.airJumps, slam: !!f.slam, sc: f.slamCd || 0, ghost: f.ghostT > 0, bur: f.burrowT > 0, run: 0, runT: -9, plat: f.plat, foot: half(f) });
+    const memo = f => ({ x: f.x, y: f.y, g: !!f.grounded, rope: f.onRope, vy: f.vy, top: f.y, walk: 0, climb: 0, stk: f.strikeCd, shoe: f.shoeCd, net: f.snareCd, stun: f.stun, inv: f.inv, jw: f.jewels, ct: f.caught, bm: f.bombed, bomb: !!f.bomb, gt: f.gated, rang: !!f.rangOut, aj: f.airJumps, slam: !!f.slam, sc: f.slamCd || 0, ghost: f.ghostT > 0, bur: f.burrowT > 0, run: 0, runT: -9, plat: f.plat, foot: half(f), wind: winds(f) });
     const beast = m => ({ m, hp: m.hp, cd: m.atkCd, fl: m.flash, weak: false, mute: 0 });
     function reset(G) {   // a new round, or a scene that was swapped whole: take stock and say nothing
       men.clear(); nets.clear(); bolts.clear(); lying.clear(); flying.clear(); beasts = []; player = G.player; blasts = G.stat ? G.stat.blasts : 0; lastTick = G.lastTick; gilt = G.scarabDone; clock = G.clock; lead = leads(G); leadAt = -9; moved = false;
@@ -67,6 +68,7 @@
       if (f.jewels !== s.jw || f.caught !== s.ct || f.bombed !== s.bm) moved = true;
       const spent = f.bombed > s.bm; if (s.bomb && !f.bomb && !spent) dropped = f;
       if (f.bomb && !s.bomb) say('bombget', { f, x: f.x, y: f.y });
+      { const w = winds(f); if (w > 0 && (!s.wind || w > s.wind + 0.05) && f !== player && dread(f)) say('wind', { f, x: f.x, y: f.y }); s.wind = w > 0 ? w : 0; }   // an arm goes back. A guest hears of it before he is shown the bomb
       if (spent && f.jewels < s.jw) say('spill', { f, x: f.x, y: f.y, n: s.jw - f.jewels });
       if (f.caught > s.ct) say('capture', { f, x: f.x, y: f.y, n: f.jewels - s.jw, bonus: w === 'pick', gilt: false, m: null });
       else if (f.jewels > s.jw) { s.run = G.clock - s.runT < 1.1 ? s.run + 1 : 0; s.runT = G.clock; say('jewel', { f, x: f.x, y: f.y, n: f.jewels - s.jw, streak: s.run, reel: w === 'sickle' }); }
