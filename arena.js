@@ -51,12 +51,13 @@ const EVENTS = Object.keys(SAY), EV = {}; EVENTS.forEach((k, i) => EV[k] = i);
 const WHOSE = { gate: 1, bolt: -1, bombIn: -1, thud: -1, boom: -1, tick: -1, go: -1, gilded: -1 };   // which argument of an event is the seat it is about
 // What each number may be when it comes from another phone. Wide enough for any real round (tests/fields.mjs plays them), narrow enough that no size, place or time can break the drawing.
 const LIM = { p: [-4000, 24000], v: [-8000, 8000], q: [-32000, 32000], c: [0, 400], t: [0, 'tick'], n: [-1e7, 1e7] };
-const ONLY = { hp: [-500, 2000], dir: [-1, 1], R: [0, 400], jewels: [0, 99999], v: [0, 9999], type: [0, TYPES.length - 1], plat: [-1, P.length - 1], onRope: [0, ROPES.length], foe: [0, 4], owner: [0, 4], bat: [0, 4], pull: [0, 4], graceT: [0, 1e7], airJumps: [-9, 9] };
+const ONLY = { hp: [-500, 2000], dir: [-1, 1], R: [0, 400], jewels: [0, 99999], v: [0, 9999], type: [0, TYPES.length - 1], plat: [-1, Math.max(...MAPS.map(M => M.tiers.length)) - 1], onRope: [0, Math.max(...MAPS.map(M => M.ropes.length))], foe: [0, 4], owner: [0, 4], bat: [0, 4], pull: [0, 4], graceT: [0, 1e7], airJumps: [-9, 9] };
 const SIZE = { hit: 3, caught: 3, boom: 2 };   // which argument of an event is a radius
 const schema = { g: 10, gLim: [...Array(10)].flatMap((_, i) => i === 4 || i === 5 ? [0, 1] : [0, 'tick']), kinds: KINDS.map((K, k) => ({ n: K.n, lim: K.f.flatMap(([n, kind]) => kind === 'n' && ONLY[n] ? ONLY[n] : LIM[kind]) })), self: SELF.length + 4, events: EVENTS.map(k => SAY[k].length),
   selfLim: [...SELF.map(([k]) => k === 'x' || k === 'y' ? 4000 : 1e6), 99, 99, 99, 1e9],
   fine: (k, a) => a.every(v => Math.abs(v) < 1e5) && !(EVENTS[k] in SIZE && (a[SIZE[EVENTS[k]]] < 0 || a[SIZE[EVENTS[k]]] > 400)) };
-const rules = NET.hash(JSON.stringify([NET.PROTO, P, ROPES.map(r => [r.x, r.y1, r.y2]), GATES.map(g => g.x), MONSTERS, SHOES.map(s => [s.id, s.cd]), WEAPONS.map(w => [w.id, w.cd, w.dmg, w.reach, w.range]), OFFER, BOMB, GATE, MOVE, STEP, ROUND_TIME, GRAV, JEWEL_REST, KINDS.map(K => K.f), SELF, EVENTS, schema.events, typeof ONLINE === 'undefined' ? 0 : ONLINE.v]));   // two phones play together only if every rule and every message agrees
+const LOOKS = ['name', 'line', 'rich', 'trickles', 'props', 'theme'];   // of a map: what no rule reads
+const rules = NET.hash(JSON.stringify([NET.PROTO, RULES_V, MAPS.map(M => Object.entries(M).filter(([k]) => !LOOKS.includes(k))), MONSTERS, SHOES.map(s => [s.id, s.cd]), WEAPONS.map(w => [w.id, w.cd, w.dmg, w.reach, w.range]), OFFER, BOMB, GATE, MOVE, STEP, ROUND_TIME, GRAV, JEWEL_REST, KINDS.map(K => K.f), SELF, EVENTS, schema.events, typeof ONLINE === 'undefined' ? 0 : ONLINE.v]));   // two phones play together only if every rule and every message agrees
 
 /* ---------- host: the arena as numbers ---------- */
 let nextId = 1; const seats = [], hx = new WeakMap();
@@ -81,11 +82,19 @@ function asSeen(back, fn) {   // a remote player aims at what is on their screen
   if (back < 1 || TEST.norewind) return fn(); const keep = G.monsters.map(m => { const x = m.x; m.x = past(m, back); return x; }), list = G.monsters.slice();
   try { return fn(); } finally { list.forEach((m, i) => { m.x = keep[i]; }); }
 }
-function results() { return G.fighters.map(f => [f.id, f.jewels, f.caught, f.bombed]); }
+function results() { const S = storyRows(); return G.fighters.map(f => [f.id, f.jewels, f.caught, f.bombed, ...S[f.id]]); }
 function deal(kits) {   // people keep what they picked, even twice; bots draw from what is left
   const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const ss = mix(SHOES.length).filter(i => OFFER.s.includes(i) && !kits.some(k => k && k.s === i)), ws = mix(WEAPONS.length).filter(i => OFFER.w.includes(i) && !kits.some(k => k && k.w === i));
   return kits.map(k => k || { s: ss.pop(), w: ws.pop() });
+}
+
+function order(k) {   // host: who starts from which place, on a map that deals them (Training does it in dealGear). It goes out with `go`, so nobody jumps when the first snapshot comes
+  if (!MAPS[k].mix) return null; const a = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a;
+}
+function scene(k) {   // the arena of the round to come, put up while a menu covers it. Asked four times a second (net.js, stage): after a round it waits until the results are up and their lock is over, because setMap() clears the last picture away
+  if (LAND.k === k || G.mode === 'play' || endLocked()) return; const c = G.mode === 'end' && document.getElementById('end').classList; if (c && !c.contains('turning')) { c.add('turning'); return; }   // nearly black behind the card first, and at the next beat the change
+  setMap(k); if (c) setTimeout(() => c.remove('turning'), 420);
 }
 
 /* ---------- guest: numbers back into the arena ---------- */
@@ -125,10 +134,11 @@ function fall(o, n) {
 }
 function begin(o) {
   fates = []; bites = []; booms = []; slam = last = null; back = gone = false; fresh = true;
-  const was = ROLE, cont = o.cont && G.mode === 'play' && G.fighters.length; ROLE = o.role; REPLAY = false; HEARD.length = 0; drawn = null; mineNow = []; sparks = []; blows = []; heard = null;
+  const was = ROLE, cont = o.cont && LAND.k === o.map && G.mode === 'play' && G.fighters.length; ROLE = o.role; REPLAY = false; HEARD.length = 0; drawn = null; mineNow = []; sparks = []; blows = []; heard = null;
   if (cont) { if (was === 'host') { objs.forEach(m => m.clear()); seats.length = 0; G.snares = []; G.shots = []; G.flying = []; }   // two rounds became one again: the numbers this phone gave its own scorpions mean others over there
     o.seats.forEach((s, i) => { G.fighters[i].isBot = s.bot; G.fighters[i].name = i === o.seat ? 'You' : s.name; }); G.player = G.fighters[o.seat]; G.recount = true; return; }   // the same round, from another host
   G.gear = o.seats.map(s => ({ s: s.s, w: s.w })); objs.forEach(m => m.clear()); seats.length = 0; nextId = 1;
+  useMap(o.map); LAND.seat = o.order || [0, 1, 2, 3];   // the host's arena and, where the starting places are dealt, his deal. If the scenery was not ready it is built in the next picture, in one go
   buildRound(o.seat, undefined, o.seats); if (TEST.roundTime) G.time = TEST.roundTime; if (o.role === 'guest') { G.monsters = []; if (o.late) { G.intro = 0; G.recount = true; } }
   enterRound(); if (o.late) G.recount = true;
 }
@@ -299,7 +309,7 @@ function adopt(s, seat, who) {   // the host is gone: this phone's picture becom
   const g = s.g; G.time = left(g[0], T); G.bombT = left(g[2], T); G.spawnT = left(g[3], T); G.bombSeen = !!g[4]; G.scarabDone = !!g[5]; G.tierRest = [0, g[6] / 60, g[7] / 60, g[8] / 60, g[9] / 60]; G.lastTick = Math.ceil(G.time);
   G.intro = 3; G.introTick = 4; G.recount = true; noTaps(); held.strike = false; fates = []; bites = []; booms = []; stock();
 }
-function finish(rows) { if (G.mode !== 'play') return; for (const [i, j, c, b] of rows) { const f = G.fighters[i]; f.jewels = j; f.caught = c; f.bombed = b; } endRound(); }
+function finish(rows) { if (G.mode !== 'play') return; for (const [i, j, c, b] of rows) { const f = G.fighters[i]; f.jewels = j; f.caught = c; f.bombed = b; } storyTake(rows); endRound(); }
 function seat(i, kind, name) { const f = G.fighters[i]; if (!f || G.mode !== 'play') return; const bot = kind === 'bot'; if (ROLE === 'host') { if (bot !== f.isBot) setSeat(f, kind); } else if (f !== G.player) f.isBot = bot; f.name = f === G.player ? 'You' : name; }
 
 const pressed = { jump: 0, strike: 0, net: 0, shoe: 0, bomb: 0 };
@@ -307,7 +317,7 @@ function readCmd(after) { LOOP.ahead = -(after + 1) * STEP; const p = readPad();
 
 /* ---------- what net.js needs to know of the game, and nothing more ---------- */
 const game = {
-  schema, rules, shoes: SHOES.length, weapons: WEAPONS.length, offers: (s, w) => OFFER.s.includes(s) && OFFER.w.includes(w), nomad: i => ROSTER[i].name, begin, tick, capture, self, results, deal, adopt, finish, seat, restore, predict, show, when, play,
+  schema, rules, row: 8, shoes: SHOES.length, weapons: WEAPONS.length, offers: (s, w) => OFFER.s.includes(s) && OFFER.w.includes(w), maps: MAPS.length, scene, order, nomad: i => ROSTER[i].name, begin, tick, capture, self, results, deal, adopt, finish, seat, restore, predict, show, when, play,
   heard: () => HEARD.splice(0).map(([k, ...a]) => [EV[k], a.slice(0, SAY[k].length).map(v => Math.round(+v || 0))]),
   setPad: (i, pad, view) => { seats[i] = { pad, view }; }, readCmd, facing: () => G.player.dir,
   at: () => ({ x: G.player.x, y: G.player.y, cuts: G.player.cuts, stun: G.player.stun, hurt: G.player.stun > 0 || G.player.inv > 0 || !!G.player.fling }), mark: () => { prev = { x: G.player.x, y: G.player.y }; }, cut: () => { prev = { x: G.player.x, y: G.player.y }; moveCamera(1); },
@@ -323,6 +333,7 @@ function nearest(x) {   // the nomads, closest to x first; an exact tie goes to 
 // The frame loop is the game's own: whatever another phone sent, it must turn again. Two seconds of little but errors, and we say so and leave
 function oops(e) { if (!bad) console.error(e); if ((bad += 2) > 240) { bad = 0; room.broken(); } }
 const play4 = {
+  wind(f, o) { const a = ROLE === 'guest' && last && last.L.e[KF].get(f.id), q = at[KF]; if (!a) return f; o.aimT = a[q.aimT] > last.L.tick ? Math.max(0.01, left(a[q.aimT], last.cT)) : 0; o.x = a[0] / 8; o.y = a[1] / 8; o.dir = a[q.dir] < 0 ? -1 : 1; return o; },
   input: (f, dt) => { if (f === G.player) return playerInput(f, readPad(), dt); const s = seats[f.id]; return s ? asSeen(s.view, () => playerInput(f, s.pad, dt)) : NONE; },   // host: this seat's packet for this step
   fairBite: (f, m) => f.isBot || f === G.player || ROLE !== 'host' || Math.abs(f.x - past(m, (seats[f.id] || { view: 0 }).view)) < m.r + 17,
   met: (s, m) => { const f = s.owner; return ROLE === 'host' && f !== G.player && !f.isBot && !!seats[f.id] && Math.abs(s.x - past(m, seats[f.id].view)) < m.r + 10; },   // did this throw touch the scorpion on its thrower's own screen?
@@ -338,7 +349,7 @@ const play4 = {
     if (G.mode !== 'play' || room.host || !drawn || !room.round || DEMO.busy) return false; const f = G.player, x = f.x, y = f.y; f.x = drawn.x; f.y = drawn.y;
     try { picture(); bad = Math.max(0, bad - 1); } catch (e) { for (let i = 0; i < 40; i++) ctx.restore(); oops(e); } finally { f.x = x; f.y = y; } return true;
   },
- again: () => ui.again(), geared: () => ui.geared(), leave: () => ui.leave(), panel: on => ui.panel(on), hidden: h => { room.hidden(h); },
+ arena: (k, from) => ui.arena(k, from), again: () => ui.again(), geared: () => ui.geared(), leave: () => ui.leave(), panel: on => ui.panel(on), hidden: h => { room.hidden(h); },
 };
 window.SandglassArena = { game, schema, SELF, kinds: KINDS.map(K => ({ list: K.list, f: K.f })), open(r, u) { room = r; ui = u; NETPLAY = play4; }, close() { NETPLAY = null; ROLE = 'solo'; REPLAY = false; HEARD.length = 0; }, capture, get role() { return ROLE; } };
 })();
