@@ -1096,7 +1096,7 @@ const nomad = (f, rim, every) => stage(MEN, f, f.x, f.y, ...reach(f), looks(f), 
 function tag(f) {   // a name tag: a rival's is shaped again only when what it says changes, yours fifteen times a second for the little arrow that bobs over it
   const m = nomadsFx.get(f), row = nomadsTagRow.get(f) || 0, me = f === G.player; if (!m || G.mode !== 'play' || f.burrowT > 0 || f.x < 120 || f.x > WW - 120) { TAGS.push(f); return; }   // against the arena wall the tag stops and its nomad does not
   const u = clamp(10.5 / wide(), 12, 15) / 12, was = m.lift || 0, lift = was + (row - was) * 0.25, y = f.y - 108 - lift * 22 * u;
-  const side = me ? 70 : 112 + (tagMarks(f) & 2 ? 8 : 0) + Math.max(0, f.name.length - 6) * 6, c = stage(TAGGED, m, f.x, y, side, side, (me ? 34 : 15) * u, 15 * u, ((f.jewels * 2 + (f.bomb ? 1 : 0)) * 2 + (G.intro > 0 && !G.recount ? 1 : 0)) * 4 + (me ? 0 : tagMarks(f)), G.clock - m.popT < 0.22 ? 1 / 30 : me ? 1 / 15 : 1, () => { m.lift = was; drawPart = 2; try { drawFighter(f); } finally { drawPart = 1; } }, 15, null, ''); c.lift = [m, lift, tagAlpha(f, y)]; TAGS.push(c);
+  const side = me ? 70 : 112 + (tagMarks(f) & 2 ? 8 : 0) + Math.max(0, f.name.length - 6) * 6, c = stage(TAGGED, m, f.x, y, side, me && comboOn(f) ? 96 : side, (me ? 34 : 15) * u, 15 * u, ((f.jewels * 2 + (f.bomb ? 1 : 0)) * 2 + (G.intro > 0 && !G.recount ? 1 : 0)) * 4 + (me ? comboOn(f) ? 1 : 0 : tagMarks(f)), G.clock - m.popT < 0.22 ? 1 / 30 : me ? 1 / 15 : 1, () => { m.lift = was; drawPart = 2; try { drawFighter(f); } finally { drawPart = 1; } }, 15, null, ''); c.lift = [m, lift, tagAlpha(f, y)]; TAGS.push(c);
 }
 // the GPU's light is all behind the cast now. What has to strike in front of it, the streak of a thrust and the burst where a blow lands, is a picture painted once per colour and added on top
 const LUX = new Map();
@@ -1220,7 +1220,7 @@ function overlay() {   // the cast, then what must stay crisp and unlit: aim, he
       if (hushed(x.x, x.y, x)) continue;
       const age = 1 - x.life, out = clamp(x.life / 0.14, 0, 1), sc = fxOutBack(clamp(age / 0.18, 0, 1)) * (0.6 + 0.4 * fxOutCubic(out)), plus = x.text[0] === '+', col = x.color === '#fff' ? '#fff4dc' : x.color;
       ctx.save(); ctx.translate(x.x, x.y - 34 * fxOutCubic(clamp(age / 0.85, 0, 1))); ctx.scale(sc, sc); ctx.globalAlpha = out; ctx.font = '400 ' + (x.small ? 14 : 18) + 'px "Lilita One", system-ui, sans-serif'; const o = plus ? -8 : 0;
-      ctx.strokeStyle = fxINK; ctx.lineWidth = x.small ? 4 : 4.6; ctx.strokeText(x.text, o, 2); ctx.strokeText(x.text, o, 0); ctx.fillStyle = col; ctx.fillText(x.text, o, 0); if (plus) { if (!x.w) x.w = ctx.measureText(x.text).width; fxJewel(o + x.w / 2 + 9, -6, 6.5, fxJEWEL, 0, -1); } ctx.restore();
+      ctx.strokeStyle = fxINK; ctx.lineWidth = x.small ? 4 : 4.6; ctx.strokeText(x.text, o, 2); ctx.strokeText(x.text, o, 0); ctx.fillStyle = col; ctx.fillText(x.text, o, 0); if (x.more) floatMore(x, o); if (plus) { if (!x.w) x.w = ctx.measureText(x.text).width; fxJewel(o + x.w / 2 + 9, -6, 6.5, fxJEWEL, 0, -1); } ctx.restore();
     }
     ctx.globalAlpha = 1; drawGatesOver(); gearDrawOver();
   }
