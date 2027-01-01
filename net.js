@@ -381,21 +381,22 @@ class Room {
       }
     } catch (e) { this.fail(run, e); }
   }
+  publicName(n) { return NS + 'q' + this.game.rules.slice(0, 8) + '-' + n; }   // the rules are in the name: pages of two versions could not play together, so they never knock at each other's tables
   async quickMatch() {   // each public table has one well-known name at the broker. Whoever registers it first hosts it; the next to come finds it taken, and knocks
     const run = this.begin('dial', '', true);
     try {
       const me = this.ownPeer(run); me.catch(() => {});
       for (let n = 0; n < SLOTS; n++) {
-        this.alive(run); let slot = null; try { slot = await openPeer(NS + 'q' + n, l => this.arrive(l)); } catch (e) { if (e.why !== 'taken') throw e; }
+        this.alive(run); let slot = null; try { slot = await openPeer(this.publicName(n), l => this.arrive(l)); } catch (e) { if (e.why !== 'taken') throw e; }
         if (slot) { if (run !== this.run) { slot.destroy(); throw new Fail('left'); } this.slotN = n; await this.hostNew(run, slot); return; }
-        await me; try { await this.knock(run, NS + 'q' + n, 6000); return; } catch (e) { if (e.why === 'version' || e.why === 'left') throw e; }
+        await me; try { await this.knock(run, this.publicName(n), 6000); return; } catch (e) { if (e.why === 'version' || e.why === 'left') throw e; }
       }
       throw new Fail('crowded');
     } catch (e) { this.fail(run, e); }
   }
   async seek() {   // alone at a public table: is somebody waiting at one with a lower number? Then go there. Only ever downwards, so two lonely hosts cannot swap places
     if (this.seeking || !this.slotN) return; this.seeking = true; const run = this.run;
-    try { await this.ownPeer(run); for (let n = 0; n < this.slotN; n++) { const l = await dial(this.me, NS + 'q' + n, 4000).catch(() => null); if (!l) continue; if (run !== this.run || this.humans().length > 1 || this.st !== 'lobby') { l.close('no'); break; }
+    try { await this.ownPeer(run); for (let n = 0; n < this.slotN; n++) { const l = await dial(this.me, this.publicName(n), 4000).catch(() => null); if (!l) continue; if (run !== this.run || this.humans().length > 1 || this.st !== 'lobby') { l.close('no'); break; }
       const me = this.me; this.door.destroy(); this.slot.destroy(); this.door = this.slot = null; this.host = false; this.st = 'dial'; this.code = ''; this.me = me; try { await this.hello(run, l); } catch (e) { if (run === this.run) this.quickMatch(); } break; } } catch (e) {} finally { this.seeking = false; }
   }
   async knock(run, id, ms) { const l = await dial(this.me, id, ms); if (run !== this.run) { l.close('left'); throw new Fail('left'); } await this.hello(run, l); }

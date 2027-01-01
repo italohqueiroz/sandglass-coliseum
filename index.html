@@ -678,6 +678,28 @@
   @media (max-height: 760px) and (orientation: portrait) { body.online #end .endFacts span + span { display: none; } }
   @media (max-height: 700px) and (orientation: portrait) { body.online #end .endFacts { display: none; } body.online .board .p1 { --h: 41px; } }
   @media (orientation: landscape) and (max-height: 560px) { body.online #end #netEnd { margin-bottom: 5px; } body.online .board { margin: 4px 0 6px; } body.online .board .p1 { --h: 33px; } body.online .board .p2 { --h: 29px; } body.online #end .card > .endFacts { bottom: 143px; } body.online #end .card > .whereNext { bottom: 96px; } }
+
+  /* ---------- the results say how near it was (fix/edits/v13end.mjs) ---------- */
+  #end .endClose { margin: 8px 0 0; font: 400 18px/1.2 var(--font-display); color: var(--ink); letter-spacing: .02em; } #end .endClose[hidden] { display: none; } #end .endClose:not([hidden]) + .tag { margin-top: 6px; }
+  #end .endClose.bar { --goal: 27px; position: relative; display: grid; place-items: center; height: 25px; padding: 1px var(--goal) 0 0; border: 2.5px solid var(--ink); border-radius: 99px; background: #f1dcb4; box-shadow: 0 2px 0 rgba(58,24,72,.38); overflow: hidden; font: 800 13.5px/1 var(--font-text); letter-spacing: 0; }
+  .endClose.bar span { position: relative; max-width: 100%; padding: 0 8px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  .closeFill { position: absolute; left: 0; top: 0; bottom: 0; width: calc((100% - var(--goal)) * var(--k)); background: linear-gradient(180deg, #ffd77a 0 50%, var(--gold) 50%); transform-origin: 0 50%; } #end.show .closeFill { animation: closeRun .6s cubic-bezier(.2,.8,.3,1) .4s both; } @keyframes closeRun { from { transform: scaleX(0); } }
+  .closeGoal { position: absolute; right: 0; top: 0; bottom: 0; width: var(--goal); box-sizing: border-box; border-left: 2.5px solid var(--ink); background: var(--c); display: grid; place-items: center; } .closeGoal svg { width: 12px; height: 16px; margin-right: 3px; overflow: visible; }
+  /* the line and the bar cost 30 px: where a phone has none to spare, the margins, the pedestals, a long title and the main button give them back, and nothing scrolls that did not */
+  @media (max-height: 760px) and (orientation: portrait) { #end .endClose { margin-top: 6px; } #end .endClose:not([hidden]) + .tag { margin-top: 5px; } .board { margin: 11px 0 12px; } }
+  @media (max-height: 700px) and (orientation: portrait) { #endTitle { font-size: clamp(22px, 7vw, 26px); } #end .endClose { font-size: 17px; } #end .endClose.bar { height: 23px; font-size: 13px; } #end .endClose:not([hidden]) + .tag { margin-top: 4px; } .board { margin: 8px 0 9px; } .board .p1 { --h: 38px; } .board .p2 { --h: 32px; } .board .p3 { --h: 28px; } #end #again { padding: 12px 15px 13px; } }
+  @media (max-height: 600px) and (orientation: portrait) { #endTitle { font-size: 22px; } .board { margin: 8px 0; } .board .p1 { --h: 36px; } .board .p2 { --h: 31px; } .board .p3 { --h: 28px; } .board .row { padding-top: 3px; padding-bottom: 4px; } .menusName { margin-top: 3px; } .menusKit canvas { width: 22px; height: 22px; } }
+  @media (orientation: landscape) and (max-height: 560px) {   /* beside the podium, over what the bombs did: no height at all */
+    #end .card > .endClose { position: absolute; left: 56%; right: 18px; bottom: 162px; margin: 0; font-size: 17px; } #end .card > .endClose.bar { height: 23px; font-size: 13px; } #end .endClose:not([hidden]) + .tag { margin-top: 4px; } body.online #end .card > .endClose { bottom: 179px; } body.online #end .card > .endClose.bar { height: 22px; }
+    #end .card > .endFacts { max-height: 35px; overflow: hidden; }   /* two lines: a fact with a long name takes both, and the lesser one gives way */
+  }
+  @media (orientation: landscape) and (max-height: 380px) { #end .card > .endFacts { max-height: 32px; } }
+  @media (orientation: landscape) and (max-height: 340px) { #end .card > .endClose { bottom: 121px; } #end .card > .endClose.bar { --goal: 23px; height: 21px; font-size: 11.5px; } .endClose.bar span { padding: 0 4px; } body.online #end .card > .endClose { bottom: 143px; } }
+  @media (max-height: 700px) and (orientation: portrait), (orientation: landscape) and (max-height: 380px) { .board .pod.me::before { top: -7px; margin-left: -7px; border-width: 8px 7px 0; } }   /* the arrow over your head stood in the words above it */
+  /* in a room, "Next round in 19" */
+  @media (max-height: 760px) and (orientation: portrait) { body.online #end #netEnd { margin-bottom: 7px; } body.online .board { margin: 8px 0 9px; } body.online .board .p1 { --h: 60px; } }
+  @media (max-height: 700px) and (orientation: portrait) { body.online .board { margin: 7px 0; } body.online .board .p1 { --h: 36px; } }
+  @media (max-width: 374px) and (orientation: portrait) { .whereNext { gap: 6px; padding: 2px 0; } .whereNext .wherePic { width: 44px; height: 26px; } .whereNext b { font-size: 14px; } } @media (orientation: landscape) and (max-height: 560px) { #end .whereNext { gap: 5px; padding: 2px 0; } #end .whereNext b { font-size: 13.5px; } }   /* "Arena: The Quarry Stair" in one line */
 </style>
 </head>
 <body>
@@ -812,6 +834,7 @@ window.LOAD = (() => {
     <div class="menusFx" id="menusFx" aria-hidden="true"></div>
     <span class="menusOrn" id="menusPlace" aria-hidden="true"></span>
     <h1 id="endTitle">Time!</h1>
+    <p class="endClose" id="endClose" hidden></p>
     <p class="tag" id="endTag"></p>
     <p class="endFacts" id="endFacts" hidden></p>
     <ol class="board" id="board"></ol>
@@ -977,7 +1000,7 @@ const MAPS = [{
   theme: 'quarry',
 }
 ];   // MAPS: every arena there is. How it works, and the format: fix/edits/v12map.mjs. In a round: tier 0 is the floor, the last one the starting deck
-const RULES_V = 2;   // raised by whoever changes what a rival or a nomad does: two phones play together only if it agrees
+const RULES_V = 2 + 1;   // 3: the capture streak (v13combo). Raised by whoever changes what a rival or a nomad does: two phones play together only if it agrees
 // What is played right now. The lists are refilled in place by useMap(), so whoever holds one (light.js, the online layer) always holds the present one; a map's tiers, ropes and gates are the same objects for good
 const P = [], ROPES = [], NEXT = [], HOPS = [], GATES = [], GATE_AT = [], PROPS = [], CAP = [], envTRICKLES = [], LAND = { k: -1, seat: [0, 1, 2, 3] }; let DECK = null;   // LAND: the rest of the present map. LAND.seat: which starting place each nomad has
 const wallOf = p => p.start || p.ground ? 0 : p.x <= 0 ? -1 : p.x + p.w >= WW ? 1 : 0;   // which end is built into a pillar, if any
@@ -1033,7 +1056,7 @@ function propsOf(P, ROPES, GATES, seed) {
 /* ---------- which arena ---------- WHERE
    pick: 'random', or an arena's id (localStorage sandglass.arena). next: the number of the arena of the round to come. It is settled early, when the page loads and when a round is over, so that its scenery can be painted while a menu covers it. last: the one played last (sandglass.arena.last).
    ?map=<id> in the address pins one for this visit: then neither the choice nor the dice are asked. Decoration's dice (Math.random), never the round's. Online the host's choice counts (lobby.js): there next is only what this phone comes home to */
-const WHERE = { pick: 'random', next: 0, last: -1, pin: -1, seen: {}, from: 'gear' }, mapNo = id => MAPS.findIndex(M => M.id === id), whereKeep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+const WHERE = { pick: 'random', next: 0, last: -1, pin: -1, seen: {}, from: 'gear', moved: false }, mapNo = id => MAPS.findIndex(M => M.id === id), whereKeep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
 { const pin = /[?&]map=([a-z]+)/.exec(location.search || ''); WHERE.pin = pin ? mapNo(pin[1]) : -1; const p = whereKeep('sandglass.arena'); if (p && mapNo(p) >= 0) WHERE.pick = p; WHERE.last = mapNo(whereKeep('sandglass.arena.last')); try { WHERE.seen = JSON.parse(whereKeep('sandglass.arena.seen')) || {}; } catch (e) {} if (typeof WHERE.seen !== 'object') WHERE.seen = {}; }
 function whereRoll() {   // the next one. Random takes any but the one just played; the very first round is on the first arena, the one the lessons are made of
   const k = mapNo(WHERE.pick); if (WHERE.pin >= 0) return WHERE.next = WHERE.pin; if (k >= 0) return WHERE.next = k; if (WHERE.last < 0) return WHERE.next = 0;
@@ -1179,7 +1202,7 @@ function feelLoad() {
 }
 function feelOn() {
   try {
-    WATCH = SandWatch.create({ weakAt, rules: () => ROLE !== 'guest', winds: f => windOf(f).aimT, dread: warnNear, phase: f => { const a = castOf(f); return a && !a.away && a.fig.phase !== undefined ? a.fig.phase : -1; } });
+    WATCH = SandWatch.create({ weakAt, rules: () => ROLE !== 'guest', streak: f => f.combo, extra: f => comboPay(f.combo), winds: f => windOf(f).aimT, dread: warnNear, phase: f => { const a = castOf(f); return a && !a.away && a.fig.phase !== undefined ? a.fig.phase : -1; } });
     IMPACT = SandImpact.create({ vibrate: padBuzz, beat: f => { const a = castOf(f); return a && !a.away ? a.beat : -1; } }); IMPACT.strength = shakeK();   // whether the phone buzzes: optsNow()
     SOUND = SandSound.create({ boot: false });
   } catch (e) { feelOff(e); return; }
@@ -1275,11 +1298,11 @@ const SAY = {
   swing(s, landed, hammer, x, y, dir) { const n = nearSeat(s); if (hammer) { if (n) G.shake = Math.max(G.shake, 5); puff(x + dir * 42, y - 4, '#e8cf9a', 8, 150); } if (n) (landed ? sfx.hit : sfx.swing)(); },
   net(s) { if (nearSeat(s)) sfx.snare(); },
   strong(s, x, y, tx, ty) { puff(x, y, '#9af0e2', 6, 120); if (mine(s)) { floatText(tx, ty, 'Too strong', '#cfeee9'); beep(200, 0.08, 'square', 0.04); } },
-  caught(s, x, y, r, gain, gilded) {
+  caught(s, x, y, r, gain, gilded, extra) {   // extra: how much of the gain is the streak's
     const o = nomad(s);
     puff(x, y - r, '#9af0e2', 14, 170);
-    for (let i = 0; i < gain; i++) G.parts.push({ x: x + rand(-8, 8), y: y - r + rand(-8, 8), home: o, life: 0.7, max: 0.7, r: 5, color: '#e0457b', gem: true });
-    if (nearSeat(s)) floatText(x, y - r * 2 - 22, '+' + gain, mine(s) ? '#fff' : o.color);
+    for (let i = extra; i < gain; i++) G.parts.push({ x: x + rand(-8, 8), y: y - r + rand(-8, 8), home: o, life: 0.7, max: 0.7, r: 5, color: '#e0457b', gem: true });
+    if (nearSeat(s)) floatCatch(x, y - r * 2 - 22, gain, extra, mine(s) ? '#fff' : o.color);
     if (mine(s)) sfx.capture();
     if (gilded) setBanner(o.name + ' caught the Noonday Fox!', 2.4);
   },
@@ -1317,7 +1340,7 @@ function newFighter(i) {
     aggr: p.aggr || 0, sloppy: p.sloppy || 0, spd: p.speed || 1, swing: p.swing || 2.6, reel: p.reel || 3.6, react: p.react || 0, greed: p.greed || 1,
     x: LAND.spawn[LAND.seat[i]], y: DECK.y, vx: 0, vy: 0, kx: 0, turning: false, rise: false, coy: 0, dir: LAND.seat[i] < 2 ? -1 : 1, moving: false,
     grounded: true, plat: DECK, onRope: null, ropeLock: 0, dropT: 0, dropPlat: null,
-    jewels: 0, caught: 0, strikeCd: 0, snareCd: 0, stun: 0, inv: 0, swingT: 0, swingDur: 0.14, stabAlt: 0, step: 0,
+    jewels: 0, caught: 0, combo: 0, comboT: 0, strikeCd: 0, snareCd: 0, stun: 0, inv: 0, swingT: 0, swingDur: 0.14, stabAlt: 0, step: 0,
     shoe: SHOES[gear.s], weapon: WEAPONS[gear.w], shoeCd: 0, ghostT: 0, burrowT: 0, dashT: 0, chill: 0, airJumps: 0, slam: false, rangOut: false,
     bomb: false, bombT: 0, bombInv: 0, aimT: 0, fling: 0, vxe: 0, bombed: 0, threw: 0,   // carrying one, when it was picked up, blast immunity, wind-up, blast launch speed, how fast they are moving
     jumpB: 0, netB: 0, shoeB: 0, shoeAsk: false, cuts: 0, cutX: 0, cutY: 0,   // presses still waiting to be used (JUMP, SNARE, SHOE); how often this body has jumped to another place without crossing the space between, and by how much the last time
@@ -1627,6 +1650,38 @@ function storyHonours() {   // one each: as many as can be the best at something
   return F.map((f, i) => { const k = best[i]; if (k > 3) return null; const h = HONOURS[k], n = V[i][k], first = n === top[k] && sole[k]; return { text: first && h.best || h.text(n), first, full: h.full(n) + (first ? ', the most of all' : '') }; });
 }
 function storyHonour(f) { const h = STORY.honours && STORY.honours[f.id]; if (!h) return null; const e = menusEl('span', 'honour' + (h.first ? ' first' : ''), h.text); e.title = h.full; return e; }
+/* ---------- how near it was, on the results ---------- CLOSE */
+const NEAR = 6;   // what the best catch of a round is worth (the Noonday Fox). Second by no more than that is called close, by more it is not
+function closeShow(order, places) {   // the jewels at 0:00, nothing else: what you once held stands in the line below. order: as on the podium
+  const me = G.player, el = guideEl('endClose'), first = order[0], won = places[order.indexOf(me)] === 1, top = first.jewels, gap = won ? me.jewels - (order[1] ? order[1].jewels : 0) : top - me.jewels, share = places.filter(p => p === 1).length > 1; el.textContent = '';
+  const say = won ? share ? '' : gap ? 'Won by ' + gap : 'Won on the tiebreak' : gap ? gap + ' short of ' + (share ? 'first place' : first.name) : 'Lost ' + (share ? 'first place' : 'to ' + first.name) + ' on the tiebreak';   // a shared win: the title and the line below say it already
+  el.hidden = !say; el.classList.toggle('bar', !won && top > 0); if (!say) return; el.append(menusEl('span', '', say)); if (won || !top) return;   // nobody has a jewel: nothing to measure
+  const fill = menusEl('i', 'closeFill'), goal = menusEl('i', 'closeGoal'); fill.style.setProperty('--k', me.jewels / top); goal.style.setProperty('--c', first.color); for (const e of [fill, goal]) e.setAttribute('aria-hidden', 'true');   // the brass is yours, the end is the winner's: his colour and the sandglass that whoever leads wears in the round
+  goal.innerHTML = '<svg viewBox="0 0 24 32" focusable="false"><use href="#menusGlyph"/></svg>'; el.prepend(fill, goal);
+}
+// The results' main button is a REMATCH: the arena, the nomad and the gear of the round just played, with nothing in between. An arena picked under these results (WHERE.moved) turns it back into PLAY AGAIN, on that arena.
+// Everything else goes on to WHERE.next, as before. The scenery follows whoever stands in front: behind the results the arena just played, behind the gear and the cards the next one
+const rematch = () => G.mode === 'end' && !(WHERE.moved && WHERE.next !== WHERE.last);
+/* ---------- the capture streak ---------- COMBO
+   A capture within COMBO.window seconds of the same nomad's last one is the next of a streak, and pays a few jewels more: pay[0] the first, pay[1] the second ... the last one from there on. All four nomads. A bite or a blast ends it.
+   comboT: seconds left for the next one, counted down by the nomad's own steps, so that no count and no pause eats it. combo: how many the last streak had. It stands when the time is up: whoever looks at a capture reads from it what that capture paid */
+const COMBO = { window: 6, pay: [0, 1, 2] };
+const comboPay = n => COMBO.pay[Math.min(n, COMBO.pay.length) - 1] || 0, comboOn = f => f.comboT > 0 && f.combo > 1;
+function comboUp(f) { if (DEMO.busy) return 0; f.combo = f.comboT > 0 ? f.combo + 1 : 1; f.comboT = COMBO.window; return comboPay(f.combo); }   // the lessons and the gear's little scenes are played without it: what they show is what one creature is worth
+// what a capture paid: "+2+1" is 2 for the creature and, in brass, 1 for the streak. One word more to paint than a plain number has
+function floatCatch(x, y, gain, extra, color) { floatText(x, y, '+' + (gain - extra) + (extra > 0 ? '+' + extra : ''), color); if (extra > 0) G.texts[G.texts.length - 1].more = '+' + extra; }
+function floatMore(t, x) { if (!t.w) t.w = ctx.measureText(t.text).width; if (!t.moreW) t.moreW = ctx.measureText(t.more).width; ctx.fillStyle = nomadsBrass[1]; ctx.fillText(t.more, x + (t.w - t.moreW) / 2, 0); }   // laid over the last part of the number
+// On the end of your own name tag: how many in a row, in a brass ring that runs out with the time for the next one. The disc is part of the tag's own outline, so all it adds is one curve and one word, fifteen times a second. The bare count: with a multiplication sign it would promise more than it pays
+const ringOf = (f, u, t, popT) => comboOn(f) ? 10 * u * (1 + 0.25 * Math.sin(clamp((t - popT) / 0.18, 0, 1) * Math.PI)) : 0;   // how big: it swells with the number of jewels beside it
+function comboRing(f, x, y, r) {
+  ctx.beginPath(); ctx.arc(x, y, r, -TAU / 4, -TAU / 4 + TAU * clamp(f.comboT / COMBO.window, 0, 1)); ctx.lineWidth = r * 0.36; ctx.strokeStyle = nomadsBrass[0]; ctx.lineCap = 'butt'; ctx.stroke(); ctx.lineCap = 'round';
+  ctx.font = '900 ' + (r * 1.1).toFixed(1) + 'px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = nomadsBrass[0]; ctx.fillText(String(f.combo), x, y + r * 0.39, r * 1.55); ctx.textAlign = 'left';
+}
+/* ---------- your first streak of the round, in one line ---------- */
+const STREAK1 = { said: false, at: -9, text: 'Streak! Quick captures pay more' };   // said only counts once it has stood long enough to be read: if other banners were in its way or pushed it off, the next streak asks again
+GLANCE.push(fresh => { const s = STREAK1, b = G.banner; if (fresh) { s.said = false; s.at = -9; }
+  if (b && b.text === s.text) { if (b.max - b.t >= 1.2) s.said = true; if (b.t > 0.14 && LOSSWORD && LOSSWORD.life > 0 && G.texts.includes(LOSSWORD)) { b.max -= b.t - 0.14; b.t = 0.14; } }   // not beside "All your jewels spilled!": it bows out. max goes down with t, so that max - t is still how long it has stood
+  else if (!s.said && comboOn(G.player) && G.clock > s.at + 4) { s.at = G.clock; bannerSoon(() => !s.said && comboOn(G.player) && s.text, 2.2, 4); } });
 function floatText(x, y, text, color, small) { const t = { x, y, text, color: color || '#fff', life: 1.0, small }; G.texts.push(t); if (color === '#ff8fa9' && !DEMO.busy) LOSSWORD = t; }
 const hushed = (x, y, t) => !!LOSSWORD && t !== LOSSWORD && LOSSWORD.life > 0 && Math.abs(x - LOSSWORD.x) < 120 && Math.abs(y - LOSSWORD.y) < 120;
 const lossNow = () => { if (LOSSWORD && !G.texts.includes(LOSSWORD)) LOSSWORD = null; };
@@ -1688,7 +1743,7 @@ function dropJewels(f, n, dir, scatter) {
 }
 // a scorpion's bite: dir is the way it shoves
 function hurtFighter(f, dir, stun, drop, inv) {
-  if (untouchable(f)) return false;
+  if (untouchable(f)) return false; f.comboT = 0;   // a bite ends a streak
   if (f.shoe.id === 'anchor') drop = 0;                               // planted: no stun, no shove, bites cost nothing
   else { f.stun = stun; f.onRope = null; f.grounded = false; f.vy = -290; f.vx = 0; f.rise = false; f.coy = 0; f.kx = dir * 300; f.burrowT = 0; f.slam = false; f.aimT = 0; }
   f.inv = inv;
@@ -1787,7 +1842,7 @@ function blastFighter(f, dir, owner) {
   const anchor = f.shoe.id === 'anchor', n = dropJewels(f, anchor ? Math.floor(f.jewels / 2) : f.jewels, dir, true);   // Anchor Boots hold on to half
   if (f.bomb) { f.bomb = false; G.bombs.push({ x: f.x, y: f.y - 44, plat: null, grounded: false, vy: -260, tele: 0, t: 0, bob: 0 }); }   // a carried bomb is knocked out of their hands
   if (!anchor) { f.stun = BOMB.stun; f.onRope = null; f.grounded = false; f.vy = BOMB.up; f.vx = 0; f.rise = false; f.coy = 0; f.fling = dir * BOMB.fling; f.kx = 0; f.burrowT = 0; f.slam = false; f.dashT = 0; }
-  f.aimT = 0; f.inv = Math.max(f.inv, BOMB.safe); f.bombInv = BOMB.safe; f.bombed++;
+  f.comboT = 0; f.aimT = 0; f.inv = Math.max(f.inv, BOMB.safe); f.bombInv = BOMB.safe; f.bombed++;
   G.stat.hits++; G.stat.spilled += n;
   say('spill', f.id, owner ? owner.id : -1, n, anchor ? 1 : 0, f.x, f.y, Math.ceil(G.time));
 }
@@ -1892,10 +1947,10 @@ function throwSnare(f) {
 }
 
 function capture(owner, m) {
-  const gain = m.def.worth + (owner.weapon.id === 'pick' ? 1 : 0);
+  const extra = comboUp(owner), gain = m.def.worth + (owner.weapon.id === 'pick' ? 1 : 0) + extra;   // extra: what the streak adds
   m.dead = true; owner.jewels += gain; owner.caught++;
   if (m.plat.i && G.tierRest) G.tierRest[m.plat.i] = G.clock + TIER_REST;   // a hunted tier above the floor rests a moment before it refills
-  say('caught', owner.id, m.x, m.y, m.r, gain, m.type === 'scarab' ? 1 : 0);
+  say('caught', owner.id, m.x, m.y, m.r, gain, m.type === 'scarab' ? 1 : 0, extra);
   if (ROLE === 'solo' ? owner !== G.player : owner.isBot) owner.ai.rest = rollIn(0.4, 0.9);
 }
 
@@ -1989,8 +2044,15 @@ function sayWhy(p) {   // a press that cannot do anything here says so, once a s
 }
 function keysOff(e) { for (const k in keys) keys[k] = false; if (![...padHeld.values()].some(b => b.el === elStrike)) held.strike = false; if (held.jump) jumpEdge(false, e); }   // macOS keeps the lift of a key to itself while Command is down
 // A screen is open: Enter presses the button in focus, or else the screen's main one. Escape goes back. The arrows move the focus. Nothing reaches the round behind it
+let spaced = -1e9;   // when Space was pressed last, in the round too
+const DRUM = { at: -1e9, from: 0 };   // touches less than half a second apart are one run: when its last one came down, and its first
+addEventListener('pointerdown', () => { const now = performance.now(); if (now - DRUM.at >= 500) DRUM.from = now; DRUM.at = now; }, true);
+addEventListener('click', e => {   // the same for a thumb: a run that began before the results could be seen presses nothing on them. detail: 0 for Enter and for a controller
+  const now = performance.now(); if (!e.detail || G.mode !== 'end' || now - G.endAt > 5000 || now - DRUM.at > 500 || DRUM.from > G.endAt + END.still || !document.getElementById('end').contains(e.target)) return; e.preventDefault(); e.stopImmediatePropagation();
+}, true);
 function menuKey(e) {
-  const r = UI.top(); if (!r) return false; if (G.mode !== 'play' || G.paused) keys[e.code] = true;   // held into the round that begins or goes on
+  const now = performance.now(), hammer = e.code === 'Space' && now - spaced < 500; if (e.code === 'Space') spaced = now; const r = UI.top(); if (!r) return false;
+  if (hammer && r.id === 'end' && now - G.endAt < 5000) { e.preventDefault(); UI.focus(null); return true; } if (G.mode !== 'play' || G.paused) keys[e.code] = true;   // held into the round that begins or goes on
   const at = document.activeElement, mine = r.contains(at) && at !== r, go = b => { e.preventDefault(); if (b) { initAudio(); b.click(); } };
   if (e.code === 'Enter' || e.code === 'NumpadEnter') { if (!(mine && at.matches('button, a'))) go(UI.main(r)); }
   else if (e.code === 'Escape' || e.code === 'KeyP' && r.id === 'pauseBox') go(UI.back(r));
@@ -2617,6 +2679,7 @@ function stepFighter(f, inp, dt) {
   f.stun = Math.max(0, f.stun - dt); f.inv = Math.max(0, f.inv - dt); f.swingT = Math.max(0, f.swingT - dt);
   f.ghostT = Math.max(0, f.ghostT - dt); f.burrowT = Math.max(0, f.burrowT - dt); f.dashT = Math.max(0, f.dashT - dt); f.chill = Math.max(0, f.chill - dt);
   f.ropeLock -= dt; f.dropT -= dt; f.bombInv = Math.max(0, f.bombInv - dt); f.gateCd = Math.max(0, f.gateCd - dt);
+  if (f.comboT > 0) f.comboT = Math.max(0, f.comboT - dt);
   if (f.aimT > 0 && (f.aimT -= dt) <= 0) { f.aimT = 0; throwBomb(f); }   // a rival's wind-up ends in the throw
   if (f.stun > 0) { inp = NONE; f.batT = 0; }
   if (f.batT > 0) { f.batT -= dt; batBombs(f); }   // War Hammer: the swing still in the air bats a bomb that reaches it
@@ -3067,11 +3130,11 @@ function endRound() {
   let best = 0;
   const bestKey = ROLE === 'solo' ? 'sandglass.best' : 'sandglass.best.online';
   try { best = +localStorage.getItem(bestKey) || 0; if (mine > best) localStorage.setItem(bestKey, mine); } catch (e) {}
-  const titles = ['<em>Champion</em> of the sands!', 'So close. Second place.', 'Third. On the podium.', 'Fourth. The crowd shrugs.', 'Fifth. Keep swinging.', 'Last. Dust yourself off.'];
+  const titles = ['<em>Champion</em> of the sands!', order[0].jewels - mine > NEAR ? 'Second place.' : 'So close. Second place.', 'Third. On the podium.', 'Fourth. The crowd shrugs.', 'Fifth. Keep swinging.', 'Last. Dust yourself off.'];
   document.getElementById('endTitle').innerHTML = place === 1 && places.indexOf(1) !== places.lastIndexOf(1) ? 'A <em>shared</em> win!' : titles[place - 1];
   STORY.honours = storyHonours(); document.getElementById('endTag').textContent = storyTag(mine, best, tie); storyFacts();
   const ol = document.getElementById('board'); ol.textContent = '';
-  menusResult(ol, order, place, places);
+  menusResult(ol, order, place, places); closeShow(order, places);
   const at = G.endAt; setTimeout(() => { if (G.mode === 'end' && G.endAt === at) document.getElementById('end').classList.add('show'); }, END.still);
   if (place === 1) sfx.capture(); else sfx.horn();
   whereOver();
@@ -5728,7 +5791,7 @@ function drawFighter(f) {
   const kit = me || G.intro > 0 && !G.recount ? 0 : 35 * u;   // rivals carry a gear badge on the end of the tag: what they wear, what they swing
   const bw = f.bomb ? 17 * u : 0;   // and anyone holding a bomb shows it beside their jewel count
   const lw = mark & 2 ? 12 * u : 0, tw = nw + cw + 44 * u + kit + bw + lw, th = 19 * u, ly = f.y - 108 - fx.lift * 22 * u, y0 = ly - th / 2; let x0 = clamp(f.x - tw / 2, 3, Math.max(3, WW - tw - 3));   // kept inside the arena wall: a nomad at a mirage gate stands right against it
-  ctx.fillStyle = 'rgba(43,26,51,.86)'; ctx.beginPath(); ctx.roundRect(x0, y0, tw, th, th / 2); ctx.fill();
+  const ring = me ? ringOf(f, u, t, fx.popT) : 0; if (ring) x0 = Math.min(x0, WW - tw - 3 - 25 * u); const rx = x0 + tw + ring; ctx.fillStyle = 'rgba(43,26,51,.86)'; ctx.beginPath(); ctx.roundRect(x0, y0, tw, th, th / 2); if (ring) { ctx.moveTo(rx + ring, ly); ctx.arc(rx, ly, ring, 0, TAU); } ctx.fill();
   ctx.lineWidth = me ? 2 : mark & 1 ? 2.8 : 1.5; ctx.strokeStyle = me ? nomadsBrass[1] : mark & 1 ? '#ff8a5c' : 'rgba(201,130,42,.85)'; ctx.stroke();
   ctx.strokeStyle = 'rgba(255,233,168,.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + th * 0.5, y0 + 2.2); ctx.lineTo(x0 + tw - th * 0.5, y0 + 2.2); ctx.stroke();
   if (lw) { leadGlass(x0 + 10.5 * u, ly, u); x0 += lw; }
@@ -5737,8 +5800,8 @@ function drawFighter(f) {
   ctx.fillStyle = me ? nomadsBrass[0] : '#fff4dc'; ctx.fillText(f.name, x0 + 18 * u, ly + fs * 0.35);
   gem(x0 + 18 * u + nw + 10 * u, ly - 0.5, 5 * u, '#e0457b');
   { const pa = (t - fx.popT) / 0.18, ps = pa >= 0 && pa < 1 ? 1 + 0.3 * Math.sin(pa * Math.PI) : 1, nx = x0 + 18 * u + nw + 18 * u;
-    ctx.save(); ctx.translate(nx + cw / 2, ly); ctx.scale(ps, ps); ctx.font = '800 ' + fs.toFixed(1) + 'px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillStyle = ps > 1 ? '#fff' : me ? nomadsBrass[0] : '#fff4dc'; ctx.fillText(num, 0, fs * 0.35); ctx.restore(); ctx.textAlign = 'left';
+    if (ps > 1) { ctx.save(); ctx.translate(nx + cw / 2, ly); ctx.scale(ps, ps); } ctx.font = '800 ' + fs.toFixed(1) + 'px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = ps > 1 ? '#fff' : me ? nomadsBrass[0] : '#fff4dc'; if (ps > 1) { ctx.fillText(num, 0, fs * 0.35); ctx.restore(); } else ctx.fillText(num, nx + cw / 2, ly + fs * 0.35); ctx.textAlign = 'left';
     if (bw) { ctx.fillStyle = 'rgba(255,138,92,.34)'; ctx.beginPath(); ctx.arc(nx + cw + 9.5 * u, ly, 8 * u, 0, TAU); ctx.fill(); bombArt(nx + cw + 9.5 * u, ly + 2.2 * u, 5 * u, 1, 0); } }
   if (kit) {
     const kx = x0 - lw + tw - kit - 1.5 * u;
@@ -5746,6 +5809,7 @@ function drawFighter(f) {
     ctx.fillStyle = '#f1dcb4'; ctx.beginPath(); ctx.arc(kx + 10 * u, ly, 7.6 * u, 0, TAU); ctx.arc(kx + 26.5 * u, ly, 7.6 * u, 0, TAU); ctx.fill();
     ctx.drawImage(gearIco('s', f.shoe), kx + 2.6 * u, ly - 7.6 * u, 14.8 * u, 14.8 * u); ctx.drawImage(gearIco('w', f.weapon), kx + 19.1 * u, ly - 7.4 * u, 14.8 * u, 14.8 * u);
   }
+  if (ring) comboRing(f, rx, ly, ring);
   if (dim < 1) ctx.restore();
   if (me) {   // a brass pointer bobbing over the player's tag
     const by = y0 - 9 + Math.sin(t * 5) * 2;
@@ -6222,7 +6286,7 @@ function drawWorld(back) {   // `back` lets the demo sandbox paint its own small
     const ox = plus ? -8 : 0;
     ctx.fillStyle = fxINK; ctx.strokeStyle = fxINK; ctx.lineWidth = t.small ? 4 : 4.6;
     ctx.strokeText(t.text, ox, 2); ctx.strokeText(t.text, ox, 0);
-    ctx.fillStyle = col; ctx.fillText(t.text, ox, 0);
+    ctx.fillStyle = col; ctx.fillText(t.text, ox, 0); if (t.more) floatMore(t, ox);
     if (plus) { if (!t.w) t.w = ctx.measureText(t.text).width; fxJewel(ox + t.w / 2 + 9, -6, 6.5, fxJEWEL, 0, -1); }
     ctx.restore();
   }
@@ -6888,7 +6952,7 @@ function buildGear() {
 }
 function openGear() {
   for (const id of ['menu', 'end', 'where']) document.getElementById(id).classList.remove('show');
-  document.getElementById('gear').classList.add('show'); whereShow();
+  document.getElementById('gear').classList.add('show'); whereShow(); if (G.mode === 'end' && !inRoom()) setMap(WHERE.next);
   const sc = document.querySelector('#gear .menusScroll'); if (sc) sc.scrollTop = 0;
   gearDemo(); gearCueSync();
 }
@@ -7470,26 +7534,25 @@ const arenaSKY = { court: ['#8f3f24', '#dc9048'], dial: ['#0f5963', '#7fbcb2'], 
 const arenaWord = () => WHERE.pin < 0 && mapNo(WHERE.pick) < 0 ? 'Random' : 'Always';
 function whereShow() {   // every place that names the next arena
   const k = WHERE.next, b = guideEl('arenaBtn'), e = guideEl('endNext'); b.hidden = inRoom(); if (b.dataset.k !== k + arenaWord()) { b.dataset.k = k + arenaWord(); b.textContent = ''; const t = menusEl('span'); t.append(menusEl('small', '', 'ARENA · ' + arenaWord().toUpperCase()), menusEl('b', '', MAPS[k].name)); b.append(arenaPic(k), t); b.setAttribute('aria-label', 'Arena: ' + arenaWord() + ', next ' + MAPS[k].name + '. Change it'); }
-  if (!inRoom()) whereSay(k, true); [...guideEl('whereGrid').children].forEach(c => c.setAttribute('aria-pressed', c.dataset.id === (WHERE.pin >= 0 ? MAPS[WHERE.pin].id : WHERE.pick))); const n = guideEl('whereNext'); n.textContent = arenaWord() === 'Random' ? 'Next: ' + MAPS[k].name : ''; e.hidden = false;
+  if (!inRoom()) { const same = rematch(); whereSay(same ? WHERE.last : k, true, same ? 'Arena: ' : 'Next: '); guideEl('again').textContent = same ? 'REMATCH' : 'PLAY AGAIN'; } [...guideEl('whereGrid').children].forEach(c => c.setAttribute('aria-pressed', c.dataset.id === (WHERE.pin >= 0 ? MAPS[WHERE.pin].id : WHERE.pick))); const n = guideEl('whereNext'); n.textContent = arenaWord() === 'Random' ? 'Next: ' + MAPS[k].name : ''; e.hidden = false;
 }
-function whereSay(k, mine) {   // under the results: where the next round is. mine: this phone may change it
-  const e = guideEl('endNext'), key = k + (mine ? '+' : ''); if (e.dataset.k === key) return; e.dataset.k = key; e.disabled = !mine; e.textContent = ''; const t = menusEl('span', '', 'Next: '); t.append(menusEl('b', '', MAPS[k].name)); e.append(arenaPic(k), t); if (mine) e.append(menusEl('i', '', 'CHANGE'));
+function whereSay(k, mine, word = 'Next: ') {   // under the results: where the main button leads. mine: this phone may change it
+  const e = guideEl('endNext'), key = word + k + (mine ? '+' : ''); if (e.dataset.k === key) return; e.dataset.k = key; e.disabled = !mine; e.textContent = ''; const t = menusEl('span', '', word); t.append(menusEl('b', '', MAPS[k].name)); e.append(arenaPic(k), t); if (mine) e.append(menusEl('i', '', 'CHANGE'));
 }
 function buildWhere() {
   const grid = guideEl('whereGrid'); for (const k of [-1, ...MAPS.keys()]) { const M = MAPS[k], b = menusEl('button', 'tile whereTile'), t = menusEl('span', 'whereText'); b.type = 'button'; b.dataset.id = M ? M.id : 'random';
     t.append(menusEl('b', '', M ? M.name : 'Random'), menusEl('span', '', M ? M.line : 'Never the same arena twice running.')); if (M) { const r = menusEl('small'); r.append(menusGem(), 'Richest: ' + M.rich); t.append(r); } b.append(arenaPic(k), t); b.addEventListener('click', () => wherePick(b.dataset.id)); grid.append(b); }
 }
-function wherePick(id) { WHERE.pick = id; whereKeep('sandglass.arena', id); whereRoll(); if (inRoom()) NETPLAY.arena(WHERE.next); else setMap(WHERE.next); whereShow(); }
+function wherePick(id) { WHERE.pick = id; if (G.mode === 'end') WHERE.moved = true; whereKeep('sandglass.arena', id); whereRoll(); if (inRoom()) NETPLAY.arena(WHERE.next); else setMap(WHERE.next); whereShow(); }
 function openWhere(from) {   // from the gear step, the results, or the lobby ('net')
-  WHERE.from = from; for (const id of ['menu', 'who', 'gear', 'end', 'guide', 'install']) guideEl(id).classList.remove('show'); if (from === 'net') guideEl('net').classList.remove('show'); demoStop(); guideEl('whereGo').textContent = inRoom() ? 'DONE' : 'START ROUND'; guideEl('where').classList.add('show'); guideEl('where').scrollTop = 0; whereShow();
+  WHERE.from = from; for (const id of ['menu', 'who', 'gear', 'end', 'guide', 'install']) guideEl(id).classList.remove('show'); if (from === 'net') guideEl('net').classList.remove('show'); demoStop(); guideEl('whereGo').textContent = inRoom() ? 'DONE' : 'START ROUND'; guideEl('where').classList.add('show'); guideEl('where').scrollTop = 0; whereShow(); if (from === 'end' && !inRoom()) setMap(WHERE.next);
 }
-function closeWhere() { guideEl('where').classList.remove('show'); if (inRoom()) NETPLAY.arena(-1, WHERE.from); else if (WHERE.from === 'end' && G.mode === 'end') guideEl('end').classList.add('show'); else openGear(); }
+function closeWhere() { guideEl('where').classList.remove('show'); if (inRoom()) NETPLAY.arena(-1, WHERE.from); else if (WHERE.from === 'end' && G.mode === 'end') { guideEl('end').classList.add('show'); if (rematch()) setMap(WHERE.last); } else openGear(); }
 function whereReady() { if (LAND.k !== WHERE.next) useMap(WHERE.next); }   // a thumb quicker than the painting: light.js then does the rest in one go, under the count
-function playNext() { whereReady(); startRound(); wayBack(); }   // a person begins a round. Tools call startRound() itself, which plays whatever is in place
+function playNext() { if (rematch() && guideEl('end').classList.contains('show')) WHERE.next = WHERE.last; whereReady(); startRound(); wayBack(); }   // a person begins a round. Tools call startRound() itself, which plays whatever is in place
 function whereOver() {   // a round has ended
   WHERE.last = LAND.k; whereKeep('sandglass.arena.last', LAND.id); WHERE.seen[LAND.id] = Math.min(99, (WHERE.seen[LAND.id] | 0) + 1); whereKeep('sandglass.arena.seen', JSON.stringify(WHERE.seen)); if (inRoom()) return;
-  whereRoll(); whereShow(); const at = G.endAt, here = () => G.mode === 'end' && G.endAt === at && !inRoom(), end = guideEl('end').classList; if (LAND.k === WHERE.next) return;
-  setTimeout(() => { if (here()) end.add('turning'); }, END.lock - 220); setTimeout(() => { if (here()) setMap(WHERE.next); setTimeout(() => end.remove('turning'), 420); }, END.lock + 30);   // behind the results, and only when nobody can press a button of theirs by mistake any more: setMap() puts new nomads on the deck and clears the round's last picture away. It is nearly black behind the card for that moment
+  whereRoll(); WHERE.moved = false; whereShow();   // the arena just played stays up behind the results
 }
 function whereHome() { if (WHERE.next === WHERE.last && arenaWord() === 'Random') whereRoll(); setMap(WHERE.next); whereShow(); }   // back on the title, also out of a room
 const goWords = () => !MOVED.done && MODE !== 'pad' ? 'Drag to move. Weaken, snare, bomb!' : (WHERE.seen[LAND.id] | 0) < 2 && arenaGO[LAND.id] || 'Go! Weaken, snare, bomb!', arenaGO = { dial: 'Go! The middle pays best.', quarry: 'Go! The high left pays best.' };   // the word at GO in the first two rounds on an arena where "higher pays more" is not the whole truth
@@ -7592,7 +7655,7 @@ guideEl('gearBack').addEventListener('click', () => { if (NETPLAY) NETPLAY.geare
 soundSync();
 
 /* ---------- online: nothing of it is fetched until someone asks for it, or arrives by a room link ---------- */
-const ONLINE = { home: '', base: './', v: 'cb8ae7551e', files: ['net.js', 'arena.js', 'lobby.js'], loading: null };
+const ONLINE = { home: '', base: './', v: '6c505cc2bc', files: ['net.js', 'arena.js', 'lobby.js'], loading: null };
 function onlineLoad() {
   return ONLINE.loading = ONLINE.loading || ONLINE.files.reduce((p, file) => p.then(() => new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = ONLINE.base + file + '?v=' + ONLINE.v; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(file)); };

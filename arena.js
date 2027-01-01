@@ -16,7 +16,7 @@ const ref = f => f ? f.id + 1 : 0, seatOf = n => G.fighters[n - 1] || null;
 const end = (v, T) => v > 0 ? T + Math.max(1, Math.round(v * 60)) : 0, left = (e, t) => e ? Math.max(0, (e - t) / 60) : 0;
 const FIGHTER = [['x', 'p'], ['y', 'p'], ['vx', 'v'], ['vy', 'v'], ['fling', 'v'], ['flags', 'n'], ['dir', 'n'], ['plat', 'n'], ['onRope', 'n'], ['jewels', 'n'], ['caught', 'n'], ['bombed', 'n'], ['strikeCd', 't'], ['snareCd', 't'], ['shoeCd', 't'],
   ['stun', 't'], ['inv', 't'], ['swingT', 't'], ['swingDur', 'c'], ['ghostT', 't'], ['burrowT', 't'], ['dashT', 't'], ['chill', 't'], ['airJumps', 'n'], ['bombInv', 't'], ['gateCd', 't'], ['aimT', 't'], ['cuts', 'n'], ['want', 'n'], ['threw', 'n'],
-  ['gated', 'n'], ['dropT', 't'], ['aimLen', 'c']];   // for the eye and the ear: a gate crossed, a drop through a tier, how long this wind-up lasts
+  ['gated', 'n'], ['dropT', 't'], ['aimLen', 'c'], ['combo', 'n'], ['comboT', 't']];   // for the eye and the ear: a gate crossed, a drop through a tier, how long this wind-up lasts
 const TYPES = Object.keys(MONSTERS);
 const KINDS = [
   { list: 'fighters', id: f => f.id, f: FIGHTER },
@@ -51,13 +51,13 @@ const EVENTS = Object.keys(SAY), EV = {}; EVENTS.forEach((k, i) => EV[k] = i);
 const WHOSE = { gate: 1, bolt: -1, bombIn: -1, thud: -1, boom: -1, tick: -1, go: -1, gilded: -1 };   // which argument of an event is the seat it is about
 // What each number may be when it comes from another phone. Wide enough for any real round (tests/fields.mjs plays them), narrow enough that no size, place or time can break the drawing.
 const LIM = { p: [-4000, 24000], v: [-8000, 8000], q: [-32000, 32000], c: [0, 400], t: [0, 'tick'], n: [-1e7, 1e7] };
-const ONLY = { hp: [-500, 2000], dir: [-1, 1], R: [0, 400], jewels: [0, 99999], v: [0, 9999], type: [0, TYPES.length - 1], plat: [-1, Math.max(...MAPS.map(M => M.tiers.length)) - 1], onRope: [0, Math.max(...MAPS.map(M => M.ropes.length))], foe: [0, 4], owner: [0, 4], bat: [0, 4], pull: [0, 4], graceT: [0, 1e7], airJumps: [-9, 9] };
+const ONLY = { hp: [-500, 2000], dir: [-1, 1], R: [0, 400], jewels: [0, 99999], combo: [0, 9999], v: [0, 9999], type: [0, TYPES.length - 1], plat: [-1, Math.max(...MAPS.map(M => M.tiers.length)) - 1], onRope: [0, Math.max(...MAPS.map(M => M.ropes.length))], foe: [0, 4], owner: [0, 4], bat: [0, 4], pull: [0, 4], graceT: [0, 1e7], airJumps: [-9, 9] };
 const SIZE = { hit: 3, caught: 3, boom: 2 };   // which argument of an event is a radius
 const schema = { g: 10, gLim: [...Array(10)].flatMap((_, i) => i === 4 || i === 5 ? [0, 1] : [0, 'tick']), kinds: KINDS.map((K, k) => ({ n: K.n, lim: K.f.flatMap(([n, kind]) => kind === 'n' && ONLY[n] ? ONLY[n] : LIM[kind]) })), self: SELF.length + 4, events: EVENTS.map(k => SAY[k].length),
   selfLim: [...SELF.map(([k]) => k === 'x' || k === 'y' ? 4000 : 1e6), 99, 99, 99, 1e9],
   fine: (k, a) => a.every(v => Math.abs(v) < 1e5) && !(EVENTS[k] in SIZE && (a[SIZE[EVENTS[k]]] < 0 || a[SIZE[EVENTS[k]]] > 400)) };
 const LOOKS = ['name', 'line', 'rich', 'trickles', 'props', 'theme'];   // of a map: what no rule reads
-const rules = NET.hash(JSON.stringify([NET.PROTO, RULES_V, MAPS.map(M => Object.entries(M).filter(([k]) => !LOOKS.includes(k))), MONSTERS, SHOES.map(s => [s.id, s.cd]), WEAPONS.map(w => [w.id, w.cd, w.dmg, w.reach, w.range]), OFFER, BOMB, GATE, MOVE, STEP, ROUND_TIME, GRAV, JEWEL_REST, KINDS.map(K => K.f), SELF, EVENTS, schema.events, typeof ONLINE === 'undefined' ? 0 : ONLINE.v]));   // two phones play together only if every rule and every message agrees
+const rules = NET.hash(JSON.stringify([NET.PROTO, RULES_V, MAPS.map(M => Object.entries(M).filter(([k]) => !LOOKS.includes(k))), MONSTERS, SHOES.map(s => [s.id, s.cd]), WEAPONS.map(w => [w.id, w.cd, w.dmg, w.reach, w.range]), OFFER, BOMB, GATE, MOVE, STEP, ROUND_TIME, GRAV, JEWEL_REST, COMBO, KINDS.map(K => K.f), SELF, EVENTS, schema.events, typeof ONLINE === 'undefined' ? 0 : ONLINE.v]));   // two phones play together only if every rule and every message agrees
 
 /* ---------- host: the arena as numbers ---------- */
 let nextId = 1; const seats = [], hx = new WeakMap();
@@ -287,7 +287,7 @@ function when(e) {   // now: it is about us, or about a bomb (bombs are shown in
 }
 function play(e) {
   const k = EVENTS[e.k], a = e.a, w = WHOSE[k]; if (G.mode !== 'play' || ((w === undefined || w >= 0) && !G.fighters[a[w || 0]])) return;
-  if (k === 'gate' && !GATES[a[0]] || k === 'shoe' && !SHOES[a[1]] || k === 'caught' && a[4] > 20) return;
+  if (k === 'gate' && !GATES[a[0]] || k === 'shoe' && !SHOES[a[1]] || k === 'caught' && (a[4] > 20 || a[6] < 0 || a[6] > a[4])) return;
   if (k === 'hit' && a[0] === G.player.id) {   // what this phone has shown already is not shown twice
     if (sparks.some(s => performance.now() - s[0] < 700 && Math.abs(s[1] - a[1]) < 90)) a[5] |= 8;
     const i = blows.findIndex(b => Math.abs(b.t - e.tick) <= b.slack && b.d === a[4] && Math.abs(b.x - a[1]) < 120); if (i >= 0) { a[5] |= 16; if (blows[i].ring) a[5] &= ~4; blows.splice(i, 1); }

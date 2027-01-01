@@ -1,6 +1,6 @@
 // Sandglass Coliseum offline cache for the polished game (68 files: the 62 of lab/next/game, the painted gear, and four nomad paintings for phones).
 // One version is one set of files. The page always comes out of the same set as its scripts, so a new page can never meet old scripts. A new version is fetched while the old one plays, and takes over at the next start.
-const VERSION = 'sandglass-v12';      // up by one at every delivery, whatever file changed
+const VERSION = 'sandglass-v13';      // up by one at every delivery, whatever file changed
 // CORE: without one of these it is another game (2D light, old drawings, beeps). All or nothing: if one fails, this version is not installed and the browser tries again at the next visit
 const N = ['you', 'zahra', 'odo', 'kessa'], B = { glassback: ['glassback', 'atlas'], colossus: ['colossus', 'atlas'], fox: ['fox', 'atlas'], forge: ['ember', 'ember'] };
 const CORE = ['index.html', 'manifest.webmanifest', 'light.js', 'bank.js', 'audio.js', 'watch.js', 'impact.js',
@@ -12,7 +12,7 @@ const ART = ['cast/gear/gear.webp', ...N.map(n => `cast/${n}/art/atlas-half.webp
   /* , 'fonts/fonts.css', 'fonts/lilita-one.woff2', 'fonts/nunito.woff2' : once the fonts lie beside the game (see the font finding) */];
 // ONLINE: the online build has the same 62 names and three more, asked for as <name>?v=<hash> (ONLINE.v in its page). They belong to the CORE of that build: a server ignores ?v=, so an older page would otherwise be handed the newer arena.js.
 // They must lie beside index.html (node build.mjs <game>/index.html <out>/index.html --base ./), or they are outside this worker's folder. Offline they are of no use: PeerJS and the meeting service need a line
-const ONLINE = ['net.js', 'arena.js', 'lobby.js'].map(f => f + '?v=cb8ae7551e');      // online build: ['net.js', 'arena.js', 'lobby.js'].map(f => f + '?v=6385048032')
+const ONLINE = ['net.js', 'arena.js', 'lobby.js'].map(f => f + '?v=6c505cc2bc');      // online build: ['net.js', 'arena.js', 'lobby.js'].map(f => f + '?v=6385048032')
 const get = async (c, u) => { const r = await fetch(new Request(u, { cache: 'no-cache' })); if (!r.ok) throw new Error(u + ' ' + r.status); await c.put(u, r); };      // no-cache: ask the server whether it changed. An unchanged file costs one short answer, not a download
 const fill = async () => { const c = await caches.open(VERSION); for (const u of ART) if (!await c.match(u)) try { await get(c, u); } catch (e) {} };
 
